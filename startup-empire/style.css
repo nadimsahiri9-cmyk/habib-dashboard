@@ -1,0 +1,193 @@
+/* Startup Empire — Phase 1 : HUD mobile
+   Ressources en haut, carte canvas au centre, barre de construction en bas. */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: #4834d4;
+  color: #2c3e50;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+/* ---------- HUD ressources (haut) ---------- */
+#hud {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  background: linear-gradient(180deg, #2c2c54, #24243e);
+  color: #fff;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.25);
+  z-index: 10;
+}
+
+#hud .res {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(255,255,255,0.12);
+  border-radius: 12px;
+  padding: 6px 4px;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+#hud .res b { font-size: 15px; }
+#hud .res small { font-size: 10px; opacity: 0.75; }
+#hud .res.burnout { background: rgba(231, 76, 60, 0.45); animation: shake 0.6s infinite; }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  75% { transform: translateX(2px); }
+}
+
+/* ---------- Carte ---------- */
+#stage {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+}
+
+#game {
+  display: block;
+  touch-action: none;
+}
+
+/* ---------- Barre de construction (bas) ---------- */
+#buildbar {
+  display: flex;
+  gap: 6px;
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  background: linear-gradient(0deg, #2c2c54, #24243e);
+  z-index: 10;
+}
+
+.build-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  border: 3px solid transparent;
+  border-radius: 14px;
+  padding: 8px 2px;
+  background: #f39c12;
+  color: #2c3e50;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #b9770e;
+  transition: transform 0.08s, filter 0.15s;
+  min-width: 0;
+}
+
+.build-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #b9770e; }
+.build-btn .glyph { font-size: 20px; }
+.build-btn .name { font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.build-btn .cost { font-size: 11px; background: rgba(0,0,0,0.18); border-radius: 8px; padding: 1px 6px; }
+
+.build-btn.selected {
+  border-color: #fff;
+  filter: brightness(1.12) saturate(1.2);
+}
+
+.build-btn.poor { filter: grayscale(0.7) brightness(0.75); }
+
+/* couleurs par bâtiment (cartoon vif) */
+.build-btn[data-type="garage"]      { background: #e74c3c; box-shadow: 0 3px 0 #943126; }
+.build-btn[data-type="garage"]:active { box-shadow: 0 1px 0 #943126; }
+.build-btn[data-type="bureau"]      { background: #3498db; box-shadow: 0 3px 0 #1f618d; }
+.build-btn[data-type="bureau"]:active { box-shadow: 0 1px 0 #1f618d; }
+.build-btn[data-type="machinecafe"] { background: #d35400; box-shadow: 0 3px 0 #6e2c00; }
+.build-btn[data-type="machinecafe"]:active { box-shadow: 0 1px 0 #6e2c00; }
+.build-btn[data-type="serveur"]     { background: #27ae60; box-shadow: 0 3px 0 #1e8449; }
+.build-btn[data-type="serveur"]:active { box-shadow: 0 1px 0 #1e8449; }
+.build-btn[data-type="foodtruck"]   { background: #f39c12; box-shadow: 0 3px 0 #b9770e; }
+.build-btn[data-type="foodtruck"]:active { box-shadow: 0 1px 0 #b9770e; }
+
+/* ---------- Panneau info / upgrade ---------- */
+#info-panel {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  background: #fffdf5;
+  border: 3px solid #2c3e50;
+  border-radius: 14px;
+  padding: 10px 12px;
+  box-shadow: 0 6px 0 rgba(0,0,0,0.3);
+  z-index: 20;
+}
+
+#info-panel.hidden { display: none; }
+
+.info-head { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+.info-blurb { font-size: 11px; font-style: italic; color: #616a6b; margin-bottom: 2px; }
+.info-fx { font-size: 11px; color: #1e8449; font-weight: 700; margin-bottom: 8px; }
+
+.upgrade-btn {
+  width: calc(100% - 40px);
+  border: none;
+  border-radius: 10px;
+  background: #8e44ad;
+  color: #fff;
+  font-weight: 800;
+  font-size: 14px;
+  padding: 10px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #5b2c6f;
+}
+.upgrade-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #5b2c6f; }
+
+.close-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: #e74c3c;
+  color: #fff;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* ---------- Toasts ---------- */
+#toasts {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  z-index: 50;
+  pointer-events: none;
+  width: min(90vw, 420px);
+}
+
+.toast {
+  background: rgba(44, 62, 80, 0.92);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 20px;
+  text-align: center;
+  animation: toast-in 0.25s ease-out, toast-out 0.4s ease-in 2.6s forwards;
+  max-width: 100%;
+}
+
+@keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(-8px); } }
