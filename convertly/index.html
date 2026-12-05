@@ -4,6 +4,47 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Convertly — Conversion de fichiers 100% privée</title>
+  <meta name="description" content="Convertly : convertis images et PDF en 2 taps, 100% local, sans serveur. JPG, PNG, WebP, PDF — fusion et extraction de pages.">
+
+  <!-- PWA : installation sur l'écran d'accueil (iOS + Android) -->
+  <meta name="theme-color" content="#0e1016">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Convertly">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%239a7fff'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%235b3fd6'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D'2'%20y%3D'2'%20width%3D'60'%20height%3D'60'%20rx%3D'15'%20fill%3D'url(%23g)'%2F%3E%3Cg%20fill%3D'none'%20stroke%3D'%23fff'%20stroke-width%3D'5.5'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M18%2023h26'%2F%3E%3Cpath%20d%3D'M37%2016l7%207-7%207'%2F%3E%3Cpath%20d%3D'M46%2041H20'%2F%3E%3Cpath%20d%3D'M27%2034l-7%207%207%207'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%239a7fff'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%235b3fd6'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D'2'%20y%3D'2'%20width%3D'60'%20height%3D'60'%20rx%3D'15'%20fill%3D'url(%23g)'%2F%3E%3Cg%20fill%3D'none'%20stroke%3D'%23fff'%20stroke-width%3D'5.5'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M18%2023h26'%2F%3E%3Cpath%20d%3D'M37%2016l7%207-7%207'%2F%3E%3Cpath%20d%3D'M46%2041H20'%2F%3E%3Cpath%20d%3D'M27%2034l-7%207%207%207'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+  <script>
+/* P2 — manifest PWA inline : généré en blob URL (aucun fichier externe,
+ * aucun appel réseau : tout tient dans ce fichier HTML unique). */
+(function () {
+  'use strict';
+  try {
+    var ICON = "data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%239a7fff'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%235b3fd6'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D'2'%20y%3D'2'%20width%3D'60'%20height%3D'60'%20rx%3D'15'%20fill%3D'url(%23g)'%2F%3E%3Cg%20fill%3D'none'%20stroke%3D'%23fff'%20stroke-width%3D'5.5'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M18%2023h26'%2F%3E%3Cpath%20d%3D'M37%2016l7%207-7%207'%2F%3E%3Cpath%20d%3D'M46%2041H20'%2F%3E%3Cpath%20d%3D'M27%2034l-7%207%207%207'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E";
+    var manifest = {
+      name: 'Convertly',
+      short_name: 'Convertly',
+      description: 'Convertis images et PDF en 2 taps, 100% local, sans serveur.',
+      lang: 'fr',
+      start_url: '.',
+      scope: '.',
+      display: 'standalone',
+      orientation: 'portrait',
+      background_color: '#0e1016',
+      theme_color: '#7c5cff',
+      icons: [
+        { src: ICON, sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+        { src: ICON, sizes: 'any', type: 'image/svg+xml', purpose: 'maskable' }
+      ]
+    };
+    var blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+    var link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = URL.createObjectURL(blob);
+    document.head.appendChild(link);
+  } catch (e) { /* manifest best-effort : l'app reste 100% fonctionnelle sans */ }
+})();
+  </script>
   <style>
 /* Convertly — thème sombre mobile-first, violet élégant */
 :root {
@@ -60,13 +101,13 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px; height: 34px;
+  width: 36px; height: 36px;
   border-radius: 10px;
   background: linear-gradient(135deg, var(--accent), #5b3fd6);
-  font-size: 18px;
   color: #fff;
   box-shadow: 0 4px 14px rgba(124, 92, 255, 0.4);
 }
+.logo svg { width: 21px; height: 21px; display: block; }
 .brand h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.2px; }
 
 .quota-badge {
@@ -365,7 +406,7 @@ body {
   <div class="app">
     <header class="topbar">
       <div class="brand">
-        <span class="logo">⇄</span>
+        <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13"/><path d="M13 4l4 4-4 4"/><path d="M20 16H7"/><path d="M11 12l-4 4 4 4"/></svg></span>
         <h1>Convertly</h1>
       </div>
       <div id="quota-badge" class="quota-badge" role="status">
@@ -443,7 +484,7 @@ body {
         <span class="price-sub">une seule fois, à vie</span>
       </div>
       <button type="button" id="pro-btn" class="btn btn-primary btn-pro" aria-disabled="true">Passer Pro — 9,99 €</button>
-      <p class="paywall-note">Paiement bientôt disponible ✨ (mock, phase 1)</p>
+      <p class="paywall-note">Paiement bientôt disponible ✨</p>
       <button type="button" id="paywall-close" class="btn btn-ghost">Plus tard</button>
     </div>
   </div>
