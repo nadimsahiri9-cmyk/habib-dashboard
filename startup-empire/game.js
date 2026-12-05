@@ -1,12 +1,16 @@
 'use strict';
 /* =========================================================
- * Startup Empire — Phase 2 (contenu & art)
+ * Startup Empire — Phase 3 (tension & décisions)
  * P1 conservé : carte isométrique canvas, tick 1s, construction/upgrade,
  * save localStorage, HUD mobile.
  * P2 ajoute : 🔥 hype (4e ressource) + 🧠 code, lancements produit,
  * tech-tree 4 âges (Garage → Open Space → Loft → Tour de verre),
  * 12 événements aléatoires drôles, humour (bulles) — 100% local,
  * art vectoriel/emoji/CSS uniquement (aucun appel réseau).
+ * P3 ajoute : salaires des devs (+ démissions si faillite), maintenance
+ * serveurs (santé qui se dégrade), 6 événements à choix (2 options),
+ * rivalité MegaCorp (rachat de bâtiment), équilibrage (coût ×1.15 par
+ * unité, production plafonnée par âge), objectifs du jour (seed date).
  *
  * La logique reste indépendante du DOM : testable en node
  * (voir test-logic.js). Le rendu ne démarre que dans un navigateur.
@@ -21,6 +25,21 @@ const SAVE_KEY = 'startup-empire-save-v1'; // conservé : les saves P1 migrent
 const MAX_CATCHUP_TICKS = 300;  // rattrapage hors-ligne plafonné à 5 min
 const EVENT_COOLDOWN_TICKS = 15; // min 15 s entre deux événements
 const EVENT_CHANCE = 0.08;      // 8% par tick après cooldown
+
+// ---------------- P3 : tension & décisions ----------------
+const SALARY_PER_DEV = 0.05;            // $/s de salaire par dev
+const QUIT_EVERY_TICKS = 10;            // sans cash : 1 démission / 10 s
+const SERVER_DEGRADE_PER_TICK = 100 / 180; // santé 100% → 0% en ~3 min
+const SERVER_SOFT_PCT = 30;             // < 30% : production devs / 2
+const SERVER_SOFT_MULT = 0.5;
+const MAINTAIN_COST_CAFE = 8;           // coût café d'une maintenance
+const MAINTAIN_HEAL = 35;               // % santé restaurés par maintenance
+const TAP_HEAL = 5;                     // % santé par mini-clic sur un serveur
+const GLOBAL_COST_MULT = 1.15;          // coût ×1.15 par unité déjà construite
+const RIVAL_RATE = 1.5;                 // score MegaCorp gagné par tick
+const RIVAL_BUY_COOLDOWN = 60;          // min 60 s entre deux rachats
+const DEV_NAMES = ['Kevin', 'Sarah', 'Théo', 'Fatima', 'Jean-Michel', 'Léa',
+  'Mehdi', 'Chloé', 'Dmitri', 'Priya', 'Bob', 'Aïcha'];
 
 // ---------------- Tech-tree : les 4 âges ----------------
 const AGES = [
@@ -110,17 +129,43 @@ const BUILD_DEFS = {
 };
 
 // ---------------- Événements aléatoires (drôles, effets légers) ----------------
+// P3 : 6 événements ont des `options` (2 choix à risques/récompenses) ;
+// les autres gardent leur fx automatique.
 const EVENTS = [
-  { icon: '🚨', text: 'Un dev a pushé en prod. Un vendredi. À 17h59.', fx: { cash: -30 } },
-  { icon: '🕴️', text: 'Un investisseur en sandales-visiteurs visite le garage.', fx: { hype: 25 } },
+  { icon: '🚨', text: 'Un dev a pushé en prod. Un vendredi. À 17h59.',
+    options: [
+      { label: '🔁 Rollback immédiat', fx: { cash: -50 }, result: 'Rollback lancé. La prod respire, le portefeuille moins.' },
+      { label: '😎 Assumer en prod', fx: { hype: -30, code: 10 }, result: '« C’est une feature. » La team applaudit (rires nerveux).' },
+    ] },
+  { icon: '🕴️', text: 'Un investisseur en sandales-visiteurs visite le garage.',
+    options: [
+      { label: '📣 Pitcher à fond', fx: { cash: -20, hype: 60 }, result: 'Le pitch cartonne ! (les sandales aussi)' },
+      { label: '☕ Café + prière', fx: { hype: 10 }, result: 'Ils repartent avec un latte et un doute.' },
+    ] },
   { icon: '☠️', text: 'La machine à café est morte en pleine sprint review.', fx: { cafe: -15 } },
-  { icon: '🐛', text: "Le bug de prod s'est auto-résolu. Personne ne sait pourquoi.", fx: { cash: 50 } },
-  { icon: '🐦', text: 'Le thread « Uber, mais pour le café » devient viral.', fx: { hype: 40 } },
+  { icon: '🐛', text: "Le bug de prod s'est auto-résolu. Personne ne sait pourquoi.",
+    options: [
+      { label: '📚 Documenter la magie', fx: { code: 25 }, result: 'La doc est écrite. Personne ne la lira.' },
+      { label: '🤫 Ne rien dire', fx: { hype: 15 }, result: 'Le mystère nourrit la légende de la team.' },
+    ] },
+  { icon: '🐦', text: 'Le thread « Uber, mais pour le café » devient viral.',
+    options: [
+      { label: '🌊 Surfer sur la vague', fx: { cash: -30, hype: 80 }, result: 'Thread transformé en raz-de-marée de hype. Le comptable grimace.' },
+      { label: '😐 Rester humble', fx: { hype: 15, cafe: 5 }, result: 'Discrétion. Et un café pour fêter ça.' },
+    ] },
   { icon: '🌮', text: 'Le food-truck offre des tacos gratuits. Fond de caisse ? Quel fond de caisse ?', fx: { cafe: 10, hype: 10 } },
   { icon: '🧾', text: 'Le comptable trouve un abonnement Netflix sur le compte pro.', fx: { cash: -25 } },
-  { icon: '⭐', text: 'Un client laisse 5 étoiles : « presque sans bug ».', fx: { cash: 60, hype: 10 } },
+  { icon: '⭐', text: 'Un client laisse 5 étoiles : « presque sans bug ».',
+    options: [
+      { label: '⭐ Review publique', fx: { cash: 40, hype: 30 }, result: 'La review est en ligne. Les étoiles brillent.' },
+      { label: '💸 Upsell agressif', fx: { cash: 100, hype: -15 }, result: 'Le client a payé l’upgrade. Et commence à douter.' },
+    ] },
   { icon: '🧯', text: 'Le serveur a reboot pendant la démo client. Classique.', fx: { hype: -20 } },
-  { icon: '💡', text: 'Idée de génie sous la douche : Uber, mais pour les douches.', fx: { code: 15 } },
+  { icon: '💡', text: 'Idée de génie sous la douche : Uber, mais pour les douches.',
+    options: [
+      { label: '🌙 Prototyper toute la nuit', fx: { code: 45, cafe: -20 }, result: 'MVP à 6h du matin. Les yeux en mode sleep(∞).' },
+      { label: '📓 Le noter dans un carnet', fx: { code: 5, hype: 5 }, result: 'Noté. Le carnet ne sera jamais rouvert.' },
+    ] },
   { icon: '🐹', text: 'Le hamster de la team design a mangé un câble Ethernet.', fx: { code: -10 } },
   { icon: '🎉', text: "C'est vendredi ! (on est mardi, mais l'esprit y est)", fx: { cafe: 5, hype: 5 } },
 ];
@@ -174,7 +219,7 @@ function emptyGrid() {
 
 function createState() {
   return {
-    v: 2,
+    v: 3,
     res: { cash: 60, devs: 0, cafe: 5, code: 0, hype: 5 },
     grid: emptyGrid(),
     age: 0,
@@ -182,10 +227,17 @@ function createState() {
     lastEventTick: -999,
     tickCount: 0,
     savedAt: 0,
+    // P3 : tension & décisions
+    serverHealth: 100,
+    quitTimer: 0,
+    buildCount: 0,
+    payoutSum: 0,
+    rival: { score: 0, lastBuyTick: -999 },
+    daily: null,
   };
 }
 
-// Migration des saves P1 : ajoute les champs P2 sans casser l'ancien état.
+// Migration des saves P1/P2 : ajoute les champs P3 sans casser l'ancien état.
 function migrate(s) {
   if (!s || typeof s !== 'object') return s;
   if (!s.res) s.res = {};
@@ -194,7 +246,15 @@ function migrate(s) {
   if (typeof s.age !== 'number') s.age = 0;
   if (typeof s.launchCount !== 'number') s.launchCount = 0;
   if (typeof s.lastEventTick !== 'number') s.lastEventTick = -999;
-  s.v = 2;
+  // P3 : valeurs par défaut, données existantes intactes.
+  if (typeof s.serverHealth !== 'number') s.serverHealth = 100;
+  if (typeof s.quitTimer !== 'number') s.quitTimer = 0;
+  if (typeof s.buildCount !== 'number') s.buildCount = 0;
+  if (typeof s.payoutSum !== 'number') s.payoutSum = 0;
+  if (!s.rival || typeof s.rival.score !== 'number') s.rival = { score: 0, lastBuyTick: -999 };
+  if (typeof s.rival.lastBuyTick !== 'number') s.rival.lastBuyTick = -999;
+  if (typeof s.daily === 'undefined') s.daily = null;
+  s.v = 3;
   return s;
 }
 
@@ -206,13 +266,26 @@ function levelsOf(state, type) {
   return n;
 }
 
+// P3 : production plafonnée par âge — spammer un type ne paie plus,
+// il faut diversifier. Le plafond monte d'un cran par âge.
+function typeCap(state) {
+  return 3 + 3 * (state.age || 0);
+}
+
+function cappedLevels(state, type) {
+  return Math.min(levelsOf(state, type), typeCap(state));
+}
+
 // Coût du niveau `level` (0 = construction, puis 1, 2…) — croissant.
-function costOf(type, level) {
+// P3 : ×1.15 (exponentiel doux) par unité déjà construite du même type.
+// Sans `state`, coût de base (compatibilité).
+function costOf(type, level, state) {
   const def = BUILD_DEFS[type];
   if (!def) return null;
+  const globalMult = state ? Math.pow(GLOBAL_COST_MULT, levelsOf(state, type)) : 1;
   const out = {};
   for (const k of Object.keys(def.baseCost)) {
-    out[k] = Math.round(def.baseCost[k] * Math.pow(def.costMult, level));
+    out[k] = Math.round(def.baseCost[k] * Math.pow(def.costMult, level) * globalMult);
   }
   return out;
 }
@@ -223,17 +296,21 @@ function canAfford(state, cost) {
 
 // Vitesses de production à l'instant t (par seconde).
 function rates(state) {
-  const garageL = levelsOf(state, 'garage');
-  const bureauL = levelsOf(state, 'bureau');
-  const cafeL = levelsOf(state, 'machinecafe');
-  const serverL = levelsOf(state, 'serveur');
-  const truckL = levelsOf(state, 'foodtruck');
-  const gymL = levelsOf(state, 'gym');
-  const comL = levelsOf(state, 'comagency');
-  const laboL = levelsOf(state, 'labo');
-  const toursL = levelsOf(state, 'tours');
+  const garageL = cappedLevels(state, 'garage');
+  const bureauL = cappedLevels(state, 'bureau');
+  const cafeL = cappedLevels(state, 'machinecafe');
+  const serverL = cappedLevels(state, 'serveur');
+  const truckL = cappedLevels(state, 'foodtruck');
+  const gymL = cappedLevels(state, 'gym');
+  const comL = cappedLevels(state, 'comagency');
+  const laboL = cappedLevels(state, 'labo');
+  const toursL = cappedLevels(state, 'tours');
 
-  const serverMult = 1 + 0.1 * serverL;
+  // P3 : santé des serveurs — < 30% : production /2, 0% : panne totale.
+  const hasServers = levelsOf(state, 'serveur') > 0;
+  const health = (typeof state.serverHealth === 'number') ? state.serverHealth : 100;
+  const healthFactor = !hasServers ? 1 : (health <= 0 ? 0 : (health < SERVER_SOFT_PCT ? SERVER_SOFT_MULT : 1));
+  const serverMult = (1 + 0.1 * serverL) * healthFactor;
   // Sans café, les devs tournent au ralenti (burnout assumé).
   const burnout = state.res.cafe <= 0 && state.res.devs > 0;
   const devEff = burnout ? 0.3 : 1;
@@ -250,18 +327,42 @@ function rates(state) {
   const hypeRate = 0.05 * bureauL + 0.3 * truckL + 0.2 * gymL
     + 1.0 * comL + 0.5 * laboL + 1.0 * toursL;
 
-  return { cashRate, cafeRate, devRate, codeRate, hypeRate, burnout, serverMult };
+  // P3 : les devs coûtent un salaire chaque tick.
+  const salary = SALARY_PER_DEV * state.res.devs;
+  return { cashRate, cafeRate, devRate, codeRate, hypeRate, burnout, serverMult, salary, netCashRate: cashRate - salary };
 }
 
 function tick(state) {
+  const events = [];
   const r = rates(state);
-  state.res.cash = Math.max(0, state.res.cash + r.cashRate);
+  state.res.cash = Math.max(0, state.res.cash + r.cashRate - r.salary);
   state.res.cafe = Math.max(0, state.res.cafe + r.cafeRate);
   state.res.devs = Math.max(0, state.res.devs + r.devRate);
   state.res.code = Math.max(0, state.res.code + r.codeRate);
   state.res.hype = Math.max(0, state.res.hype + r.hypeRate);
+
+  // P3 : les serveurs se dégradent (seulement s'il y en a).
+  if (levelsOf(state, 'serveur') > 0 && (state.serverHealth || 0) > 0) {
+    state.serverHealth = Math.max(0, state.serverHealth - SERVER_DEGRADE_PER_TICK);
+  }
+
+  // P3 : cash à zéro → les devs démissionnent un par un (10 s entre chaque).
+  if (state.res.cash <= 0 && state.res.devs > 0) {
+    state.quitTimer = (state.quitTimer || 0) + 1;
+    if (state.quitTimer >= QUIT_EVERY_TICKS) {
+      state.quitTimer = 0;
+      state.res.devs -= 1;
+      events.push({ kind: 'quit', name: DEV_NAMES[state.tickCount % DEV_NAMES.length] });
+    }
+  } else {
+    state.quitTimer = 0;
+  }
+
+  // P3 : MegaCorp progresse et peut racheter un bâtiment.
+  const rivalBuy = rivalTurn(state);
+
   state.tickCount += 1;
-  return r;
+  return { ...r, events, rivalBuy };
 }
 
 function buildBuilding(state, tileIndex, type) {
@@ -269,17 +370,18 @@ function buildBuilding(state, tileIndex, type) {
   if (state.grid[tileIndex] || !BUILD_DEFS[type]) return { ok: false, reason: 'invalid' };
   const def = BUILD_DEFS[type];
   if (def.age > state.age) return { ok: false, reason: 'locked', needAge: def.age };
-  const cost = costOf(type, 0);
+  const cost = costOf(type, 0, state);
   if (!canAfford(state, cost)) return { ok: false, reason: 'poor', cost };
   state.res.cash -= cost.cash;
   state.grid[tileIndex] = { type, level: 1 };
+  state.buildCount = (state.buildCount || 0) + 1;
   return { ok: true, cost };
 }
 
 function upgradeBuilding(state, tileIndex) {
   const cell = state.grid[tileIndex];
   if (!cell) return { ok: false, reason: 'invalid' };
-  const cost = costOf(cell.type, cell.level);
+  const cost = costOf(cell.type, cell.level, state);
   if (!canAfford(state, cost)) return { ok: false, reason: 'poor', cost };
   state.res.cash -= cost.cash;
   cell.level += 1;
@@ -307,6 +409,7 @@ function launchProduct(state) {
   const payout = Math.round(cost.code * mult + cost.hype * 8);
   state.res.cash += payout;
   state.launchCount += 1;
+  state.payoutSum = (state.payoutSum || 0) + payout; // score joueur vs MegaCorp
   const name = LAUNCH_NAMES[Math.floor(Math.random() * LAUNCH_NAMES.length)];
   return { ok: true, payout, cost, name };
 }
@@ -350,6 +453,154 @@ function applyEvent(state, evt) {
     if (typeof state.res[k] !== 'number') continue;
     state.res[k] = Math.max(0, state.res[k] + evt.fx[k]);
   }
+}
+
+// ---------------- P3 : événements à choix ----------------
+// Applique l'option `index` d'un événement à choix. Pur, testable.
+function resolveChoice(state, evt, index) {
+  if (!evt || !Array.isArray(evt.options) || !evt.options[index]) return null;
+  const opt = evt.options[index];
+  applyEvent(state, opt);
+  return opt;
+}
+
+// ---------------- P3 : maintenance serveurs ----------------
+function maintainServers(state) {
+  if (levelsOf(state, 'serveur') === 0) return { ok: false, reason: 'noserver' };
+  const health = (typeof state.serverHealth === 'number') ? state.serverHealth : 100;
+  if (health >= 100) return { ok: false, reason: 'full' };
+  if (state.res.cafe < MAINTAIN_COST_CAFE) return { ok: false, reason: 'poor', cost: MAINTAIN_COST_CAFE };
+  state.res.cafe -= MAINTAIN_COST_CAFE;
+  state.serverHealth = Math.min(100, health + MAINTAIN_HEAL);
+  return { ok: true, health: state.serverHealth };
+}
+
+// Mini-action : un clic sur une tuile serveur remonte un peu la santé (gratos).
+function tapHealServer(state) {
+  if (levelsOf(state, 'serveur') === 0) return { ok: false, reason: 'noserver' };
+  const health = (typeof state.serverHealth === 'number') ? state.serverHealth : 100;
+  if (health >= 100) return { ok: false, reason: 'full' };
+  state.serverHealth = Math.min(100, health + TAP_HEAL);
+  return { ok: true, health: state.serverHealth };
+}
+
+// ---------------- P3 : concurrence MegaCorp ----------------
+// MegaCorp accumule un score en arrière-plan ; si elle atteint 2× le score
+// du joueur (somme des payouts) avant l'âge 3, elle rachète un bâtiment.
+// Lancer des produits augmente le score joueur → creuse l'écart.
+function rivalTurn(state) {
+  if (!state.rival || typeof state.rival.score !== 'number') {
+    state.rival = { score: 0, lastBuyTick: -999 };
+  }
+  state.rival.score += RIVAL_RATE;
+  const occupied = [];
+  state.grid.forEach((c, i) => { if (c) occupied.push(i); });
+  if (state.age < 3 && (state.payoutSum || 0) > 0 && occupied.length > 0
+    && state.rival.score >= 2 * (state.payoutSum || 0)
+    && state.tickCount - (state.rival.lastBuyTick === undefined ? -999 : state.rival.lastBuyTick) >= RIVAL_BUY_COOLDOWN) {
+    const idx = occupied[state.tickCount % occupied.length];
+    const cell = state.grid[idx];
+    state.grid[idx] = null;
+    state.rival.lastBuyTick = state.tickCount;
+    state.rival.score = state.payoutSum; // un peu de répit après le rachat
+    const def = BUILD_DEFS[cell.type];
+    return { tile: idx, type: cell.type, level: cell.level, label: def ? def.label : cell.type };
+  }
+  return null;
+}
+
+// ---------------- P3 : objectifs du jour (seed date) ----------------
+const MISSION_POOL = [
+  { id: 'launch1', metric: 'launchCount', kind: 'delta', target: 1, label: (n) => `Lance ${n} produit`, reward: { cash: 150, hype: 15 } },
+  { id: 'launch2', metric: 'launchCount', kind: 'delta', target: 2, label: (n) => `Lance ${n} produits`, reward: { cash: 300, hype: 30 } },
+  { id: 'launch3', metric: 'launchCount', kind: 'delta', target: 3, label: (n) => `Lance ${n} produits`, reward: { cash: 500, hype: 60 } },
+  { id: 'build3', metric: 'buildCount', kind: 'delta', target: 3, label: (n) => `Construis ${n} bâtiments`, reward: { cash: 150, hype: 10 } },
+  { id: 'build5', metric: 'buildCount', kind: 'delta', target: 5, label: (n) => `Construis ${n} bâtiments`, reward: { cash: 300, hype: 20 } },
+  { id: 'devs25', metric: 'devs', kind: 'reach', target: 25, label: (n) => `Atteins ${n} devs`, reward: { cash: 250, hype: 20 } },
+  { id: 'devs50', metric: 'devs', kind: 'reach', target: 50, label: (n) => `Atteins ${n} devs`, reward: { cash: 500, hype: 50 } },
+  { id: 'cash500', metric: 'cash', kind: 'reach', target: 500, label: (n) => `Thésaurise $${n}`, reward: { hype: 40 } },
+  { id: 'cash2000', metric: 'cash', kind: 'reach', target: 2000, label: (n) => `Thésaurise $${n}`, reward: { cash: 300, hype: 30 } },
+  { id: 'code100', metric: 'code', kind: 'reach', target: 100, label: (n) => `Accumule ${n} 🧠 de code`, reward: { cash: 200 } },
+  { id: 'hype200', metric: 'hype', kind: 'reach', target: 200, label: (n) => `Fais monter la hype à ${n} 🔥`, reward: { cash: 250 } },
+];
+
+function todayStr(now) {
+  const d = now ? new Date(now) : new Date();
+  return d.toISOString().slice(0, 10);
+}
+
+function seedFromString(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function pickDailyIndices(dateStr) {
+  const rng = mulberry32(seedFromString('startup-empire-' + dateStr));
+  const idx = MISSION_POOL.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = idx[i]; idx[i] = idx[j]; idx[j] = tmp;
+  }
+  return idx.slice(0, 3);
+}
+
+function rolloverDaily(state, dateStr) {
+  state.daily = {
+    date: dateStr,
+    picks: pickDailyIndices(dateStr),
+    claimed: [false, false, false],
+    base: {
+      launchCount: state.launchCount || 0,
+      buildCount: state.buildCount || 0,
+    },
+  };
+  return state.daily;
+}
+
+function dailyMissions(state, dateStr) {
+  const today = dateStr || todayStr();
+  if (!state.daily || state.daily.date !== today) rolloverDaily(state, today);
+  return state.daily.picks.map((poolIdx, slot) => {
+    const def = MISSION_POOL[poolIdx];
+    let progress;
+    if (def.kind === 'delta') {
+      progress = (state[def.metric] || 0) - ((state.daily.base && state.daily.base[def.metric]) || 0);
+    } else if (def.metric === 'devs') {
+      progress = state.res.devs;
+    } else {
+      progress = state.res[def.metric] || 0;
+    }
+    progress = Math.max(0, Math.floor(progress));
+    return {
+      slot, def, label: def.label(def.target), progress, target: def.target,
+      done: progress >= def.target,
+      claimed: !!state.daily.claimed[slot],
+    };
+  });
+}
+
+function claimMission(state, slot, dateStr) {
+  const missions = dailyMissions(state, dateStr);
+  const m = missions[slot];
+  if (!m || !m.done || m.claimed) return { ok: false, reason: m && m.claimed ? 'claimed' : 'notdone' };
+  state.daily.claimed[slot] = true;
+  for (const k of Object.keys(m.def.reward)) {
+    if (typeof state.res[k] === 'number') state.res[k] += m.def.reward[k];
+  }
+  return { ok: true, reward: m.def.reward, label: m.label };
 }
 
 // ---------------- Save / Load ----------------
@@ -428,6 +679,15 @@ function initBrowser() {
   const infoPanel = document.getElementById('info-panel');
   const toasts = document.getElementById('toasts');
   const fxLayer = document.getElementById('fx');
+  // P3 : serveurs, missions, MegaCorp, modale de choix
+  const hudSrv = document.getElementById('res-srv');
+  const maintainBtn = document.getElementById('maintain-btn');
+  const missionRows = document.getElementById('mission-rows');
+  const rivalLine = document.getElementById('rival-line');
+  const choiceModal = document.getElementById('choice-modal');
+  const choiceIcon = document.getElementById('choice-icon');
+  const choiceText = document.getElementById('choice-text');
+  const choiceButtons = document.getElementById('choice-buttons');
 
   // --- état (save P1 migrée si présente) ---
   let state = loadGame();
@@ -638,16 +898,31 @@ function initBrowser() {
   }
   function updateHUD() {
     const r = rates(state);
-    hudEls.cash.innerHTML = `💰 <b>$${fmt(state.res.cash)}</b> <small>+${r.cashRate.toFixed(1)}/s</small>`;
-    hudEls.devs.innerHTML = `👩‍💻 <b>${fmt(state.res.devs)}</b> <small>+${r.devRate.toFixed(2)}/s</small>`;
+    hudEls.cash.innerHTML = `💰 <b>$${fmt(state.res.cash)}</b> <small>${r.netCashRate >= 0 ? '+' : ''}${r.netCashRate.toFixed(1)}/s</small>`;
+    hudEls.devs.innerHTML = `👩‍💻 <b>${fmt(state.res.devs)}</b> <small>−$${r.salary.toFixed(2)}/s sal.</small>`;
     hudEls.cafe.innerHTML = `☕ <b>${fmt(state.res.cafe)}</b> <small>${r.cafeRate >= 0 ? '+' : ''}${r.cafeRate.toFixed(1)}/s</small>`;
     hudEls.code.innerHTML = `🧠 <b>${fmt(state.res.code)}</b> <small>+${r.codeRate.toFixed(2)}/s</small>`;
     hudEls.hype.innerHTML = `🔥 <b>${fmt(state.res.hype)}</b> <small>+${r.hypeRate.toFixed(1)}/s</small>`;
     if (r.burnout) hudEls.cafe.classList.add('burnout');
     else hudEls.cafe.classList.remove('burnout');
+    // P3 : santé des serveurs + bouton maintenance
+    if (levelsOf(state, 'serveur') > 0) {
+      const h = state.serverHealth || 0;
+      hudSrv.innerHTML = `🖥️ <b>${Math.round(h)}%</b> <small>${h <= 0 ? 'PANNE' : (h < 30 ? 'dégrade' : 'santé')}</small>`;
+      hudSrv.classList.toggle('srv-warn', h > 0 && h < 30);
+      hudSrv.classList.toggle('srv-dead', h <= 0);
+      maintainBtn.classList.remove('hidden');
+      maintainBtn.disabled = !((state.serverHealth || 0) < 100 && state.res.cafe >= MAINTAIN_COST_CAFE);
+      maintainBtn.textContent = `🔧 Maintenir — ☕${MAINTAIN_COST_CAFE}`;
+    } else {
+      hudSrv.innerHTML = '🖥️ <b>—</b> <small>aucun serveur</small>';
+      hudSrv.classList.remove('srv-warn', 'srv-dead');
+      maintainBtn.classList.add('hidden');
+    }
     updateBarAffordability();
     updateAgeUI();
     updateLaunchBtn();
+    renderMissions();
   }
 
   // --- barre de construction (avec verrous d'âge) ---
@@ -657,7 +932,7 @@ function initBrowser() {
       const btn = document.createElement('button');
       btn.className = 'build-btn';
       btn.dataset.type = type;
-      const cost = costOf(type, 0);
+      const cost = costOf(type, 0, state);
       const locked = def.age > state.age;
       if (locked) {
         btn.classList.add('locked');
@@ -684,7 +959,7 @@ function initBrowser() {
 
   function updateBarAffordability() {
     for (const btn of buildbar.querySelectorAll('.build-btn:not(.locked)')) {
-      const cost = costOf(btn.dataset.type, 0);
+      const cost = costOf(btn.dataset.type, 0, state);
       btn.classList.toggle('poor', !canAfford(state, cost));
     }
   }
@@ -764,7 +1039,7 @@ function initBrowser() {
   function showInfo(tileIndex) {
     const cell = state.grid[tileIndex];
     const def = BUILD_DEFS[cell.type];
-    const cost = costOf(cell.type, cell.level);
+    const cost = costOf(cell.type, cell.level, state);
     infoPanel.innerHTML = `
       <div class="info-head">${def.glyph} ${def.label} — Niveau ${cell.level}</div>
       <div class="info-blurb">“${def.blurb}”</div>
@@ -780,6 +1055,26 @@ function initBrowser() {
       showInfo(tileIndex);
     });
     infoPanel.appendChild(up);
+    // P3 : panneau serveur — santé + maintenance au café
+    if (cell.type === 'serveur') {
+      const h = Math.round(state.serverHealth || 0);
+      const srvLine = document.createElement('div');
+      srvLine.className = 'info-srv';
+      srvLine.textContent = `🖥️ Santé des serveurs : ${h}% ${h <= 0 ? '— PANNE TOTALE' : (h < 30 ? '— production /2' : '')}`;
+      infoPanel.appendChild(srvLine);
+      const mBtn = document.createElement('button');
+      mBtn.className = 'upgrade-btn maintain';
+      mBtn.textContent = `🔧 Maintenir — ☕${MAINTAIN_COST_CAFE}`;
+      mBtn.addEventListener('click', () => {
+        const res = maintainServers(state);
+        if (res.ok) toast(`🔧 Serveurs entretenus : ${Math.round(res.health)}% de santé. Le café fait des miracles. ☕`);
+        else if (res.reason === 'poor') toast(`Il faut ☕${MAINTAIN_COST_CAFE} pour la maintenance. La machine à café est en grève. ☠️`, 'event');
+        else toast('Serveurs déjà en pleine forme. 💪');
+        updateHUD();
+        showInfo(tileIndex);
+      });
+      infoPanel.appendChild(mBtn);
+    }
     const close = document.createElement('button');
     close.className = 'close-btn';
     close.textContent = '✕';
@@ -811,8 +1106,12 @@ function initBrowser() {
     const idx = row * GRID + col;
     const cell = state.grid[idx];
     if (cell) {
-      // bâtiment existant : sélection + upgrade
+      // bâtiment existant : sélection + upgrade (+ mini-maintenance serveur)
       selectedTile = idx;
+      if (cell.type === 'serveur' && !selectedType) {
+        const healed = tapHealServer(state);
+        if (healed.ok) toast(`🔧 Coup de tournevis : santé serveurs ${Math.round(healed.health)}% (+${TAP_HEAL}%)`);
+      }
       showInfo(idx);
     } else if (selectedType) {
       const res = buildBuilding(state, idx, selectedType);
@@ -833,11 +1132,81 @@ function initBrowser() {
     }
   });
 
+  // --- P3 : objectifs du jour + rival MegaCorp ---
+  function rewardText(reward) {
+    const parts = [];
+    if (reward.cash) parts.push(`$${reward.cash}`);
+    if (reward.hype) parts.push(`🔥${reward.hype}`);
+    return parts.join(' ');
+  }
+
+  function renderMissions() {
+    const missions = dailyMissions(state);
+    missionRows.innerHTML = '';
+    missions.forEach((m, slot) => {
+      const row = document.createElement('div');
+      row.className = 'mission-row' + (m.done ? ' done' : '') + (m.claimed ? ' claimed' : '');
+      const label = document.createElement('span');
+      label.className = 'mission-label';
+      label.textContent = `${m.claimed ? '✅' : (m.done ? '🎁' : '◻️')} ${m.label} (${Math.min(m.progress, m.target)}/${m.target})`;
+      row.appendChild(label);
+      if (m.done && !m.claimed) {
+        const btn = document.createElement('button');
+        btn.className = 'claim-btn';
+        btn.textContent = 'Réclamer ' + rewardText(m.def.reward);
+        btn.addEventListener('click', () => {
+          const res = claimMission(state, slot);
+          if (res.ok) toast(`🎯 Mission accomplie : ${res.label} → +$${res.reward.cash || 0} 🔥+${res.reward.hype || 0}`, 'launch');
+          updateHUD();
+        });
+        row.appendChild(btn);
+      }
+      missionRows.appendChild(row);
+    });
+    rivalLine.textContent = `🏢 MegaCorp : $${fmt(state.rival ? state.rival.score : 0)} vs toi $${fmt(state.payoutSum || 0)}`;
+  }
+
+  maintainBtn.addEventListener('click', () => {
+    const res = maintainServers(state);
+    if (res.ok) toast(`🔧 Serveurs entretenus : ${Math.round(res.health)}% de santé. Le café fait des miracles. ☕`);
+    else if (res.reason === 'poor') toast(`Il faut ☕${MAINTAIN_COST_CAFE} pour la maintenance. La machine à café est en grève. ☠️`, 'event');
+    else if (res.reason === 'full') toast('Serveurs déjà en pleine forme. 💪');
+    updateHUD();
+  });
+
+  // --- P3 : modale d'événement à choix (2 options, effets appliqués) ---
+  function openChoice(evt) {
+    choiceIcon.textContent = evt.icon;
+    choiceText.textContent = evt.text;
+    choiceButtons.innerHTML = '';
+    evt.options.forEach((opt, i) => {
+      const b = document.createElement('button');
+      b.className = 'choice-btn';
+      b.textContent = opt.label;
+      b.title = opt.result;
+      b.addEventListener('click', () => {
+        const chosen = resolveChoice(state, evt, i);
+        if (chosen) toast(`${evt.icon} ${chosen.result}`, 'event');
+        choiceModal.classList.add('hidden');
+        updateHUD();
+      });
+      choiceButtons.appendChild(b);
+    });
+    choiceModal.classList.remove('hidden');
+  }
+
   // --- boucle de tick (1 s) + événements + autosave ---
   setInterval(() => {
-    tick(state);
+    const r = tick(state);
+    (r.events || []).forEach((ev) => toast(`👋 ${ev.name} est parti rejoindre une licorne 🦄`, 'event'));
+    if (r.rivalBuy) {
+      toast(`😱 MegaCorp a racheté ton ${r.rivalBuy.label} ! Lance des produits pour creuser l'écart.`, 'event');
+    }
     const evt = maybeEvent(state);
-    if (evt) toast(`${evt.icon} ${evt.text}`, 'event');
+    if (evt) {
+      if (evt.options) openChoice(evt);
+      else toast(`${evt.icon} ${evt.text}`, 'event');
+    }
     if (state.tickCount % 5 === 0) saveGame(state);
     updateHUD();
     if (selectedTile >= 0 && state.grid[selectedTile]) showInfo(selectedTile);
@@ -865,5 +1234,12 @@ if (typeof module !== 'undefined' && module.exports) {
     maybeEvent, applyEvent,
     saveGame, loadGame, catchUp,
     tileToScreen, screenToTile,
+    // P3
+    SALARY_PER_DEV, QUIT_EVERY_TICKS, SERVER_DEGRADE_PER_TICK, SERVER_SOFT_PCT,
+    SERVER_SOFT_MULT, MAINTAIN_COST_CAFE, MAINTAIN_HEAL, TAP_HEAL,
+    GLOBAL_COST_MULT, RIVAL_RATE, RIVAL_BUY_COOLDOWN, DEV_NAMES, MISSION_POOL,
+    typeCap, cappedLevels, maintainServers, tapHealServer, resolveChoice,
+    rivalTurn, todayStr, seedFromString, mulberry32, pickDailyIndices,
+    rolloverDaily, dailyMissions, claimMission,
   };
 }
