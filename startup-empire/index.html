@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Startup Empire — Phase 1</title>
+  <title>Startup Empire — Phase 2</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,7 +11,16 @@
     <div class="res" id="res-cash">💰 <b>0</b> <small></small></div>
     <div class="res" id="res-devs">👩‍💻 <b>0</b> <small></small></div>
     <div class="res" id="res-cafe">☕ <b>0</b> <small></small></div>
+    <div class="res" id="res-code">🧠 <b>0</b> <small></small></div>
+    <div class="res" id="res-hype">🔥 <b>0</b> <small></small></div>
   </header>
+
+  <div id="agebar">
+    <span id="age-label">🚗 Garage</span>
+    <button id="ageup-btn" class="hidden" disabled></button>
+    <span class="spacer"></span>
+    <button id="launch-btn" disabled>🚀 Lancer un produit</button>
+  </div>
 
   <main id="stage">
     <canvas id="game"></canvas>
@@ -22,6 +31,7 @@
   <footer id="buildbar"></footer>
 
   <div id="toasts"></div>
+  <div id="fx"></div>
 
   <script src="game.js"></script>
 </body>
