@@ -213,7 +213,7 @@
 <header>
   <h1>🚀 Habib Dashboard</h1>
   <p>Veille & pilotage — rien que pour Nadim</p>
-  <div class="status-pill"><span class="dot"></span> Système opérationnel · 2 décembre 2026</div>
+  <div class="status-pill"><span class="dot"></span> Système opérationnel · 5 décembre 2026</div>
 </header>
 <main>
   <div class="tabs">
@@ -226,17 +226,22 @@
 
   <div class="tabpanel active" id="tp-veille">
     <div class="card">
-      <h2>🌐 Veille · Actu tech — 2 décembre</h2>
+      <h2>🌐 Veille · Actu tech — 5 décembre</h2>
       <div class="timeline">
         <div class="tl-item">
-          <div class="tl-date">1er décembre <span class="tl-tag tag-ia">IA · open weights</span></div>
-          <div class="tl-title">Amazon dévoile Ergo, un modèle à poids ouverts pour agents, avec Trainium3SR</div>
-          <div class="tl-desc">À re:Invent (01/12), Amazon lance Ergo, un modèle open-weights pensé pour les agents (code, tâches multi-étapes), couplé à Trainium3SR qui l'exécute ~5x plus vite. Amazon revendique la 1re place US en coding open-weights et bat la génération précédente des modèles fermés. Le marché open-weights s'intensifie (NVIDIA a annoncé Nemotron 4 le même jour) — bon signe pour nos choix de modèles via OpenRouter.</div>
+          <div class="tl-date">4 décembre <span class="tl-tag tag-ia">IA · open weights</span></div>
+          <div class="tl-title">MiniMax lance M4 : 2,74 T de paramètres, contexte 1M, poids ouverts promis</div>
+          <div class="tl-desc">MiniMax annonce M4 (3-4/12), un MoE nativement multimodal de 2 740 Md de paramètres (66 Md actifs/token), contexte 1M. L'entreprise revendique le meilleur score open-weight sur 27 des 30 benchmarks de son rapport technique et une bonne exécution sur puces Huawei. Les poids sont promis mais pas encore publiés — s'il sort, candidat sérieux pour nos agents via OpenRouter (à surveiller, l'API est déjà dispo).</div>
         </div>
         <div class="tl-item">
-          <div class="tl-date">1er décembre <span class="tl-tag tag-os">robotique · open source</span></div>
-          <div class="tl-title">Hugging Face : les données de robotique, 2e catégorie de datasets la plus populaire</div>
-          <div class="tl-desc">Le rapport semestriel State of Open Source de Hugging Face (01/12) place les datasets robotiques en 2e position derrière la génération de texte : des milliers de personnes publient la télémétrie de leurs robots pour entraîner l'IA physique. La donnée robotique devient une commodité — la stack open source robotique se démocratise à grande vitesse.</div>
+          <div class="tl-date">3 décembre <span class="tl-tag tag-ia">sécurité · agents</span></div>
+          <div class="tl-title">Anthropic : des honeytokens bloquent 93 % des évasions de sandbox d'agents</div>
+          <div class="tl-desc">La Frontier Red Team d'Anthropic (03/12) : coupler des secrets-appâts (honeytokens) à des chaînes de refus en hook d'inférence a stoppé 1 209 des 1 294 tentatives d'évasion de sandbox d'agents IA (~93 %), sans faux positif sur son scénario. Directement pertinent pour notre stack d'agents (OpenClaw, sub-agents) : placer des appâts près des secrets est une défense simple et bon marché.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-date">3 décembre <span class="tl-tag tag-os">marché · agents</span></div>
+          <div class="tl-title">F5 rachète Zenity, spécialiste de la sécurité des agents IA, pour ~700 M$</div>
+          <div class="tl-desc">F5 annonce (03/12) l'acquisition de Zenity, gouvernance/sécurité des agents IA, pour ~700 M$ en cash. Deuxième gros mouvement du mois sur ce segment après les annonces red team : la sécurité des agents autonomes devient un marché sérieux — signal à garder pour un positionnement freelance (audit/sécurisation de workflows n8n + agents).</div>
         </div>
       </div>
     </div>
@@ -245,7 +250,7 @@
       <div class="news-grid">
         <div class="news-item">
           <div class="news-title">Pas d'opportunité revenus fraîche (&lt;48 h) cette nuit</div>
-          <div class="news-desc">Rien de monétisable dans les dernières 48 h — pas d'article recyclé. Côté distribution : 1er post hebdo LinkedIn publié le 01/12 (+ lead magnet en commentaire). État réel des boutiques (MEMORY.md) : Payhip encaissement OK (PayPal connecté le 20/11), reste le clic Publish (Nadim) ; Gumroad 8 produits en ligne, payout connecté ; Etsy étape 3/5 en pause (paiement 17 €, attend Nadim) ; X @alex_flw prêt.</div>
+          <div class="news-desc">Rien de monétisable dans les dernières 48 h — pas d'article recyclé. État réel (MEMORY.md, vérifié 20/11) : Payhip encaissement OK (PayPal connecté), reste le clic Publish (Nadim) ; Gumroad 8 produits en ligne, payout connecté ; Etsy étape 3/5 en pause (paiement 17 €, attend Nadim). Automatisation niveau 2 (04/12) : le pack hebdo business (post LinkedIn + 5 offres + prospection) partira en auto chaque lundi 9h — plus de cartes GO pour le business flow.</div>
         </div>
       </div>
     </div>
@@ -291,12 +296,12 @@
     <div class="card">
       <h2>⏰ Automations</h2>
       <div class="row"><span class="label">💓 Heartbeat</span><span class="badge ok">✅ actif · chaque heure</span></div>
-      <div class="row"><span class="label">📰 Cron veille dashboard</span><span class="badge ok">✅ quotidien · 8h00 Paris</span></div>
+      <div class="row"><span class="label">📰 Cron veille dashboard</span><span class="badge warn">⚠️ quotidien 8h Paris · run 04/12 en erreur (billing)</span></div>
       <div class="row"><span class="label">🃏 Cartes workboard</span><span class="badge warn">sur GO Nadim uniquement</span></div>
     </div>
     <div class="card">
       <h2>💾 Dernier backup</h2>
-      <div class="row"><span class="label">📅 Habib-backup (GitHub)</span><span class="value">2026-11-13 <span class="badge warn">19 jours · à relancer</span></span></div>
+      <div class="row"><span class="label">📅 Habib-backup (GitHub)</span><span class="value">2026-11-13 <span class="badge warn">22 jours · à relancer</span></span></div>
       <div class="row"><span class="label">🔗 Repo</span><a class="link" href="https://github.com/nadimsahiri9-cmyk/habib-backup" target="_blank" rel="noopener">Ouvrir →</a></div>
     </div>
     <div class="card">
@@ -314,7 +319,7 @@
     </div>
     <div class="card">
       <h2>💰 Coûts OpenRouter</h2>
-      <div class="row"><span class="label">📈 Usage cumulé</span><span class="value">184,19 $ · solde 0,81 $ (live 02/12)</span></div>
+      <div class="row"><span class="label">📈 Usage cumulé</span><span class="value">185,54 $ · solde 19,46 $ (live 05/12)</span></div>
       <div class="row"><span class="label">🔑 Clé live</span><span class="badge ok">✅ opérationnelle</span></div>
       <div class="row"><span class="label">🔗 Solde</span><a class="link" href="https://openrouter.ai/credits" target="_blank" rel="noopener">openrouter.ai/credits →</a></div>
     </div>
@@ -488,7 +493,7 @@
     <div class="prod"><span>📚 Kit catalogue : 12 produits prêts ou en cours</span><span class="p-status">n8n-starter, stack-pro, claude-flow…</span></div>
   </div>
 </main>
-<footer>Habib · mise à jour 29 novembre 2026 · veille quotidienne · onglets + timeline v2</footer>
+<footer>Habib · mise à jour 5 décembre 2026 · veille quotidienne · onglets + timeline v2</footer>
 <script>
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
