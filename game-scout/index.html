@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Scout de Pépites ⚽</title>
+<style>
+  :root{
+    --bg:#0a140c; --bg2:#0f1f13; --panel:#12271a; --panel2:#17331f;
+    --line:#2b5236; --grass:#2e6b3a; --grass2:#255832;
+    --ink:#e9f2e6; --dim:#9db8a2; --gold:#e8b13d; --gold2:#f6d27a;
+    --green:#4fce6d; --red:#e05a5a; --blue:#6db5e0;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 44px, transparent 44px 88px),
+      radial-gradient(ellipse at 50% -10%, #173a22 0%, var(--bg) 62%);
+    color:var(--ink);
+    font-family:'Segoe UI',system-ui,sans-serif;
+    min-height:100%; user-select:none; -webkit-user-select:none;
+    touch-action:manipulation; overflow-x:hidden;
+  }
+  #app{max-width:560px;margin:0 auto;padding:10px 10px 40px}
+  .scoreboard{
+    display:flex;justify-content:space-between;align-items:center;gap:8px;
+    background:linear-gradient(#182f1e,#10231614);
+    background:linear-gradient(#182f1e,#102316);
+    border:2px solid var(--line); border-radius:10px;
+    padding:8px 12px; margin-bottom:10px;
+    box-shadow:0 3px 0 #081109, inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .sb-club{font-weight:800;font-size:.95rem;color:var(--gold2);letter-spacing:.5px}
+  .sb-meta{font-size:.72rem;color:var(--dim);font-family:'Courier New',monospace;letter-spacing:1px;text-align:right;line-height:1.5}
+  .sb-meta b{color:var(--green)}
+  h1.logo{
+    text-align:center;font-size:1.7rem;font-weight:900;letter-spacing:4px;
+    color:var(--gold);text-shadow:0 2px 0 #3a2a05, 0 0 22px rgba(232,177,61,.35);
+    margin:26px 0 4px;
+  }
+  .tagline{text-align:center;color:var(--dim);font-size:.85rem;margin-bottom:22px;font-style:italic}
+  .card{
+    background:var(--panel);border:2px solid var(--line);border-radius:10px;
+    padding:12px;margin-bottom:10px;
+    box-shadow:0 3px 0 #081109;
+  }
+  .card h2{font-size:.8rem;letter-spacing:2px;color:var(--gold);text-transform:uppercase;margin-bottom:8px}
+  .btn{
+    display:block;width:100%;padding:12px;margin-top:8px;
+    background:linear-gradient(#1d4028,#16331f);color:var(--ink);
+    border:2px solid var(--line);border-radius:8px;
+    font-size:.95rem;font-weight:700;letter-spacing:.5px;cursor:pointer;
+    box-shadow:0 3px 0 #081109; text-align:center;
+  }
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #081109}
+  .btn.gold{background:linear-gradient(#8a6417,#6e4f10);border-color:#b98a24;color:#ffe9b8;box-shadow:0 3px 0 #2d2003}
+  .btn.warn{background:linear-gradient(#5a2323,#471b1b);border-color:#8a3a3a;color:#ffd9d9}
+  .btn.small{padding:7px 10px;font-size:.78rem;margin-top:5px;width:auto;display:inline-block}
+  .btn:disabled{opacity:.4;pointer-events:none}
+  input[type=text], select{
+    width:100%;padding:11px;background:#0b1a10;border:2px solid var(--line);
+    border-radius:8px;color:var(--ink);font-size:1rem;margin-top:6px;
+  }
+  .region-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .region{
+    background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;
+    transition:border-color .15s;
+  }
+  .region:active{border-color:var(--gold)}
+  .region.locked{opacity:.45;cursor:not-allowed}
+  .region .rname{font-weight:800;font-size:.85rem;color:var(--gold2)}
+  .region .rdesc{font-size:.7rem;color:var(--dim);margin-top:3px;line-height:1.4}
+  .region .rtag{font-size:.62rem;color:var(--green);margin-top:5px;font-family:'Courier New',monospace;letter-spacing:1px}
+  .player-card{border:2px solid var(--line);border-radius:10px;background:var(--panel2);padding:10px;margin-bottom:8px}
+  .player-card .pname{font-weight:800;font-size:.95rem}
+  .player-card .pmeta{font-size:.7rem;color:var(--dim);margin:2px 0 6px}
+  .clue{font-size:.78rem;color:var(--blue);padding:2px 0 2px 14px;position:relative;line-height:1.45}
+  .clue::before{content:'▸';position:absolute;left:0;color:var(--gold)}
+  .estline{font-size:.72rem;color:var(--gold2);font-family:'Courier New',monospace;margin-top:6px;letter-spacing:.5px}
+  .bars{display:flex;gap:6px;margin-top:6px}
+  .bar{flex:1}
+  .bar .lbl{font-size:.6rem;color:var(--dim);letter-spacing:1px;text-transform:uppercase}
+  .bar .track{height:8px;background:#0b1a10;border-radius:4px;border:1px solid var(--line);overflow:hidden}
+  .bar .fill{height:100%;background:var(--green)}
+  .bar .fill.gold{background:var(--gold)}
+  .bar .fill.red{background:var(--red)}
+  .narr{
+    background:#0b1a10;border:2px dashed var(--line);border-radius:10px;
+    padding:12px;font-size:.85rem;line-height:1.65;color:#cfe3cc;font-style:italic;
+  }
+  .msg{border-bottom:1px solid var(--line);padding:9px 2px;font-size:.83rem;line-height:1.5}
+  .msg .mh{color:var(--gold);font-size:.68rem;font-family:'Courier New',monospace;letter-spacing:1px}
+  .msg.urgent .mh{color:var(--red)}
+  .toast{
+    position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
+    background:#1d4028;border:2px solid var(--green);border-radius:8px;
+    padding:10px 16px;font-size:.85rem;font-weight:700;color:#dfffe6;
+    box-shadow:0 4px 14px rgba(0,0,0,.6);z-index:60;max-width:90vw;text-align:center;
+    animation:pop .2s ease-out;
+  }
+  @keyframes pop{from{transform:translateX(-50%) translateY(8px);opacity:0}to{opacity:1}}
+  .stars{color:var(--gold);font-size:.95rem;letter-spacing:2px}
+  .row{display:flex;gap:8px;align-items:center}
+  .row .btn{margin-top:0}
+  .flex1{flex:1}
+  .badge{display:inline-block;font-size:.62rem;padding:2px 8px;border-radius:10px;border:1px solid var(--line);color:var(--dim);letter-spacing:1px;margin-right:4px}
+  .badge.hot{border-color:var(--red);color:var(--red)}
+  .modal-bg{position:fixed;inset:0;background:rgba(4,10,6,.82);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal{background:var(--panel);border:2px solid var(--gold);border-radius:12px;padding:16px;max-width:480px;width:100%;max-height:80vh;overflow-y:auto}
+  .modal h3{color:var(--gold);margin-bottom:8px;font-size:1.05rem;letter-spacing:1px}
+  .modal p{font-size:.85rem;line-height:1.55;color:#cfe3cc}
+  .week-actions{display:flex;gap:6px;margin-bottom:10px}
+  .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--gold);display:inline-block}
+  .dot.used{background:var(--gold)}
+  .pitch-line{height:4px;border-radius:2px;margin:14px 0;background:repeating-linear-gradient(90deg,var(--line) 0 12px,transparent 12px 20px)}
+  .hint{font-size:.72rem;color:var(--dim);line-height:1.5;margin-top:6px}
+  .backbar{display:flex;gap:8px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/*ENGINE-BEGIN*/
+'use strict';
+/* ============================================================
+   SCOUT DE PÉPITES — moteur de jeu (pur, sans DOM)
+   Carrière de recruteur de football jeunes (France).
+   ============================================================ */
+
+// ---------- RNG déterministe ----------
+function mulberry32(seed){
+  let a = seed >>> 0;
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+function pick(rng, arr){ return arr[Math.floor(rng() * arr.length)]; }
+function ri(rng, a, b){ return a + Math.floor(rng() * (b - a + 1)); }
+function rf(rng, a, b){ return a + rng() * (b - a); }
+
+// ---------- Données FR ----------
+const REGIONS = [
+  { id:'idf', name:'Île-de-France', icon:'🗼', unlock:0, density:1.4, quality:1.05,
+    desc:'Bassin immense, compétition féroce. Beaucoup de matchs, beaucoup de monde aux tribunes.',
+    towns:['Saint-Denis','Créteil','Évry','Argenteuil','Vitry'], weights:{technique:3,physique:2,mental:2,gardien:1} },
+  { id:'rha', name:'Rhône-Alpes', icon:'⛰️', unlock:0, density:1.1, quality:1.1,
+    desc:'Fief du jeu de position. Les milieux y apprennent à passer avant de courir.',
+    towns:['Villeurbanne','Grenoble','Annecy','Saint-Étienne','Bourg-en-Bresse'], weights:{technique:4,physique:2,mental:2,gardien:1} },
+  { id:'nrm', name:'Normandie', icon:'🌊', unlock:0, density:1.0, quality:1.0,
+    desc:'Des gamins costauds, façonnés par le vent et les duels. Le physique avant tout.',
+    towns:['Le Havre','Caen','Rouen','Cherbourg','Évreux'], weights:{technique:1,physique:4,mental:2,gardien:1} },
+  { id:'bre', name:'Bretagne', icon:'⛵', unlock:0, density:1.0, quality:1.0,
+    desc:'Des combattants. On y forme des capes et des gardiens qui ne lâchent rien.',
+    towns:['Brest','Rennes','Lorient','Quimper','Vannes'], weights:{technique:1,physique:2,mental:4,gardien:2} },
+  { id:'occ', name:'Occitanie', icon:'🌻', unlock:0, density:0.9, quality:1.0,
+    desc:'Le rugby y règne, mais les footballeurs malins passent inaperçus… et sans concurrence.',
+    towns:['Toulouse','Montpellier','Nîmes','Perpignan','Albi'], weights:{technique:2,physique:2,mental:3,gardien:1} },
+  { id:'ges', name:'Grand Est', icon:'🥨', unlock:15, density:0.9, quality:1.0,
+    desc:'Discipline et rigueur allemande. Des défenseurs taillés pour durer.',
+    towns:['Strasbourg','Metz','Nancy','Reims','Mulhouse'], weights:{technique:1,physique:2,mental:3,gardien:2} },
+  { id:'pca', name:'Provence-Côte d\'Azur', icon:'☀️', unlock:25, density:1.2, quality:1.15,
+    desc:'Du flair, du soleil, et les cellules recrutement des gros clubs qui rôdent.',
+    towns:['Marseille','Nice','Toulon','Avignon','Cannes'], weights:{technique:4,physique:1,mental:1,gardien:1} },
+  { id:'out', name:'Outre-mer', icon:'🌴', unlock:40, density:0.6, quality:1.3,
+    desc:'Pépites rares, dépassement physique naturel. Long déplacement, mais quel trésor si vous trouvez.',
+    towns:['Pointe-à-Pitre','Fort-de-France','Saint-Denis (Réunion)','Cayenne','Papeete'], weights:{technique:2,physique:4,mental:1,gardien:1} },
+];
+
+const FIRST_NAMES = ['Enzo','Malik','Théo','Yanis','Léo','Ibrahim','Noah','Rayan','Lucas','Mamadou','Killian','Sofiane','Adam','Nolan','Moussa','Tom','Ismaël','Ethan','Kylian','Bastien','Aydin','Wassim','Loïc','Matys','Idriss','Aurélien','Youssef','Thibault'];
+const LAST_NAMES = ['Moreau','Benali','Guerin','Traoré','Lefebvre','Da Silva','Marchand','Nkoulou','Perrin','Dubois','Fernandes','Lemoine','Kaci','Rousseau','Mendy','Barbier','Ngoy','Caron','Ziani','Petit','Chevalier','Diallo','Renard','Blanchard','Sylla','Girard','Haddad','Colin'];
+const POSITIONS = ['Gardien','Défenseur','Milieu','Attaquant'];
+const ARCHETYPES = ['technique','physique','mental','gardien'];
+const ARCH_TO_POS = { technique:'Milieu', physique:'Défenseur', mental:'Milieu', gardien:'Gardien' };
+
+const CLUBS_L2 = ['AS Rocheville','FC Valmont-dor','US Port-Sud','Étoile de Kermor','Olympique Salins','Racing Montbrun'];
+const RIVAL_CLUBS = ['US Montreuil','SC Beaupré','AS Villedieu','FC Verny','Olympique du Lac','Étoile Rouge','AS Falaise','JS Pyrénées','Union Kermaria','Stadiste de Vernaz'];
+const BIG_CLUBS = [
+  { rep:30, name:'AC Borel (L2 candidate)', mult:1.15, label:'Un club de L2 ambitieux veut t\'employer à plein temps.' },
+  { rep:55, name:'Olympique du Rhône (L1)', mult:1.3, label:'Un club de L1 intègre sa cellule de détection.' },
+  { rep:80, name:'Paris Étoile (L1 Europe)', mult:1.45, label:'Un cador européen t\'ouvre ses portes.' },
+];
+
+// Banques d'indices — bucket 0:faible 1:moyen 2:fort
+const CLUES = {
+  tech: [
+    ['technique limite sur ses appuis','perd trop de duels de pieds','rares touches de balle intéressantes'],
+    ['propre dans ses passes courtes','se démèle bien sous pression','conserve bien le ballon'],
+    ['belle aisance balle au pied','prise de balle élégante, très doué techniquement','enchaîne les gestes justes à haute cadence'],
+  ],
+  phys: [
+    ['grépignon physique, se fait déborder','mollet dans le duel','vitesse de croisière limitée'],
+    ['correct dans l\'impact','trottine intelligemment sur 30 mètres','belle amplitude de course'],
+    ['moteur infatigable, physique impressionnant','explose son vis-à-vis sur 20 mètres','une frame qui impose le respect'],
+  ],
+  ment: [
+    ['souci de concentration flagrant','se démotile après une erreur','décroche mentalement en fin de match'],
+    ['sérieux dans l\'effort','écoute les consignes','replie bien défensivement'],
+    ['un vrai tempérament de leader','dicte le rythme et remonte ses partenaires','sang-froid remarquable dans les moments chauds'],
+  ],
+};
+
+const POT_HINTS = [
+  'un profil plafonné, honnête travailleur de l\'ombre',
+  'un kit solide sans cachet particulier',
+  'quelques qualités qui sortent du lot',
+  'un profil qui fait lever les recruteurs du banc',
+  'une pépite — le genre de gamin dont on parle au fichier de la ligue',
+];
+
+const EVENTS_INJURY = ['s\'est tordu la cheville en réception de duel','s\'est froissé aux ischios sur un sprint','a pris un tacle lourd à l\'entraînement'];
+const EVENTS_BADCROWD = ['a séché deux entraînements cette semaine','fréquentations douteuses signalées par l\'internat','a rendu copie blanche et traîne mal en ville'];
+const EVENTS_PRESS = ['la presse régionale lui consacre un article flatteur','un média national évoque son nom','des supporters réclament de le voir en pro'];
+
+// ---------- Génération de joueurs ----------
+let ID_CTR = 1;
+function genYouth(rng, region){
+  const arch = weightedArch(rng, region.weights);
+  const age = ri(rng, 13, 16);
+  const base = 26 + rng() * 26; // 26-52
+  const q = region.quality;
+  let pot = clamp(Math.round((base * 0.7 + rf(rng, 12, 52)) * q), 30, 99);
+  if (arch === 'gardien') pot -= 3;
+  pot = clamp(pot, 30, 99);
+  const tech = clamp(Math.round(base + archBias(arch, 'tech') + rf(rng, -6, 6)), 15, 95);
+  const phys = clamp(Math.round(base + archBias(arch, 'phys') + rf(rng, -6, 6)), 15, 95);
+  const ment = clamp(Math.round(base + archBias(arch, 'ment') + rf(rng, -6, 6)), 15, 95);
+  const pos = arch === 'gardien' ? 'Gardien' : (arch === 'physique' ? (rng() < 0.6 ? 'Défenseur' : 'Attaquant') : ARCH_TO_POS[arch]);
+  const foot = rng() < 0.68 ? 'droitier' : (rng() < 0.75 ? 'gaucher' : 'les deux pieds');
+  const traits = buildTraits(rng, {tech, phys, ment, foot});
+  return {
+    id: 'p' + (ID_CTR++),
+    name: pick(rng, FIRST_NAMES) + ' ' + pick(rng, LAST_NAMES),
+    age, pos, arch, foot, traits,
+    tech, phys, ment, pot,        // pot = caché côté UI
+    region: region.id,
+    heat: 0,                      // pression des clubs rivaux
+    observations: 0,
+    signed: false,
+  };
+}
+function weightedArch(rng, weights){
+  let total = 0;
+  for (const k of ARCHETYPES) total += weights[k] || 1;
+  let r = rng() * total;
+  for (const k of ARCHETYPES){ r -= (weights[k] || 1); if (r <= 0) return k; }
+  return 'technique';
+}
+function archBias(arch, attr){
+  if (arch === 'gardien') return attr === 'ment' ? 8 : (attr === 'phys' ? 2 : -4);
+  if (arch === 'technique') return attr === 'tech' ? 10 : (attr === 'phys' ? -3 : 0);
+  if (arch === 'physique') return attr === 'phys' ? 10 : (attr === 'tech' ? -3 : 0);
+  return attr === 'ment' ? 10 : 0; // mental
+}
+function buildTraits(rng, s){
+  const t = [];
+  if (s.foot === 'gaucher') t.push('gaucher de famille');
+  if (s.foot === 'les deux pieds') t.push('ambidextre');
+  if (s.tech >= 62) t.push('élégant balle au pied');
+  if (s.phys >= 62) t.push('carrure déjà adulte');
+  if (s.ment >= 62) t.push('parle à ses partenaires');
+  if (s.ment <= 34) t.push('tendance à décrocher');
+  return t;
+}
+
+function stars(pot){
+  if (pot < 45) return 1;
+  if (pot < 60) return 2;
+  if (pot < 75) return 3;
+  if (pot < 88) return 4;
+  return 5;
+}
+
+function bucketOf(v){ return v <= 40 ? 0 : (v <= 62 ? 1 : 2); }
+
+// Un indice révèle un bucket (parfois trompeur selon la réputation)
+function clueForAttr(rng, attr, value, rep){
+  const acc = 0.35 + rep * 0.006; // rep 0→0.35, rep 100→0.95
+  let b = bucketOf(value);
+  if (rng() > acc){
+    b = clamp(b + (rng() < 0.5 ? -1 : 1), 0, 2); // observation erronée
+  }
+  return pick(rng, CLUES[attr][b]);
+}
+function potentialHint(rng, pot, rep){
+  const s = stars(pot);
+  const acc = 0.3 + rep * 0.006;
+  let st = s;
+  if (rng() > acc) st = clamp(s + (rng() < 0.5 ? -1 : 1), 1, 5);
+  return POT_HINTS[st - 1];
+}
+function generateClues(rng, youth, rep){
+  return {
+    tech: clueForAttr(rng, 'tech', youth.tech, rep),
+    phys: clueForAttr(rng, 'phys', youth.phys, rep),
+    ment: clueForAttr(rng, 'ment', youth.ment, rep),
+    pot: potentialHint(rng, youth.pot, rep),
+  };
+}
+
+// Estimation du scout (ce qu'il croit) — s'affine à chaque observation
+function initEstimate(rng, clues, rep){
+  const noise = 26 - rep * 0.2; // rep 0 → ±26, rep 100 → ±6
+  function estFromClue(base){
+    return clamp(Math.round(base + rf(rng, -noise, noise)), 10, 99);
+  }
+  return {
+    tech: estFromClue(50), phys: estFromClue(50), ment: estFromClue(50),
+    potStars: clamp(2 + Math.round(rf(rng, -0.8, 1.8)), 1, 5),
+  };
+}
+function refineEstimate(rng, est, youth, rep){
+  const k = 0.35; // portion de vérité révélée à chaque visionnage
+  const noise = clamp(14 - rep * 0.1, 2, 14);
+  est.tech = clamp(Math.round(est.tech + (youth.tech - est.tech) * k + rf(rng, -noise, noise)), 10, 99);
+  est.phys = clamp(Math.round(est.phys + (youth.phys - est.phys) * k + rf(rng, -noise, noise)), 10, 99);
+  est.ment = clamp(Math.round(est.ment + (youth.ment - est.ment) * k + rf(rng, -noise, noise)), 10, 99);
+  est.potStars = clamp(Math.round(est.potStars + (stars(youth.pot) - est.potStars) * 0.45), 1, 5);
+  return est;
+}
+
+// ---------- Création de partie ----------
+const STARTERS = CLUBS_L2.map((name, i) => ({
+  id: 'c' + i, name,
+  desc: ['Effectif modeste mais centre de formation neuf.','Ville ouvrière, public chaud, moyens limités.','Club portuaire, réseau Outre-mer naissant.','Structure familiale, peu de moyens, beaucoup de cœur.','Historique de formation, pressing du board fort.','Club récent, ambitieux, budget généreux.'][i],
+}));
+
+function createGame(opts){
+  opts = opts || {};
+  const seed = opts.seed != null ? opts.seed : (Date.now() % 2147483647);
+  const rng = mulberry32(seed);
+  const club = opts.clubId != null ? STARTERS.find(c => c.id === opts.clubId) || STARTERS[0] : STARTERS[0];
+  const state = {
+    v: 1, seed,
+    scoutName: (opts.name || 'Scout anonyme').slice(0, 24) || 'Scout anonyme',
+    club: club.name, clubMult: 1.0, level: 1,
+    rep: opts.rep != null ? opts.rep : 10,
+    money: 50, // k€ de caisse formation
+    season: 1, week: 1,
+    actionsLeft: 2,
+    known: {},        // id -> youth (avec clues + estimate)
+    academy: [],      // jeunes engagés
+    alumni: [],       // passés pro / vendus
+    inbox: [],
+    offersSeen: {},   // rep-threshold -> true (offre reçue)
+    acceptedOffers: {}, // rep-threshold -> true (offre acceptée)
+    pendingPro: [],   // ids des jeunes à décider
+    flags: {},
+  };
+  pushMsg(state, 'Bienvenue au club', `Le président de ${state.club} te confie le fichier jeunes : « Fais-nous remonter des gamins. Le centre de formation a 8 places, use-les bien. »`, false);
+  return state;
+}
+
+function maxActions(state){ return 2 + (state.rep >= 40 ? 1 : 0) + (state.rep >= 75 ? 1 : 0); }
+function pushMsg(state, title, body, urgent){
+  state.inbox.unshift({ s: state.season, w: state.week, t: title, b: body, u: !!urgent });
+  if (state.inbox.length > 40) state.inbox.length = 40;
+}
+
+// ---------- Visionnage ----------
+function watchMatch(state, regionId, rngIn){
+  const region = REGIONS.find(r => r.id === regionId);
+  if (!region) return null;
+  if (state.rep < region.unlock) return { error: 'locked' };
+  if (state.actionsLeft < 1) return { error: 'noaction' };
+  const rng = rngIn || mulberry32((state.seed + state.season * 97 + state.week * 13 + Math.floor(Math.random() * 1e6)) >>> 0);
+  state.actionsLeft--;
+  const n = clamp(Math.round((2 + rng() * 3) * region.density), 2, 5);
+  const cat = rng() < 0.5 ? 'U15' : 'U17';
+  const teamA = 'AS ' + pick(rng, region.towns);
+  const teamB = pick(rng, RIVAL_CLUBS);
+  const goalsA = ri(rng, 0, 3), goalsB = ri(rng, 0, 3);
+  const weathers = ['sous une pluie fine','par un temps gris mais sec','dans un froid de coin','en début de soirée, lumière basse','sur un terrain lourd après la pluie'];
+  const narrative = `Samedi, ${pick(rng, weathers)}. ${teamA} reçoit ${teamB} en championnat ${cat} : ${goalsA}-${goalsB}. ` +
+    `Vous êtes installé au bord du terrain, carnet sur les genoux. Personne ne remarque le type à la veste grise — c'est mieux ainsi.`;
+  const seen = [];
+  for (let i = 0; i < n; i++){
+    const y = genYouth(rng, region);
+    const prev = state.known[y.id];
+    const clues = generateClues(rng, y, state.rep);
+    if (prev){
+      prev.observations++;
+      prev.estimate = refineEstimate(rng, prev.estimate, y, state.rep);
+      prev.lastClues = clues;
+      seen.push(prev);
+    } else {
+      y.observations = 1;
+      y.lastClues = clues;
+      y.estimate = initEstimate(rng, clues, state.rep);
+      state.known[y.id] = y;
+      seen.push(y);
+    }
+  }
+  state.rep = clamp(state.rep + 0.4, 0, 100);
+  return { narrative, players: seen, region, cat };
+}
+
+// Observation ciblée d'un joueur déjà repéré (affine l'estimation)
+function observeKnown(state, playerId, rngIn){
+  if (state.actionsLeft < 1) return { error: 'noaction' };
+  const y = state.known[playerId];
+  if (!y) return { error: 'unknown' };
+  const rng = rngIn || mulberry32((state.seed + state.week * 31 + Math.floor(Math.random() * 1e6)) >>> 0);
+  state.actionsLeft--;
+  y.observations++;
+  y.estimate = refineEstimate(rng, y.estimate, y, state.rep);
+  y.lastClues = generateClues(rng, y, state.rep);
+  state.rep = clamp(state.rep + 0.2, 0, 100);
+  const focus = y.observations >= 3;
+  return { youth: y, focusNote: focus ? 'Vous le connaissez bien maintenant : votre lecture est plus fine.' : 'Nouvelle observation notée au carnet.' };
+}
+
+// ---------- Recrutement ----------
+const PITCHES = [
+  { id:'projet', label:'Le projet sportif', text:'Vous détaillez le plan de formation, les entraînements spécifiques, le modèle de jeu.' },
+  { id:'temps', label:'Le temps de jeu promis', text:'Vous promettez des matchs avec les U19 dès la première saison, voire le banc en National.' },
+  { id:'cadre', label:'La vie au club & la famille', text:'Vous parlez internat, école, famille d\'accueil, la ville, la quiétude du projet.' },
+];
+
+function attemptSign(state, playerId, pitchId, rngIn){
+  if (state.actionsLeft < 1) return { error: 'noaction' };
+  const y = state.known[playerId];
+  if (!y || y.signed) return { error: 'unknown' };
+  const pitch = PITCHES.find(p => p.id === pitchId) || PITCHES[0];
+  const rng = rngIn || mulberry32((state.seed + state.week * 17 + Math.floor(Math.random() * 1e6)) >>> 0);
+  state.actionsLeft--;
+  y.priority = y.priority || pick(rng, ['projet','temps','cadre']);
+  const st = stars(y.pot);
+  const match = pitch.id === y.priority;
+  let p = 0.5 + (match ? 0.25 : 0.05) + state.rep * 0.002 - y.heat * 0.04 - (st >= 4 ? 0.15 : 0);
+  p = clamp(p, 0.08, 0.95);
+  const success = rng() < p;
+  if (success){
+    if (state.academy.length >= 8){
+      // centre plein : le jeune refuse
+      y.heat += 1;
+      return { refused: 'centre', youth: y, message: `Le centre de formation est plein (8 jeunes). ${y.name} a choisi un autre club.` };
+    }
+    y.signed = true;
+    y.academySince = { s: state.season, w: state.week };
+    y.moral = 70; y.schooling = 80; y.injury = 0; y.plan = 'equilibre'; y.age = y.age || 14;
+    y.potentialLost = false;
+    state.academy.push(y);
+    state.rep = clamp(state.rep + 2 + st * 0.5, 0, 100);
+    return { signed: true, youth: y, message: `Signature ! ${y.name} (${y.age} ans) rejoint le centre de formation de ${state.club}.` };
+  }
+  // échec : le rival peut rafler la mise
+  y.heat += 2;
+  const rivalP = clamp(0.3 + y.heat * 0.05 + (st - 2) * 0.08, 0.05, 0.8);
+  if (rng() < rivalP){
+    const rival = pick(rng, RIVAL_CLUBS);
+    delete state.known[playerId];
+    return { lost: true, rival, message: `Coup de théâtre : ${rival} a grillé la politesse et signé ${y.name} dans la foulée.` };
+  }
+  return { signed: false, youth: y, message: `${y.name} hésite encore. Sa famille veut des garanties… et d'autres clubs tournent autour.` };
+}
+
+// ---------- Centre de formation ----------
+const PLANS = [
+  { id:'technique', label:'Technique' },
+  { id:'physique', label:'Physique' },
+  { id:'mental', label:'Mental' },
+  { id:'equilibre', label:'Équilibré' },
+];
+function setPlan(state, youthId, planId){
+  const y = state.academy.find(x => x.id === youthId);
+  if (!y || !PLANS.find(p => p.id === planId)) return false;
+  y.plan = planId;
+  return true;
+}
+function schoolMeeting(state, youthId){
+  if (state.actionsLeft < 1) return { error: 'noaction' };
+  const y = state.academy.find(x => x.id === youthId);
+  if (!y) return { error: 'unknown' };
+  state.actionsLeft--;
+  y.schooling = clamp(y.schooling + 25, 0, 100);
+  y.moral = clamp(y.moral + 5, 0, 100);
+  return { ok: true, message: `Réunion avec le professeur principal de ${y.name} : la scolarité repart sur de bons rails.` };
+}
+
+// ---------- Tick hebdomadaire ----------
+function endWeek(state, rngIn){
+  const rng = rngIn || mulberry32((state.seed + state.season * 131 + state.week * 29 + 7) >>> 0);
+  const events = [];
+  state.week++;
+  if (state.week > SEASON_WEEKS()){
+    state.week = 1;
+    state.season++;
+    state.academy.forEach(y => { y.age++; });
+    events.push({ kind:'saison', text:`🏆 Nouvelle saison (saison ${state.season}). Les gamins prennent un an.` });
+  }
+  state.actionsLeft = maxActions(state);
+
+  // Jeunes repérés mais non signés : les rivaux avancent
+  for (const id of Object.keys(state.known)){
+    const y = state.known[id];
+    if (y.signed) continue;
+    y.heat = clamp(y.heat + 1, 0, 20);
+    const st = stars(y.pot);
+    const rivalP = clamp(0.03 + y.heat * 0.015 + (st - 2) * 0.02, 0.02, 0.25);
+    if (rng() < rivalP){
+      const rival = pick(rng, RIVAL_CLUBS);
+      delete state.known[id];
+      events.push({ kind:'rival', urgent:true, text:`💢 ${rival} a signé ${y.name} — il est parti chez le voisin.` });
+    }
+  }
+
+  // Centre de formation
+  const mult = state.clubMult;
+  for (const y of state.academy){
+    const st = stars(y.pot);
+    if (y.injury > 0){
+      y.injury--;
+      if (y.injury === 0) events.push({ kind:'retour', text:`✅ ${y.name} est de retour à l'entraînement collectif.` });
+      y.moral = clamp(y.moral - 1, 0, 100);
+      continue;
+    }
+    // progression
+    const fit = y.plan === 'equilibre' ? 0.35 : (y.plan === y.arch ? 0.75 : 0.3);
+    let gain = (0.28 + fit + y.moral / 250 + (y.schooling > 50 ? 0.08 : 0)) * mult * rf(rng, 0.8, 1.2);
+    if (y.plan === 'equilibre'){
+      y.tech = Math.min(y.tech + gain, Math.max(y.pot, y.tech));
+      y.phys = Math.min(y.phys + gain, Math.max(y.pot, y.phys));
+      y.ment = Math.min(y.ment + gain, Math.max(y.pot, y.ment));
+    } else {
+      const key = y.plan === 'technique' ? 'tech' : (y.plan === 'physique' ? 'phys' : 'ment');
+      y[key] = Math.min(y[key] + gain * 1.35, Math.max(y.pot, y[key]));
+    }
+    // scolarité & moral
+    y.schooling = clamp(y.schooling - 2, 0, 100);
+    y.moral = clamp(y.moral + rf(rng, -3, 3), 0, 100);
+    if (y.schooling < 25 && !y.potentialLost && rng() < 0.35){
+      y.pot = clamp(y.pot - 5, 20, 99);
+      y.potentialLost = true;
+      y.moral = clamp(y.moral - 15, 0, 100);
+      events.push({ kind:'scolarite', urgent:true, text:`📚 Alerte : ${y.name} décroche scolairement. Sa marge de progression fond (potentiel -5).` });
+    }
+    // événements aléatoires
+    const r = rng();
+    if (r < 0.04){
+      y.injury = ri(rng, 2, 5);
+      events.push({ kind:'blessure', urgent:true, text:`🩹 ${y.name} ${pick(rng, EVENTS_INJURY)} — indisponible ${y.injury} semaines.` });
+    } else if (r < 0.09){
+      y.moral = clamp(y.moral - 12, 0, 100);
+      y.schooling = clamp(y.schooling - 8, 0, 100);
+      events.push({ kind:'cantine', text:`😤 ${y.name} ${pick(rng, EVENTS_BADCROWD)}. Moral et scolarité en berne.` });
+    } else if (r < 0.13 && (y.tech + y.phys + y.ment) / 3 > y.pot - 18){
+      state.rep = clamp(state.rep + 2, 0, 100);
+      events.push({ kind:'presse', text:`📰 ${pick(rng, EVENTS_PRESS)} — votre réputation grimpe (+2).` });
+    } else if (r < 0.15 && st >= 4 && y.moral < 70){
+      const rival = pick(rng, RIVAL_CLUBS);
+      if (rng() < 0.4){
+        const idx = state.academy.indexOf(y);
+        state.academy.splice(idx, 1);
+        delete state.known[y.id];
+        events.push({ kind:'poach', urgent:true, text:`💔 Scandale : ${rival} a fait signer ${y.name} pendant la nuit. Le moral était trop bas.` });
+        continue;
+      }
+      events.push({ kind:'tendre', text:`📞 ${rival} a sondé l'entourage de ${y.name}. Surveillez son moral.` });
+    }
+  }
+  // Passage pro : 18 ans
+  const newly = state.academy.filter(y => y.age >= 18);
+  for (const y of newly){
+    if (!state.pendingPro.includes(y.id)) state.pendingPro.push(y.id);
+    events.push({ kind:'pro', urgent:true, text:`⭐ ${y.name} a 18 ans : il faut trancher — pro chez nous, vente, ou libération.` });
+  }
+
+  // Nouvelles des anciens
+  for (const a of state.alumni){
+    if (rng() < 0.10){
+      const r2 = rng();
+      if (r2 < 0.45){ state.rep = clamp(state.rep + 3, 0, 100); events.push({ kind:'news', text:`🗞️ ${a.name} a marqué en ${a.league} ! Votre réputation grimpe (+3).` }); }
+      else if (r2 < 0.75){ state.rep = clamp(state.rep + 1, 0, 100); events.push({ kind:'news', text:`🗞️ ${a.name} a été titularisé et a convaincu en ${a.league} (+1 réputation).` }); }
+      else { events.push({ kind:'news', text:`🗞️ ${a.name} traverse une période difficile en ${a.league} (blessure, confiance en berne).` }); }
+    }
+  }
+
+  // Offres de clubs plus gros
+  for (const offer of BIG_CLUBS){
+    if (state.rep >= offer.rep && !state.offersSeen[offer.rep]){
+      state.offersSeen[offer.rep] = true;
+      events.push({ kind:'offre', urgent:true, text:`💼 Offre ! ${offer.name} : « ${offer.label} » — acceptez depuis la boîte de réception (moyens ×${offer.mult}).` });
+    }
+  }
+
+  for (const ev of events) pushMsg(state, titreEvenement(ev.kind), ev.text, ev.urgent);
+  return events;
+}
+function SEASON_WEEKS(){ return 12; }
+function titreEvenement(kind){
+  const map = { saison:'Nouvelle saison', rival:'Concurrence', blessure:'Blessure', cantine:'Mauvaise fréquentation', presse:'Presse', poach:'Départ forcé', pro:'Passage pro', news:'Nouvelles du pro', offre:'Offre d\'emploi', scolarite:'Scolarité', retour:'Retour de blessure', tendre:'Rumeur' };
+  return map[kind] || 'Info';
+}
+
+// ---------- Décision pro ----------
+function proDecision(state, youthId, choice, rngIn){
+  const idx = state.academy.findIndex(x => x.id === youthId);
+  if (idx < 0) return { error: 'unknown' };
+  const y = state.academy[idx];
+  const rng = rngIn || mulberry32((state.seed + state.week * 7 + 3) >>> 0);
+  const st = stars(y.pot);
+  const level = (state.level >= 3 ? 'L1' : (state.level === 2 ? 'L2' : 'National'));
+  state.academy.splice(idx, 1);
+  state.pendingPro = state.pendingPro.filter(id => id !== youthId);
+  if (choice === 'pro'){
+    const ok = rng() < clamp(0.45 + st * 0.09 + (y.tech + y.phys + y.ment - 150) / 400, 0.2, 0.92);
+    const league = ok ? level : 'National (prêt)';
+    state.alumni.push({ id:y.id, name:y.name, league, pot:y.pot });
+    state.rep = clamp(state.rep + (ok ? 8 : 3), 0, 100);
+    return { done:true, message: ok
+      ? `${y.name} signe son premier contrat pro à ${state.club} ! Vous l'avez façonné. (+8 réputation)`
+      : `${y.name} part en prêt en National pour durcir le gabarit. (+3 réputation)` };
+  }
+  if (choice === 'sell'){
+    const fee = Math.round((y.pot * 180 + (y.tech + y.phys + y.ment) * 9) * (1 + state.rep / 200));
+    state.money += fee;
+    state.rep = clamp(state.rep + 5, 0, 100);
+    state.alumni.push({ id:y.id, name:y.name, league:'transfert', pot:y.pot });
+    return { done:true, message:`Transfert bouclé : ${y.name} est vendu pour ${fee} k€. La caisse formation respire. (+5 réputation)` };
+  }
+  // release
+  state.rep = clamp(state.rep - 2, 0, 100);
+  return { done:true, message:`${y.name} est libéré. Ces années de formation s'effacent d'un coup de tampon. (-2 réputation)` };
+}
+
+// Offre de club : accepter
+function acceptOffer(state, repThreshold, rngIn){
+  const offer = BIG_CLUBS.find(o => o.rep === repThreshold);
+  if (!offer || !state.offersSeen[repThreshold] || state.acceptedOffers[repThreshold]) return { error:'none' };
+  state.acceptedOffers[repThreshold] = true;
+  state.club = offer.name;
+  state.clubMult = offer.mult;
+  state.level = repThreshold >= 80 ? 3 : (repThreshold >= 55 ? 2 : 1);
+  return { done:true, message:`Nouveau chapitre : vous rejoignez ${offer.name}. Moyens de formation ×${offer.mult}.` };
+}
+
+// ---------- Save / Load ----------
+function saveGame(state){ return JSON.stringify(state); }
+function loadGame(json){
+  try {
+    const s = JSON.parse(json);
+    if (!s || s.v !== 1) return null;
+    // remonte le compteur d'IDs au-delà du max existant (évite les collisions)
+    let maxId = 100;
+    const scan = y => { const n = parseInt(String(y.id).replace('p', ''), 10); if (n > maxId) maxId = n; };
+    Object.values(s.known || {}).forEach(scan);
+    (s.academy || []).forEach(scan);
+    (s.alumni || []).forEach(a => { if (a.id) scan(a); });
+    ID_CTR = maxId + 1;
+    return s;
+  } catch(e){ return null; }
+}
+
+// ---------- Simulation rapide (utilitaire de test / démo) ----------
+function simulateWeeks(state, n){
+  const log = [];
+  for (let i = 0; i < n; i++){
+    const regionsUnlocked = REGIONS.filter(r => state.rep >= r.unlock);
+    const reg = regionsUnlocked[Math.floor(Math.random() * regionsUnlocked.length)];
+    const m = watchMatch(state, reg.id);
+    if (m && m.players){
+      for (const p of m.players){
+        if (state.academy.length < 8 && !p.signed){
+          const res = attemptSign(state, p.id, 'projet');
+          if (res.message) log.push(res.message);
+        }
+      }
+    }
+    state.academy.forEach(y => setPlan(state, y.id, y.arch === 'gardien' ? 'mental' : y.arch));
+    for (const y of [...state.academy]){
+      if (y.age >= 18) proDecision(state, y.id, Math.random() < 0.5 ? 'pro' : 'sell');
+    }
+    const evs = endWeek(state);
+    log.push(...evs.map(e => e.text));
+  }
+  return log;
+}
+
+/* ---------- Export moteur (Node / tests) ---------- */
+if (typeof module !== 'undefined') {
+  module.exports = {
+    mulberry32, clamp, pick, ri, rf,
+    REGIONS, STARTERS, RIVAL_CLUBS, BIG_CLUBS, PITCHES, PLANS, POSITIONS, ARCHETYPES,
+    POT_HINTS, CLUES,
+    SEASON_WEEKS, maxActions,
+    genYouth, stars, bucketOf, generateClues, initEstimate, refineEstimate,
+    createGame, watchMatch, observeKnown, attemptSign,
+    setPlan, schoolMeeting, endWeek, proDecision, acceptOffer,
+    saveGame, loadGame, simulateWeeks,
+  };
+}
+
+/*ENGINE-END*/
+
+/* ============================================================
+   INTERFACE (DOM) — n'exécute pas sous Node
+   ============================================================ */
+if (typeof document !== 'undefined' && document.getElementById('app')){
+(function(){
+  const $app = document.getElementById('app');
+  const SAVE_KEY = 'scoutPepitesSave1';
+  let S = null;
+  let lastMatch = null;
+
+  const el = (tag, cls, html) => { const d = document.createElement(tag); if (cls) d.className = cls; if (html != null) d.innerHTML = html; return d; };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function toast(msg){
+    const t = el('div','toast', esc(msg));
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 2600);
+  }
+  function persist(){ try{ localStorage.setItem(SAVE_KEY, saveGame(S)); }catch(e){} }
+  function starsTxt(n){ return '★'.repeat(n) + '☆'.repeat(5 - n); }
+
+  function header(){
+    const sb = el('div','scoreboard');
+    sb.innerHTML = `<div class="sb-club">⚽ ${esc(S.club)}</div>
+      <div class="sb-meta">SAISON ${S.season} · SEMAINE ${S.week}<br>
+      RÉPUT <b>${Math.round(S.rep)}</b> · CAISSE <b>${S.money} k€</b><br>
+      ACTIONS <b>${S.actionsLeft}</b></div>`;
+    return sb;
+  }
+  function bar(label, v, cls){
+    return `<div class="bar"><div class="lbl">${label}</div><div class="track"><div class="fill ${cls||''}" style="width:${clamp(v,0,100)}%"></div></div></div>`;
+  }
+
+  // ---------- Écran accueil ----------
+  function screenHome(){
+    $app.innerHTML = '';
+    $app.appendChild(el('h1','logo','SCOUT<br>DE PÉPITES'));
+    $app.appendChild(el('div','tagline','« Le vrai joueur, on le repère avant les projecteurs. »'));
+    const card = el('div','card');
+    card.innerHTML = `<h2>Nouvelle carrière</h2>
+      <label style="font-size:.78rem;color:var(--dim)">Votre nom de scout</label>
+      <input type="text" id="scoutName" maxlength="24" placeholder="ex. Marcel Filet">
+      <label style="font-size:.78rem;color:var(--dim);display:block;margin-top:10px">Club de départ (2e division)</label>
+      <div id="clubList"></div>
+      <button class="btn gold" id="startBtn">PRENDRE LE POSTE</button>
+      <div class="hint">Chaque semaine : 2 actions (plus avec la réputation). Observez, recrutez, formez — puis faites-les passer pro.</div>`;
+    $app.appendChild(card);
+    let chosen = STARTERS[0].id;
+    const list = card.querySelector('#clubList');
+    STARTERS.forEach((c,i) => {
+      const d = el('div','region' + (i===0?'':''), `<div class="rname">🏟️ ${esc(c.name)}</div><div class="rdesc">${esc(c.desc)}</div>`);
+      if (c.id === chosen) d.style.borderColor = 'var(--gold)';
+      d.addEventListener('click', () => { chosen = c.id; [...list.children].forEach(x => x.style.borderColor = ''); d.style.borderColor = 'var(--gold)'; });
+      list.appendChild(d);
+    });
+    card.querySelector('#startBtn').addEventListener('click', () => {
+      const name = card.querySelector('#scoutName').value.trim() || 'Scout anonyme';
+      S = createGame({ name, clubId: chosen });
+      persist();
+      toast('Bienvenue dans le métier, ' + name + ' !');
+      screenBureau();
+    });
+    const hasSave = (() => { try { return !!localStorage.getItem(SAVE_KEY); } catch(e){ return false; } })();
+    if (hasSave){
+      const b = el('button','btn','REPRENDRE LA CARRIÈRE');
+      b.addEventListener('click', () => {
+        S = loadGame(localStorage.getItem(SAVE_KEY));
+        if (S) screenBureau(); else toast('Sauvegarde illisible.');
+      });
+      $app.appendChild(b);
+    }
+  }
+
+  // ---------- Écran bureau ----------
+  function screenBureau(){
+    $app.innerHTML = '';
+    $app.appendChild(header());
+    const acts = el('div','week-actions');
+    let dots = '';
+    for (let i = 0; i < maxActions(S); i++) dots += `<span class="dot ${i < S.actionsLeft ? '' : 'used'}"></span>`;
+    acts.innerHTML = `<span style="color:var(--dim);font-size:.75rem;letter-spacing:1px">DÉPLACEMENTS</span> ${dots}`;
+    $app.appendChild(acts);
+
+    const map = el('div','card');
+    map.innerHTML = `<h2>Où envoyer vos yeux cette semaine ?</h2><div class="region-grid" id="rg"></div>`;
+    $app.appendChild(map);
+    const rg = map.querySelector('#rg');
+    REGIONS.forEach(r => {
+      const locked = S.rep < r.unlock;
+      const d = el('div','region' + (locked ? ' locked' : ''),
+        `<div class="rname">${r.icon} ${esc(r.name)}</div><div class="rdesc">${esc(r.desc)}</div>
+         <div class="rtag">${locked ? '🔒 RÉPUT ' + r.unlock + ' REQUIS' : 'VOIR UN MATCH ' + (r.density > 1.1 ? '· FOULE' : r.quality > 1.1 ? '· CALIBRE ÉLEVÉ' : '· STANDARD')}</div>`);
+      if (!locked) d.addEventListener('click', () => {
+        const m = watchMatch(S, r.id);
+        if (m && m.error){ toast(m.error === 'noaction' ? 'Plus de déplacements cette semaine.' : 'Région verrouillée.'); return; }
+        lastMatch = m; persist(); screenMatch();
+      });
+      rg.appendChild(d);
+    });
+
+    // carnet de scouting
+    const known = Object.values(S.known).filter(y => !y.signed);
+    if (known.length){
+      const card = el('div','card');
+      card.innerHTML = `<h2>Carnet de scouting (${known.length})</h2>`;
+      known.forEach(y => card.appendChild(knownCard(y)));
+      $app.appendChild(card);
+    }
+
+    const nav = el('div','');
+    const bAcad = el('button','btn','🏫 CENTRE DE FORMATION (' + S.academy.length + ')');
+    bAcad.addEventListener('click', screenAcademie);
+    const bInbox = el('button','btn','📬 BOÎTE DE RÉCEPTION (' + S.inbox.length + ')');
+    bInbox.addEventListener('click', screenInbox);
+    nav.appendChild(bAcad); nav.appendChild(bInbox);
+    $app.appendChild(nav);
+
+    const endBtn = el('button','btn gold','TERMINER LA SEMAINE ▶');
+    endBtn.addEventListener('click', () => {
+      const evs = endWeek(S);
+      persist();
+      showWeekResults(evs);
+    });
+    $app.appendChild(endBtn);
+  }
+
+  function knownCard(y){
+    const d = el('div','player-card');
+    const est = y.estimate;
+    d.innerHTML = `<div class="pname">⚽ ${esc(y.name)} <span class="badge">${esc(y.pos)}</span><span class="badge">${y.age} ans</span>${y.heat > 4 ? '<span class="badge hot">COURTISÉ</span>' : ''}</div>
+      <div class="pmeta">${esc(y.foot)} · vu ${y.observations}× · région ${esc((REGIONS.find(r=>r.id===y.region)||{}).name || '?')}</div>
+      <div class="clue">${esc(y.lastClues.tech)}</div>
+      <div class="clue">${esc(y.lastClues.phys)}</div>
+      <div class="clue">${esc(y.lastClues.ment)}</div>
+      <div class="estline">Votre lecture : tech ${est.tech} · phys ${est.phys} · ment ${est.ment} — potentiel pressenti ${starsTxt(est.potStars)}</div>`;
+    const row = el('div','row');
+    const bObs = el('button','btn small','👀 Observer (1 action)');
+    bObs.addEventListener('click', () => {
+      const r = observeKnown(S, y.id);
+      if (r.error){ toast(r.error === 'noaction' ? 'Plus de déplacements cette semaine.' : 'Introuvable.'); return; }
+      persist(); toast(r.focusNote); screenBureau();
+    });
+    const bRec = el('button','btn small gold','✍️ Recruter');
+    bRec.addEventListener('click', () => screenRecruit(y.id));
+    row.appendChild(bObs); row.appendChild(bRec);
+    d.appendChild(row);
+    return d;
+  }
+
+  // ---------- Écran match ----------
+  function screenMatch(){
+    if (!lastMatch) return screenBureau();
+    $app.innerHTML = '';
+    $app.appendChild(header());
+    const n = el('div','narr', esc(lastMatch.narrative));
+    $app.appendChild(n);
+    const card = el('div','card');
+    card.innerHTML = `<h2>Jeunes repérés — ${esc(lastMatch.cat)} · ${esc(lastMatch.region.name)}</h2>`;
+    lastMatch.players.forEach(y => {
+      const fresh = S.known[y.id];
+      const yc = fresh || y;
+      const est = yc.estimate;
+      const d = el('div','player-card');
+      d.innerHTML = `<div class="pname">⚽ ${esc(yc.name)} <span class="badge">${esc(yc.pos)}</span><span class="badge">${yc.age} ans</span></div>
+        <div class="pmeta">${esc(yc.foot)}${yc.traits.length ? ' · ' + esc(yc.traits.join(' · ')) : ''}</div>
+        <div class="clue">${esc(yc.lastClues.tech)}</div>
+        <div class="clue">${esc(yc.lastClues.phys)}</div>
+        <div class="clue">${esc(yc.lastClues.ment)}</div>
+        <div class="clue" style="color:var(--gold2)">✧ ${esc(yc.lastClues.pot)}</div>
+        <div class="estline">Votre lecture : tech ${est.tech} · phys ${est.phys} · ment ${est.ment} — potentiel pressenti ${starsTxt(est.potStars)}</div>`;
+      const row = el('div','row');
+      if (S.actionsLeft > 0){
+        const bObs = el('button','btn small','👀 Observer encore');
+        bObs.addEventListener('click', () => {
+          const r = observeKnown(S, yc.id);
+          if (r.error){ toast(r.error === 'noaction' ? 'Plus de déplacements.' : 'Introuvable.'); return; }
+          persist(); toast(r.focusNote); screenMatch();
+        });
+        row.appendChild(bObs);
+      }
+      const bRec = el('button','btn small gold','✍️ Recruter');
+      bRec.addEventListener('click', () => screenRecruit(yc.id));
+      row.appendChild(bRec);
+      d.appendChild(row);
+      card.appendChild(d);
+    });
+    $app.appendChild(card);
+    const back = el('button','btn','◀ Retour au bureau');
+    back.addEventListener('click', () => { lastMatch = null; screenBureau(); });
+    $app.appendChild(back);
+  }
+  // ---------- Boîte de réception ----------
+  function screenRecruit(playerId){
+    const y = S.known[playerId];
+    if (!y){ toast('Ce joueur n\'est plus disponible.'); screenBureau(); return; }
+    $app.innerHTML = '';
+    $app.appendChild(header());
+    const card = el('div','card');
+    card.innerHTML = `<h2>Rendez-vous avec la famille</h2>
+      <div class="pname" style="font-size:1rem">⚽ ${esc(y.name)} — ${y.age} ans, ${esc(y.pos)}</div>
+      <div class="estline">Potentiel pressenti : ${starsTxt(y.estimate.potStars)} · courtisé par ${y.heat > 3 ? 'plusieurs' : 'quelques'} clubs</div>
+      <div class="pitch-line"></div>
+      <p style="font-size:.85rem;color:var(--dim);line-height:1.6">Le père regarde vos cartes, la mère sert le café. Un mauvais argument et le gamin signe chez le rival du week-end. Chaque hésition nourrit la concurrence.</p>
+      <div id="pitches"></div>`;
+    $app.appendChild(card);
+    const box = card.querySelector('#pitches');
+    PITCHES.forEach(p => {
+      const b = el('button','btn gold', esc(p.label));
+      b.addEventListener('click', () => {
+        const res = attemptSign(S, playerId, p.id);
+        if (res.error === 'noaction'){ toast('Plus de déplacements cette semaine.'); return; }
+        persist();
+        showResultModal(res.message || 'Rendez-vous terminé.', () => screenBureau());
+      });
+      box.appendChild(b);
+    });
+    const back = el('button','btn','◀ Pas maintenant');
+    back.addEventListener('click', screenBureau);
+    $app.appendChild(back);
+  }
+
+  // ---------- Centre de formation ----------
+  function screenAcademie(){
+    $app.innerHTML = '';
+    $app.appendChild(header());
+    const card = el('div','card');
+    card.innerHTML = `<h2>Ma promo (${S.academy.length}/8)</h2>`;
+    if (!S.academy.length) card.innerHTML += `<p style="font-size:.85rem;color:var(--dim)">Aucun jeune au centre. Sortez voir des matchs !</p>`;
+    S.academy.forEach(y => {
+      const d = el('div','player-card');
+      const inact = y.injury > 0 ? `<span class="badge hot">🩹 ${y.injury} sem.</span>` : '';
+      const planSel = PLANS.map(p => `<option value="${p.id}" ${y.plan===p.id?'selected':''}>${p.label}</option>`).join('');
+      d.innerHTML = `<div class="pname">⚽ ${esc(y.name)} <span class="badge">${y.age} ans</span><span class="badge">${esc(y.pos)}</span>${inact}</div>
+        ${bar('Moral', y.moral)} ${bar('Scolarité', y.schooling, y.schooling < 25 ? 'red' : 'gold')}
+        <div class="row" style="margin-top:8px"><span class="hint flex1">Plan d'entraînement :</span>
+        <select id="plan_${y.id}" style="width:auto;padding:6px;font-size:.8rem">${planSel}</select></div>`;
+      const row = el('div','row');
+      const bSchool = el('button','btn small','📚 Soutien scolaire (1 action)');
+      bSchool.addEventListener('click', () => {
+        const r = schoolMeeting(S, y.id);
+        if (r.error){ toast(r.error === 'noaction' ? 'Plus de déplacements cette semaine.' : 'Introuvable.'); return; }
+        persist(); toast(r.message); screenAcademie();
+      });
+      row.appendChild(bSchool);
+      d.appendChild(row);
+      d.querySelector('#plan_' + y.id).addEventListener('change', e => { setPlan(S, y.id, e.target.value); persist(); });
+      card.appendChild(d);
+    });
+    if (S.pendingPro.length){
+      const pro = el('div','card');
+      pro.innerHTML = `<h2>⭐ Décisions pro requises</h2>`;
+      S.pendingPro.forEach(id => {
+        const y = S.academy.find(x => x.id === id);
+        if (!y) return;
+        const d = el('div','player-card');
+        d.innerHTML = `<div class="pname">⚽ ${esc(y.name)} — ${y.age} ans</div>
+          <div class="hint">Le gamin a atteint l'âge pro. Trois chemins possibles.</div>`;
+        const mk = (label, choice, cls) => {
+          const b = el('button','btn small ' + (cls||''), label);
+          b.addEventListener('click', () => {
+            const r = proDecision(S, id, choice);
+            persist(); showResultModal(r.message, () => screenAcademie());
+          });
+          return b;
+        };
+        d.appendChild(mk('📝 Passer pro ici', 'pro', 'gold'));
+        d.appendChild(mk('💰 Vendre', 'sell'));
+        d.appendChild(mk('🗑️ Libérer', 'release', 'warn'));
+        pro.appendChild(d);
+      });
+      $app.appendChild(pro);
+    }
+    const back = el('button','btn','◀ Bureau');
+    back.addEventListener('click', screenBureau);
+    $app.appendChild(back);
+    $app.appendChild(card);
+  }
+
+  // ---------- Boîte de réception ----------
+  function screenInbox(){
+    $app.innerHTML = '';
+    $app.appendChild(header());
+    const card = el('div','card');
+    card.innerHTML = `<h2>Boîte de réception</h2>`;
+    if (!S.inbox.length) card.innerHTML += `<p style="font-size:.85rem;color:var(--dim)">Aucun message.</p>`;
+    S.inbox.forEach(m => {
+      const d = el('div','msg' + (m.u ? ' urgent' : ''));
+      d.innerHTML = `<div class="mh">S${m.s} · SEM.${m.w} — ${esc(m.t)}</div>${esc(m.b)}`;
+      card.appendChild(d);
+    });
+    // offres de clubs acceptables
+    for (const o of BIG_CLUBS){
+      if (S.offersSeen[o.rep] && !S.acceptedOffers[o.rep]){
+        const b = el('button','btn gold', '💼 Rejoindre ' + esc(o.name));
+        b.addEventListener('click', () => {
+          const r = acceptOffer(S, o.rep);
+          persist(); showResultModal(r.message, () => screenBureau());
+        });
+        card.appendChild(b);
+      }
+    }
+    const back = el('button','btn','◀ Bureau');
+    back.addEventListener('click', screenBureau);
+    $app.appendChild(back);
+    $app.appendChild(card);
+  }
+
+  // ---------- Résultats ----------
+  function showWeekResults(evs){
+    const bg = el('div','modal-bg');
+    const m = el('div','modal');
+    m.innerHTML = `<h3>🗓️ Semaine écoulée</h3>`;
+    if (!evs.length) m.innerHTML += `<p>Semaine calme. Le fichier attend vos prochaines découvertes.</p>`;
+    evs.forEach(e => { const d = el('div','msg' + (e.urgent ? ' urgent' : '')); d.innerHTML = `<div class="mh">${esc(titreEvenement(e.kind))}</div>${esc(e.text)}`; m.appendChild(d); });
+    const b = el('button','btn gold','▶ Semaine ' + S.week + ', saison ' + S.season);
+    b.addEventListener('click', () => { bg.remove(); screenBureau(); });
+    m.appendChild(b);
+    bg.appendChild(m);
+    document.body.appendChild(bg);
+  }
+  function showResultModal(text, onClose){
+    const bg = el('div','modal-bg');
+    const m = el('div','modal');
+    m.innerHTML = `<h3>Résultat</h3><p>${esc(text)}</p>`;
+    const b = el('button','btn gold','OK');
+    b.addEventListener('click', () => { bg.remove(); onClose(); });
+    m.appendChild(b);
+    bg.appendChild(m);
+    document.body.appendChild(bg);
+  }
+
+  // ---------- Boot ----------
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw){ S = loadGame(raw); }
+  } catch(e){}
+  if (S) screenBureau(); else screenHome();
+})();
+}
+</script>
+</body>
+</html>
