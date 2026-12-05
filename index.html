@@ -2,8 +2,15 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Habib Dashboard · Monitoring</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f0f23">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="QG">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>QG — Poste de pilotage</title>
 <style>
   :root {
     --bg: #0f0f23;
@@ -211,7 +218,7 @@
 </head>
 <body>
 <header>
-  <h1>🚀 Habib Dashboard</h1>
+  <h1>⭐ QG</h1>
   <p>Veille & pilotage — rien que pour Nadim</p>
   <div class="status-pill"><span class="dot"></span> Système opérationnel · 5 décembre 2026</div>
 </header>
@@ -493,8 +500,12 @@
     <div class="prod"><span>📚 Kit catalogue : 12 produits prêts ou en cours</span><span class="p-status">n8n-starter, stack-pro, claude-flow…</span></div>
   </div>
 </main>
-<footer>Habib · mise à jour 5 décembre 2026 · veille quotidienne · onglets + timeline v2</footer>
+<footer>QG · mise à jour 5 décembre 2026 · veille quotidienne · onglets + timeline v2</footer>
 <script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
   document.querySelectorAll('.tabpanel').forEach(x=>x.classList.remove('active'));
