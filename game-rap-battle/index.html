@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#170a26">
+<title>Rap Battle FR — Du quartier à la star</title>
+<style>
+  :root{
+    --fond:#170a26; --panneau:#241040; --panneau2:#2e1752;
+    --rose:#ff2e88; --jaune:#ffd23f; --cyan:#00e5ff; --violet:#8b5cf6;
+    --txt:#f5efe6; --danger:#ff5252; --ok:#3ddc84;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background-color:var(--fond);
+    background-image:
+      repeating-linear-gradient(0deg, transparent 0 26px, rgba(0,0,0,.30) 26px 28px),
+      repeating-linear-gradient(90deg, transparent 0 52px, rgba(0,0,0,.22) 52px 54px),
+      radial-gradient(ellipse at 50% -12%, rgba(255,210,63,.13), transparent 55%),
+      radial-gradient(ellipse at 50% 115%, rgba(255,46,136,.10), transparent 60%);
+    color:var(--txt);
+    font-family:"Courier New", Courier, monospace;
+    min-height:100vh;
+  }
+  #app{max-width:520px; margin:0 auto; padding:10px 12px 90px;}
+  h1,h2,h3{margin:.2em 0;}
+  h1{
+    font-size:clamp(26px,8vw,40px); letter-spacing:2px; text-align:center;
+    color:var(--jaune); text-shadow:3px 3px 0 #000, -2px -2px 0 var(--rose);
+    text-transform:uppercase;
+  }
+  h2{font-size:clamp(17px,5vw,22px); color:var(--cyan); text-shadow:2px 2px 0 #000; letter-spacing:1px;}
+  .tag{text-align:center; color:#cbb8e8; font-size:13px; margin-top:0;}
+  .panneau{
+    background:var(--panneau); border:3px solid #000; border-radius:10px;
+    box-shadow:5px 5px 0 rgba(0,0,0,.55), inset 0 0 0 2px rgba(255,255,255,.05);
+    padding:12px; margin:10px 0;
+  }
+  .btn{
+    display:block; width:100%; padding:14px 10px; margin:8px 0; cursor:pointer;
+    background:var(--rose); color:#fff; border:3px solid #000; border-radius:8px;
+    box-shadow:4px 4px 0 #000; font-family:inherit; font-weight:700;
+    font-size:16px; text-transform:uppercase; letter-spacing:1px;
+    transition:transform .05s;
+  }
+  .btn:active{transform:translate(3px,3px); box-shadow:1px 1px 0 #000;}
+  .btn.sec{background:var(--panneau2); color:var(--cyan);}
+  .btn.jaune{background:var(--jaune); color:#1a0b2e;}
+  .btn:disabled{opacity:.45; cursor:default; transform:none;}
+  .screen{display:none;}
+  .screen.active{display:block; animation:pop .18s steps(3);}
+  @keyframes pop{from{transform:scale(.96); opacity:.4;} to{transform:scale(1); opacity:1;}}
+
+  /* ===== Accueil ===== */
+  .logo-emoji{font-size:44px; text-align:center; filter:drop-shadow(3px 3px 0 #000);}
+  label{display:block; font-size:12px; color:var(--cyan); text-transform:uppercase; letter-spacing:1px; margin:10px 0 4px;}
+  input[type=text]{
+    width:100%; padding:12px; font-family:inherit; font-size:16px; color:var(--txt);
+    background:#12081f; border:3px solid #000; border-radius:8px; box-shadow:inset 3px 3px 0 rgba(0,0,0,.5);
+  }
+  .styles{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:8px;}
+  .style-card{
+    background:var(--panneau2); border:3px solid #000; border-radius:8px;
+    padding:10px 4px; text-align:center; cursor:pointer; box-shadow:3px 3px 0 #000;
+  }
+  .style-card input{display:none;}
+  .style-card .em{font-size:26px; display:block;}
+  .style-card .nm{font-size:11px; font-weight:700; text-transform:uppercase;}
+  .style-card.sel{outline:3px solid var(--jaune); background:#3b1f66;}
+  .style-desc{font-size:11px; color:#cbb8e8; min-height:28px; margin-top:6px; text-align:center;}
+
+  /* ===== Choix adversaire ===== */
+  .adv{
+    display:flex; gap:10px; align-items:center; background:var(--panneau);
+    border:3px solid #000; border-radius:10px; box-shadow:4px 4px 0 rgba(0,0,0,.55);
+    padding:10px; margin:10px 0;
+  }
+  .adv.locked{opacity:.45; filter:grayscale(.8);}
+  .adv .em{font-size:34px;}
+  .adv .nm{font-weight:700; font-size:15px; color:var(--jaune);}
+  .adv .ps{font-size:11px; color:#cbb8e8;}
+  .adv .btn{width:auto; padding:10px 14px; margin:0; font-size:12px; flex-shrink:0;}
+  .adv .fire{font-size:12px; letter-spacing:2px;}
+
+  /* ===== Battle ===== */
+  .vsbar{display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:12px; margin-bottom:6px;}
+  .vsbar .mc{font-weight:700; color:var(--jaune);}
+  .vsbar .pts{color:var(--cyan); font-weight:700;}
+  .dots{letter-spacing:4px; font-size:14px;}
+  .bulle{
+    background:#12081f; border:3px solid #000; border-radius:12px; padding:10px 12px;
+    margin:8px 0; font-size:14px; line-height:1.45; box-shadow:inset 0 0 0 2px rgba(255,46,136,.35);
+    min-height:58px;
+  }
+  .bulle .qui{color:var(--rose); font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:1px;}
+  .gauge-wrap{margin:8px 0;}
+  .gauge-lab{display:flex; justify-content:space-between; font-size:11px; text-transform:uppercase; letter-spacing:1px; color:#cbb8e8;}
+  .gauge{height:16px; background:#12081f; border:3px solid #000; border-radius:8px; overflow:hidden; box-shadow:inset 2px 2px 0 rgba(0,0,0,.6);}
+  .gauge .fill{
+    height:100%; width:50%;
+    background:linear-gradient(90deg, var(--cyan), var(--jaune) 55%, var(--rose));
+    transition:width .35s;
+  }
+  #crowd-strip{
+    text-align:center; font-size:20px; letter-spacing:6px; margin-top:4px;
+    transition:transform .3s, opacity .3s; transform-origin:50% 100%;
+  }
+  .punches{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;}
+  .punch{
+    background:#12081f; border:3px solid #000; border-radius:10px; box-shadow:3px 3px 0 #000;
+    padding:10px 8px; color:var(--txt); font-family:inherit; font-size:13px; line-height:1.35;
+    cursor:pointer; text-align:left; min-height:86px;
+  }
+  .punch .b{display:inline-block; font-size:11px; padding:1px 6px; border:2px solid #000; border-radius:6px; margin-bottom:6px; background:#333;}
+  .punch[data-lvl=n] .b{background:var(--cyan); color:#000;}
+  .punch[data-lvl=f] .b{background:#ff9e2e; color:#000;}
+  .punch[data-lvl=x] .b{background:var(--rose); color:#fff;}
+  .punch:disabled{opacity:.55; cursor:default;}
+  .punch.chosen{outline:3px solid var(--jaune);}
+  .punch.good-flash{outline:3px solid var(--ok);}
+  .punch.bad-flash{outline:3px solid var(--danger);}
+
+  .timing{margin-top:12px; display:none;}
+  .timing.on{display:block; animation:pop .15s steps(2);}
+  .tbar{position:relative; height:34px; background:#12081f; border:3px solid #000; border-radius:8px; overflow:hidden; box-shadow:inset 2px 2px 0 rgba(0,0,0,.6);}
+  .tzone{position:absolute; top:0; bottom:0; background:rgba(61,220,132,.45); border-left:2px solid var(--ok); border-right:2px solid var(--ok);}
+  .tcur{position:absolute; top:0; bottom:0; width:6px; margin-left:-3px; background:var(--jaune); box-shadow:0 0 8px var(--jaune);}
+  .tcur.frozen{background:var(--rose); box-shadow:0 0 10px var(--rose);}
+
+  .feedback{min-height:66px; margin-top:10px; font-size:14px; line-height:1.5;}
+  .feedback .verdict{font-weight:700; font-size:16px; letter-spacing:1px;}
+  .v-good .verdict{color:var(--ok);} .v-mid .verdict{color:var(--jaune);} .v-bad .verdict{color:var(--danger);}
+
+  /* ===== Resultat / progression ===== */
+  .big-res{font-size:clamp(24px,7vw,34px); text-align:center; letter-spacing:2px; text-shadow:3px 3px 0 #000;}
+  .win{color:var(--ok);} .lose{color:var(--danger);}
+  .lignes{font-size:13px; line-height:1.7;}
+  .lignes b{color:var(--jaune);}
+  .rank-card{display:flex; align-items:center; gap:10px; padding:10px; border:3px solid #000; border-radius:8px; background:var(--panneau2); margin:6px 0;}
+  .rank-card.cur{outline:3px solid var(--jaune);}
+  .rank-card .em{font-size:26px;}
+  .stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .stat{background:#12081f; border:3px solid #000; border-radius:8px; padding:8px; text-align:center;}
+  .stat .v{font-size:20px; font-weight:700; color:var(--jaune);}
+  .stat .k{font-size:10px; text-transform:uppercase; color:#cbb8e8; letter-spacing:1px;}
+  .chip{display:inline-block; background:#12081f; border:2px solid #000; border-radius:20px; padding:4px 12px; font-size:12px; color:var(--cyan); margin:2px;}
+
+  /* ===== Foule animée + pluie d'emojis ===== */
+  @keyframes bob{0%,100%{transform:translateY(0);} 50%{transform:translateY(-5px);}}
+  #crowd-strip span{display:inline-block; animation:bob 1s infinite;}
+  #crowd-strip span:nth-child(2n){animation-duration:1.3s;}
+  #crowd-strip span:nth-child(3n){animation-duration:.8s;}
+  #rain{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:50;}
+  #rain span{position:absolute; top:-40px; font-size:26px; animation:chute 1.3s linear forwards;}
+  @keyframes chute{to{transform:translateY(110vh) rotate(30deg); opacity:.2;}}
+  footer{text-align:center; font-size:10px; color:#7a6a96; margin-top:26px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== ACCUEIL ===== -->
+  <section id="scr-home" class="screen active">
+    <div class="logo-emoji">🎤🔥</div>
+    <h1>Rap Battle FR</h1>
+    <p class="tag">Du bloc au sommet, une punchline à la fois.</p>
+    <div class="panneau">
+      <h2>Crée ton rappeur</h2>
+      <form id="form-perso" autocomplete="off">
+        <label for="in-name">Nom de scène</label>
+        <input type="text" id="in-name" maxlength="16" placeholder="MC Exemple">
+        <label for="in-blase">Blase</label>
+        <input type="text" id="in-blase" maxlength="16" placeholder="Le Jeune">
+        <label>Style</label>
+        <div class="styles" id="style-cards"></div>
+        <div class="style-desc" id="style-desc"></div>
+        <button type="submit" class="btn jaune">Entrer sur scène</button>
+      </form>
+    </div>
+    <div id="home-save"></div>
+  </section>
+
+  <!-- ===== CHOIX ADVERSAIRE ===== -->
+  <section id="scr-select" class="screen">
+    <h2>⚔️ Choisis l’adversaire</h2>
+    <div id="sel-rank"></div>
+    <div id="adv-list"></div>
+    <button class="btn sec" id="btn-home">← Retour</button>
+    <button class="btn sec" id="btn-prog1">📈 Progression</button>
+  </section>
+
+  <!-- ===== BATTLE ===== -->
+  <section id="scr-battle" class="screen">
+    <div class="panneau">
+      <div class="vsbar">
+        <span class="mc" id="hud-moi">TOI</span>
+        <span class="dots" id="hud-dots">⚪⚪⚪</span>
+        <span class="mc" id="hud-adv">ADV</span>
+      </div>
+      <div class="vsbar">
+        <span class="pts">Impact : <span id="hud-imp">0</span></span>
+        <span class="pts" id="hud-opp">0</span>
+      </div>
+      <div class="gauge-wrap">
+        <div class="gauge-lab"><span>Hype de la foule</span><span id="gauge-pct">50%</span></div>
+        <div class="gauge"><div class="fill" id="gauge-fill"></div></div>
+        <div id="crowd-strip"></div>
+      </div>
+      <div class="bulle"><span class="qui" id="opp-name"></span><br><span id="opp-line"></span></div>
+      <div class="punches" id="punches"></div>
+      <div class="timing" id="timing">
+        <div class="gauge-lab"><span>⏱️ Timing — tape dans la zone !</span></div>
+        <div class="tbar"><div class="tzone" id="tzone"></div><div class="tcur" id="tcur"></div></div>
+        <button class="btn jaune" id="btn-hit">🔥 LÂCHE LE SON !</button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+  </section>
+
+  <!-- ===== RÉSULTAT ===== -->
+  <section id="scr-result" class="screen">
+    <div class="panneau">
+      <div class="big-res" id="res-title"></div>
+      <p class="tag" id="res-sub"></p>
+      <div class="lignes" id="res-lignes"></div>
+      <button class="btn" id="btn-replay">🔁 Rejouer</button>
+      <button class="btn sec" id="btn-select2">⚔️ Autre adversaire</button>
+      <button class="btn sec" id="btn-prog2">📈 Progression</button>
+    </div>
+  </section>
+
+  <!-- ===== PROGRESSION ===== -->
+  <section id="scr-prog" class="screen">
+    <h2>📈 Progression</h2>
+    <div class="panneau">
+      <div class="stat-grid">
+        <div class="stat"><div class="v" id="st-car">0</div><div class="k">Pts carrière</div></div>
+        <div class="stat"><div class="v" id="st-best">0</div><div class="k">Meilleur score</div></div>
+        <div class="stat"><div class="v" id="st-bat">0</div><div class="k">Battles</div></div>
+        <div class="stat"><div class="v" id="st-rank">—</div><div class="k">Rang actuel</div></div>
+      </div>
+      <div style="margin-top:10px" id="st-wins"></div>
+    </div>
+    <div class="panneau">
+      <h2>🏆 Échelle des rangs</h2>
+      <div id="rank-ladder"></div>
+      <p class="tag" style="text-align:left">Gagne des points d’Impact à chaque battle pour grimper : 120 pts = Battle local, 300 pts = Star montante.</p>
+    </div>
+    <button class="btn sec" id="btn-select3">← Choix adversaire</button>
+    <button class="btn sec" id="btn-reset">🗑️ Effacer la carrière</button>
+  </section>
+
+  <footer>Rap Battle FR — 100% hors ligne, aucune image externe, sauvegarde locale.</footer>
+</div>
+<div id="rain"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ===== LOGIC-BEGIN (headless testable) ===== */
+var RB = {};
+RB.KEY = 'rb_save_v1';
+RB.LVL_PTS = {n:10, f:20, x:30};
+RB.LVL_EMOJI = {n:'💬', f:'🔥', x:'☠️'};
+RB.LVL_LABEL = {n:'neutre', f:'feu', x:'nocif'};
+RB.CRINGE_IMPACT = -15;
+RB.RANKS = [
+  {min:0,   label:'Du quartier',   emoji:'🏠'},
+  {min:120, label:'Battle local',  emoji:'🎙️'},
+  {min:300, label:'Star montante', emoji:'⭐'}
+];
+RB.STYLES = {
+  vintage:  {label:'MC vintage', emoji:'🕺', desc:'La foule t’adore déjà : la Hype démarre à 55 au lieu de 50.'},
+  trappeur: {label:'Trappeur',   emoji:'🧢', desc:'Zone de timing élargie (+40%) : plus facile de viser le multiplicateur.'},
+  oldschool:{label:'Old school', emoji:'📼', desc:'Timing parfait = ×1.6 d’impact au lieu de ×1.5 (proche : ×1.3).'}
+};
+RB.OPPONENTS = [
+  {id:'wifi',  name:'MC Wifi',    emoji:'📶', perso:'Technicien du rap : zéro latence, zéro émotion.', force:10, zone:0.22, speed:1.0,
+    rounds:[
+      {cat:'technique', line:'J’ai zéro lag : mes punchlines arrivent avant que t’aies fini de penser.'},
+      {cat:'flow',      line:'Ton flow bufferise, moi je stream en 8K.'},
+      {cat:'look',      line:'T’es en « mode avion » : plus personne ne te capte.'}
+    ]},
+  {id:'fee',   name:'La Fée Rap', emoji:'🧚', perso:'Absurde totale : des rimes venues d’ailleurs, littéralement.', force:15, zone:0.18, speed:1.35,
+    rounds:[
+      {cat:'origine', line:'Je viens du royaume des rimes, toi tu sors du tiroir à chaussures.'},
+      {cat:'argent',  line:'Mon coffre déborde de poudre d’étoiles, toi t’as des pièces de deux centimes.'},
+      {cat:'flow',    line:'Mon flow vole, le tien rampe en traînard de carotte.'}
+    ]},
+  {id:'cobol', name:'Vieux Cobol', emoji:'💾', perso:'Rappe depuis 1969. Rimes compilées, jamais dépréciées.', force:20, zone:0.14, speed:1.7,
+    rounds:[
+      {cat:'argent',    line:'À mon époque, on se payait les concerts en pièces sonnantes. Toi, tu fais l’aumône.'},
+      {cat:'technique', line:'Mes rimes compilées en 1969 tournent encore. Tes freestyles plantent au premier couplet.'},
+      {cat:'vie',       line:'J’ai vu passer trois générations de rappeurs plus drôles que toi.'}
+    ]}
+];
+RB.PUNCHES = [
+  // LOOK
+  {cat:'look', lvl:'n', t:'Ton bob te va bien… à quelqu’un d’autre.'},
+  {cat:'look', lvl:'n', t:'T’as pris ta tenue au rayon fin de série ?'},
+  {cat:'look', lvl:'f', t:'Ton style, c’est les soldes inversées : tout cher, tout moche.'},
+  {cat:'look', lvl:'f', t:'Tes baskets sont fausses, même elles refusent de courir pour toi.'},
+  {cat:'look', lvl:'f', t:'T’es habillé comme la rubrique « articles défectueux » d’un catalogue.'},
+  {cat:'look', lvl:'x', t:'Ton dressing est une scène de crime : tout est tombé du camion.'},
+  {cat:'look', lvl:'n', t:'Ta casquette fait fuir les pigeons, et les pigeons sont polis.'},
+  {cat:'look', lvl:'f', t:'Ton manteau a supplié pour qu’on le porte comme ça.'},
+  {cat:'look', lvl:'n', t:'T’es habillé par le hasard, et le hasard est très sûr de lui.'},
+  {cat:'look', lvl:'x', t:'Ton look hurle « au secours » en trois langues.'},
+  // FLOW
+  {cat:'flow', lvl:'n', t:'Ton flow, c’est du 56k : ça passe, mais tout le monde a le temps de douter.'},
+  {cat:'flow', lvl:'f', t:'Tu rappes comme si tu lisais un mode d’emploi en suédois.'},
+  {cat:'flow', lvl:'f', t:'Ton flow a plus de latence qu’une imprimante sans encre.'},
+  {cat:'flow', lvl:'f', t:'Ton flow, c’est une allocution de maire : tout le monde applaudit par politesse.'},
+  {cat:'flow', lvl:'n', t:'Tu rappes comme on remplit une déclaration de revenus : en exagérant.'},
+  {cat:'flow', lvl:'x', t:'Quand tu freestyles, même le silence demande la parole.'},
+  {cat:'flow', lvl:'n', t:'Ton flow fait du tourisme : il se promène mais il ne va nulle part.'},
+  {cat:'flow', lvl:'n', t:'Tu poses tes rimes comme on pose des congés : sans conviction.'},
+  {cat:'flow', lvl:'f', t:'Ton flow, c’est le wifi d’hôtel : gratuit, faible, coupé à minuit.'},
+  {cat:'flow', lvl:'x', t:'Ton a cappella, c’est un appel d’offres : personne n’a répondu.'},
+  // ARGENT
+  {cat:'argent', lvl:'n', t:'Ton compte en banque est en mode veille depuis ta naissance.'},
+  {cat:'argent', lvl:'n', t:'On entend tes pièces depuis le fond de la salle : c’est déjà généreux.'},
+  {cat:'argent', lvl:'f', t:'Ta richesse est un mythe local : personne n’y croit, même pas toi.'},
+  {cat:'argent', lvl:'x', t:'T’es si fauché que les blattes se prêtent de l’argent entre elles.'},
+  {cat:'argent', lvl:'n', t:'Ton portefeuille fait écho : c’est un haut-parleur, pas un luxe.'},
+  {cat:'argent', lvl:'f', t:'Le RIB que tu montres appartient à ton oncle, avoue.'},
+  {cat:'argent', lvl:'f', t:'Ton patrimoine est passé au scanner : erreur 404, contenu introuvable.'},
+  {cat:'argent', lvl:'n', t:'Ta montre dit l’heure : « samedis et dimanches seulement ».'},
+  {cat:'argent', lvl:'x', t:'T’es le seul rappeur dont les dettes rappent mieux que lui.'},
+  {cat:'argent', lvl:'f', t:'Ton banquier t’a bloqué… par compassion.'},
+  // ORIGINE
+  {cat:'origine', lvl:'n', t:'Tu viens d’un quartier dur : dur à quitter, apparemment.'},
+  {cat:'origine', lvl:'n', t:'T’es né un mardi : le jour le plus faible de la semaine, ça s’entend.'},
+  {cat:'origine', lvl:'n', t:'Ton territoire, c’est le palier : tu passes ta vie à sonner chez les autres.'},
+  {cat:'origine', lvl:'f', t:'Tu représentes ta ville : elle a demandé l’anonymat.'},
+  {cat:'origine', lvl:'n', t:'T’es né dans un parking : depuis, tu cherches une place.'},
+  {cat:'origine', lvl:'x', t:'Ta ville t’a décliné, ta rue t’a bloqué, ton immeuble t’a ignoré.'},
+  {cat:'origine', lvl:'f', t:'T’es le seul artiste que sa commune refuse de revendiquer.'},
+  {cat:'origine', lvl:'f', t:'Tu viens de la rue : la rue a déposé plainte.'},
+  {cat:'origine', lvl:'x', t:'T’es né sous X, tu rappes sous Z, et personne ne réclame les deux.'},
+  {cat:'origine', lvl:'f', t:'Ton quartier t’aime bien… à condition que tu restes loin.'},
+  // TECHNIQUE
+  {cat:'technique', lvl:'f', t:'Tes rimes sont propres : le ménage est passé, il a tout emporté.'},
+  {cat:'technique', lvl:'f', t:'Tes rimes sont riches… en cholestérol.'},
+  {cat:'technique', lvl:'f', t:'Tu comptes tes syllabes sur tes doigts, et il te manque des doigts.'},
+  {cat:'technique', lvl:'x', t:'Tes métaphores sont si simples que les enfants les corrigent.'},
+  {cat:'technique', lvl:'n', t:'Tu rimes « amour » avec « toujours » : la police du rap est déjà là.'},
+  {cat:'technique', lvl:'n', t:'Ton vocabulaire tient dans une poignée de main.'},
+  {cat:'technique', lvl:'x', t:'T’as le sens du rythme d’un carton qui tombe dans l’escalier.'},
+  {cat:'technique', lvl:'n', t:'Tes textes ont une morale : « ne jamais finir ce qu’on commence ».'},
+  {cat:'technique', lvl:'f', t:'Tu poses comme un meuble IKEA : encore à moitié monté.'},
+  {cat:'technique', lvl:'x', t:'Tes doubles sens n’ont qu’un sens, et il est mauvais.'},
+  // VIE
+  {cat:'vie', lvl:'n', t:'Ta vie est un film d’action : les actions se font rares.'},
+  {cat:'vie', lvl:'f', t:'Ta plus grosse bagarre, c’était contre un distributeur récalcitrant.'},
+  {cat:'vie', lvl:'x', t:'Ton CV, c’est déjà une punchline : personne n’y croit.'},
+  {cat:'vie', lvl:'f', t:'T’as du vécu : surtout du vécu devant le frigo.'},
+  {cat:'vie', lvl:'x', t:'Ta mère t’aime : c’est déjà ton plus grand feat.'},
+  {cat:'vie', lvl:'n', t:'Tes ambitions tiennent dans un tiroir plein de câbles emmêlés.'},
+  {cat:'vie', lvl:'x', t:'T’es le genre de gars qui perd un concours face à un répondeur.'},
+  {cat:'vie', lvl:'f', t:'Ta carrière ressemble à ton frigo : ça clignote et il n’y a rien dedans.'},
+  {cat:'vie', lvl:'f', t:'Ton meilleur souvenir de scène, c’est le moment où t’es tombé.'},
+  {cat:'vie', lvl:'x', t:'Même ton horoscope te conseille une reconversion.'},
+  // CRINGE (pièges)
+  {cat:'vie',       lvl:'n', cringe:true, t:'Bravo à tous ! L’important, c’est de participer.'},
+  {cat:'vie',       lvl:'n', cringe:true, t:'Moi je dis respect : t’es le meilleur, personnellement.'},
+  {cat:'flow',      lvl:'n', cringe:true, t:'Pouet pouet ! La fête du rap, c’est maintenant !'},
+  {cat:'vie',       lvl:'n', cringe:true, t:'J’espère qu’on sera tous amis à la fin ?'},
+  {cat:'origine',   lvl:'n', cringe:true, t:'Wesh la famille, gros baiser, on est tous ensemble !'},
+  {cat:'vie',       lvl:'n', cringe:true, t:'T’es nul, mais moi aussi : on est pareil, en fait.'},
+  {cat:'technique', lvl:'n', cringe:true, t:'La musique adoucit les mœurs, comme le disait Confucius.'},
+  {cat:'vie',       lvl:'n', cringe:true, t:'Je dédie ce round à mon prof principal, merci pour tout.'},
+  {cat:'vie',       lvl:'n', cringe:true, t:'Peace and love : le hip-hop, c’est l’amour avant tout.'},
+  {cat:'look',      lvl:'n', cringe:true, t:'T’as une belle énergie, ça se voit que tu le mérites.'},
+  {cat:'technique', lvl:'n', cringe:true, t:'Oups, j’ai oublié ma rime… vous permettez ?'},
+  {cat:'argent',    lvl:'n', cringe:true, t:'L’argent ne fait pas le bonheur, c’est ce que dit ma maman.'}
+];
+
+// --- utilitaires (rng injectable pour les tests headless) ---
+RB.pickOne = function(arr, rnd){
+  rnd = rnd || Math.random;
+  return arr[Math.floor(rnd()*arr.length)];
+};
+RB.shuffle = function(arr, rnd){
+  rnd = rnd || Math.random;
+  var a = arr.slice();
+  for (var i=a.length-1; i>0; i--){
+    var j = Math.floor(rnd()*(i+1));
+    var tmp = a[i]; a[i]=a[j]; a[j]=tmp;
+  }
+  return a;
+};
+
+// --- construction d'un round : 4 punchlines, 1 bonne (contexte), 1 piège cringe, 2 hors-sujet ---
+RB.buildRound = function(opp, roundIdx, rnd){
+  rnd = rnd || Math.random;
+  var ctx = opp.rounds[roundIdx].cat;
+  var good = RB.pickOne(RB.PUNCHES.filter(function(p){ return p.cat===ctx && !p.cringe; }), rnd);
+  var trap = RB.pickOne(RB.PUNCHES.filter(function(p){ return p.cringe && p.t!==good.t; }), rnd);
+  var others = RB.shuffle(RB.PUNCHES.filter(function(p){
+    return p.cat!==ctx && !p.cringe && p.t!==good.t && p.t!==trap.t;
+  }), rnd).slice(0,2);
+  var hand = RB.shuffle([good, trap].concat(others), rnd);
+  return {ctx:ctx, good:good.t, trap:trap.t, hand:hand, oppLine:opp.rounds[roundIdx].line};
+};
+
+// --- timing : barre oscillante, tape dans la zone = multiplicateur ---
+RB.timingMult = function(pos, center, half, perfectMult){
+  perfectMult = perfectMult || 1.5;
+  var d = Math.abs(pos-center);
+  if (d<=half) return perfectMult;
+  if (d<=half*1.6) return 1.2;
+  return 1;
+};
+
+// --- scoring d'une punchline choisie ---
+RB.scoreChoice = function(punch, ctx, tMult){
+  tMult = tMult || 1;
+  var base = RB.LVL_PTS[punch.lvl];
+  if (punch.cringe){
+    return {verdict:'cringe', impact:RB.CRINGE_IMPACT, crowd:-20, label:'CRINGE TOTAL 💀'};
+  }
+  if (punch.cat===ctx){
+    var bonusCrowd = punch.lvl==='x' ? 12 : (punch.lvl==='f' ? 10 : 8);
+    return {verdict:'match', impact:Math.round(base*1.5*tMult), crowd:bonusCrowd, label:'BONNE CIBLE 🎯'};
+  }
+  return {verdict:'off', impact:Math.round(base*0.25*tMult), crowd:-8, label:'HORS SUJET 😐'};
+};
+
+// --- jauge de foule ---
+RB.crowdStep = function(crowd, delta){
+  return Math.max(0, Math.min(100, crowd + delta));
+};
+
+// --- score de l'adversaire pour un round ---
+RB.oppRound = function(opp, rnd){
+  rnd = rnd || Math.random;
+  return opp.force + (Math.floor(rnd()*9) - 4);
+};
+
+// --- bilan de battle ---
+RB.summary = function(pImpacts, oImpacts, crowdEnd){
+  var pTot = 0, oTot = 0, roundsWon = 0, i;
+  for (i=0;i<pImpacts.length;i++) pTot += pImpacts[i];
+  for (i=0;i<oImpacts.length;i++) oTot += oImpacts[i];
+  for (i=0;i<Math.min(pImpacts.length,oImpacts.length);i++) if (pImpacts[i]>oImpacts[i]) roundsWon++;
+  var bonus = Math.round(crowdEnd*0.3);
+  var final = pTot + bonus;
+  return {pTotal:pTot, oTotal:oTot, roundsWon:roundsWon, bonus:bonus, finalScore:final, win:final>oTot, crowdEnd:crowdEnd};
+};
+
+// --- rangs & carrière ---
+RB.rankIndex = function(pts){
+  var idx = 0;
+  for (var i=0;i<RB.RANKS.length;i++) if (pts>=RB.RANKS[i].min) idx = i;
+  return idx;
+};
+RB.rankFor = function(pts){ return RB.RANKS[RB.rankIndex(pts)].label; };
+RB.careerGain = function(finalScore, win){ return win ? finalScore : Math.round(finalScore/2); };
+RB.nextUnlock = function(unlocked, oppIdx){ return Math.min(RB.OPPONENTS.length, Math.max(unlocked, oppIdx+2)); };
+
+// --- sauvegarde (localStorage navigateur, store mémoire en headless) ---
+RB.store = (function(){
+  try { if (typeof localStorage!=='undefined') return localStorage; } catch(e){}
+  var m = {};
+  return { getItem:function(k){ return (k in m) ? m[k] : null; },
+           setItem:function(k,v){ m[k]=String(v); },
+           removeItem:function(k){ delete m[k]; } };
+})();
+RB.defaultSave = function(){
+  return {name:'', blase:'', style:'vintage', career:0, best:0, battles:0, unlocked:1,
+          wins:{wifi:0, fee:0, cobol:0}};
+};
+RB.saveGame = function(s){ RB.store.setItem(RB.KEY, JSON.stringify(s)); };
+RB.loadGame = function(){
+  try {
+    var raw = RB.store.getItem(RB.KEY);
+    if (!raw) return null;
+    var s = JSON.parse(raw);
+    if (!s || typeof s!=='object' || !s.wins) return null;
+    return s;
+  } catch(e){ return null; }
+};
+if (typeof module!=='undefined' && module.exports) { module.exports = RB; }
+/* ===== LOGIC-END ===== */
+
+// ================= UI =================
+if (typeof document==='undefined') return;
+
+var S = { save:RB.loadGame() || RB.defaultSave(), opp:null, roundIdx:0, round:null,
+          pImpacts:[], oImpacts:[], crowd:50, chosen:null, timingOn:false, tPos:50, tCenter:50, tHalf:20, raf:0 };
+
+var $ = function(id){ return document.getElementById(id); };
+function show(id){
+  var sc = document.querySelectorAll('.screen');
+  for (var i=0;i<sc.length;i++) sc[i].classList.remove('active');
+  $(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// --- audio minimal (WebAudio, hors ligne) ---
+var AC = null;
+function boom(freq, dur){
+  try {
+    if (!AC) AC = new (window.AudioContext||window.webkitAudioContext)();
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type='square'; o.frequency.value=freq;
+    g.gain.setValueAtTime(0.08, AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime+dur);
+    o.connect(g); g.connect(AC.destination);
+    o.start(); o.stop(AC.currentTime+dur);
+  } catch(e){}
+}
+
+// --- pluie d'emojis ---
+function rain(list, n){
+  var box = $('rain');
+  for (var i=0;i<n;i++){
+    var s = document.createElement('span');
+    s.textContent = list[Math.floor(Math.random()*list.length)];
+    s.style.left = (Math.random()*95)+'%';
+    s.style.animationDelay = (Math.random()*0.5)+'s';
+    s.style.fontSize = (18+Math.random()*16)+'px';
+    box.appendChild(s);
+    (function(el){ setTimeout(function(){ el.remove(); }, 1900); })(s);
+  }
+}
+
+// --- rendu accueil ---
+function renderStyles(){
+  var box = $('style-cards'); box.innerHTML='';
+  Object.keys(RB.STYLES).forEach(function(k){
+    var st = RB.STYLES[k];
+    var lab = document.createElement('label');
+    lab.className = 'style-card' + (S.save.style===k ? ' sel' : '');
+    lab.innerHTML = '<input type="radio" name="style" value="'+k+'"'+(S.save.style===k?' checked':'')+'>' +
+                    '<span class="em">'+st.emoji+'</span><span class="nm">'+st.label+'</span>';
+    lab.addEventListener('click', function(){
+      S.save.style = k;
+      var cs = document.querySelectorAll('.style-card');
+      for (var i=0;i<cs.length;i++) cs[i].classList.remove('sel');
+      lab.classList.add('sel');
+      $('style-desc').textContent = st.desc;
+    });
+    box.appendChild(lab);
+  });
+  $('style-desc').textContent = RB.STYLES[S.save.style].desc;
+}
+function renderHomeSave(){
+  var box = $('home-save');
+  if (S.save.battles>0){
+    box.innerHTML = '<div class="panneau"><span class="chip">💾 Carrière : '+S.save.career+' pts</span>' +
+      '<span class="chip">'+RB.RANKS[RB.rankIndex(S.save.career)].emoji+' '+RB.rankFor(S.save.career)+'</span>' +
+      '<span class="chip">🏆 '+S.save.best+' best</span></div>';
+  } else { box.innerHTML=''; }
+}
+
+// --- rendu choix adversaire ---
+function renderSelect(){
+  $('sel-rank').innerHTML = '<span class="chip">'+RB.RANKS[RB.rankIndex(S.save.career)].emoji+' Rang : '+RB.rankFor(S.save.career)+'</span>' +
+    '<span class="chip">💰 '+S.save.career+' pts</span>';
+  var box = $('adv-list'); box.innerHTML='';
+  RB.OPPONENTS.forEach(function(o, i){
+    var d = document.createElement('div');
+    var locked = i >= S.save.unlocked;
+    d.className = 'adv' + (locked ? ' locked' : '');
+    var fire = '';
+    for (var j=0;j<=i;j++) fire += '🔥';
+    d.innerHTML = '<span class="em">'+o.emoji+'</span><div><div class="nm">'+o.name+' <span class="fire">'+fire+'</span></div>' +
+      '<div class="ps">'+o.perso+'</div></div>';
+    if (locked){
+      d.innerHTML += '<span style="font-size:20px">🔒</span>';
+    } else {
+      var b = document.createElement('button');
+      b.className='btn'; b.textContent='BATTLE';
+      b.addEventListener('click', function(){ startBattle(i); });
+      d.appendChild(b);
+    }
+    box.appendChild(d);
+  });
+}
+
+// --- battle ---
+function startBattle(oppIdx){
+  S.opp = RB.OPPONENTS[oppIdx];
+  S.oppIdx = oppIdx;
+  S.roundIdx = 0;
+  S.pImpacts = []; S.oImpacts = [];
+  S.crowd = (S.save.style==='vintage') ? 55 : 50;
+  $('hud-moi').textContent = (S.save.blase || S.save.name || 'TOI').toUpperCase();
+  $('hud-adv').textContent = S.opp.name.toUpperCase();
+  $('crowd-strip').innerHTML = '🧑🏾‍🎤 👩🏽‍🎤 👨🏿‍🎤 🧔🏻 👩🏾 👴🏼 🙋🏽‍♂️ 👩🏻‍🦰 🕺 💃 🧑🏽‍🦱 🙋🏿‍♀️'
+    .split(' ').map(function(e){ return '<span>'+e+'</span>'; }).join('');
+  updateHUD();
+  show('scr-battle');
+  startRound();
+}
+function updateHUD(){
+  $('hud-imp').textContent = S.pImpacts.reduce(function(a,b){return a+b;},0);
+  $('hud-opp').textContent = S.oImpacts.reduce(function(a,b){return a+b;},0);
+  $('gauge-fill').style.width = S.crowd+'%';
+  $('gauge-pct').textContent = Math.round(S.crowd)+'%';
+  $('crowd-strip').style.transform = 'scale('+(0.75 + S.crowd/220)+')';
+  $('crowd-strip').style.opacity = String(0.45 + S.crowd/180);
+  var dots = '';
+  for (var i=0;i<3;i++) dots += (i<S.pImpacts.length ? (S.pImpacts[i]>S.oImpacts[i] ? '🟢' : '🔴') : '⚪');
+  $('hud-dots').textContent = dots;
+}
+function startRound(){
+  S.round = RB.buildRound(S.opp, S.roundIdx);
+  S.chosen = null;
+  $('opp-name').textContent = S.opp.emoji+' '+S.opp.name+' — Round '+(S.roundIdx+1)+'/3';
+  $('opp-line').textContent = '« '+S.round.oppLine+' »';
+  $('feedback').innerHTML = '<span style="color:#cbb8e8">Réponds avec la punchline qui colle le mieux au contexte…</span>';
+  var box = $('punches'); box.innerHTML='';
+  S.round.hand.forEach(function(p, i){
+    var b = document.createElement('button');
+    b.className='punch'; b.setAttribute('data-lvl', p.lvl);
+    b.innerHTML = '<span class="b">'+RB.LVL_EMOJI[p.lvl]+' '+RB.LVL_LABEL[p.lvl]+'</span><br>'+p.t;
+    b.addEventListener('click', function(){ choosePunch(i, b); });
+    box.appendChild(b);
+  });
+  $('timing').classList.remove('on');
+  var zone = $('tzone'), cur = $('tcur');
+  zone.style.display='none'; cur.classList.remove('frozen');
+  S.tCenter = 30 + Math.random()*40;
+  S.tHalf = S.opp.zone * 100 * (S.save.style==='trappeur' ? 1.4 : 1);
+}
+function choosePunch(i, btn){
+  if (S.chosen!==null) return;
+  S.chosen = S.round.hand[i];
+  var bs = document.querySelectorAll('.punch');
+  for (var k=0;k<bs.length;k++) bs[k].disabled = true;
+  btn.classList.add('chosen');
+  $('timing').classList.add('on');
+  var zone = $('tzone');
+  zone.style.display='block';
+  zone.style.left = (S.tCenter - S.tHalf)+'%';
+  zone.style.width = (S.tHalf*2)+'%';
+  S.timingOn = true;
+  var speed = S.opp.speed;
+  var last = performance.now();
+  var loop = function(ts){
+    var dt = (ts-last)/1000; last = ts;
+    if (S.timingOn){
+      S.tTime = (S.tTime||0) + dt*speed;
+      S.tPos = 50 + 46*Math.sin(S.tTime*2.2);
+      $('tcur').style.left = S.tPos+'%';
+      S.raf = requestAnimationFrame(loop);
+    }
+  };
+  cancelAnimationFrame(S.raf);
+  S.raf = requestAnimationFrame(loop);
+}
+function hitTiming(){
+  if (!S.timingOn || S.chosen===null) return;
+  S.timingOn = false;
+  cancelAnimationFrame(S.raf);
+  var cur = $('tcur');
+  cur.classList.add('frozen');
+  var perfect = (S.save.style==='oldschool') ? 1.6 : 1.5;
+  var tMult = RB.timingMult(S.tPos, S.tCenter, S.tHalf, perfect);
+  resolveRound(tMult);
+}
+function resolveRound(tMult){
+  var sc = RB.scoreChoice(S.chosen, S.round.ctx, tMult);
+  var oppS = RB.oppRound(S.opp);
+  S.pImpacts.push(sc.impact);
+  S.oImpacts.push(oppS);
+  var prevCrowd = S.crowd;
+  S.crowd = RB.crowdStep(S.crowd, sc.crowd);
+  var lost = sc.impact <= oppS;
+  if (lost) S.crowd = RB.crowdStep(S.crowd, -6);
+  updateHUD();
+  var fb = $('feedback');
+  var cls = sc.verdict==='cringe' ? 'v-bad' : (sc.verdict==='match' ? 'v-good' : 'v-mid');
+  var timingTxt = tMult>=1.5 ? ' TIMING PARFAIT ×'+tMult.toFixed(1)+' !' : (tMult>1 ? ' timing ×'+tMult.toFixed(1) : ' timing raté');
+  fb.className = 'feedback '+cls;
+  fb.innerHTML = '<span class="verdict">'+sc.label+'</span><br>' +
+    'Impact : <b>'+(sc.impact>0?'+':'')+sc.impact+'</b> pts'+timingTxt+'<br>' +
+    S.opp.emoji+' '+S.opp.name+' réplique : <b>+'+oppS+'</b><br>' +
+    'Foule : '+(S.crowd>prevCrowd?'📈 +':'📉 ')+(S.crowd-prevCrowd)+' → '+Math.round(S.crowd)+'%' +
+    (lost ? ' — round perdu, la foule boude.' : ' — round gagné !');
+  if (sc.verdict==='cringe'){ rain(['💀','🍅','🥴','🫠'], 14); boom(120, .35); }
+  else if (sc.verdict==='match'){ rain(['🔥','💯','👏','🙌','🎤'], sc.impact>40 ? 16 : 9); boom(660, .18); }
+  else { rain(['😐','🍂'], 5); boom(300, .15); }
+  var bs = document.querySelectorAll('.punch');
+  for (var k=0;k<bs.length;k++){
+    if (bs[k].textContent.indexOf(S.round.good)!==-1) bs[k].classList.add('good-flash');
+    else if (bs[k].textContent.indexOf(S.round.trap)!==-1) bs[k].classList.add('bad-flash');
+  }
+  $('btn-hit').disabled = true;
+  setTimeout(function(){
+    $('btn-hit').disabled = false;
+    S.roundIdx++;
+    if (S.roundIdx < 3) startRound();
+    else endBattle();
+  }, 2100);
+}
+function endBattle(){
+  cancelAnimationFrame(S.raf);
+  var sum = RB.summary(S.pImpacts, S.oImpacts, S.crowd);
+  var gain = RB.careerGain(sum.finalScore, sum.win);
+  var beforeRank = RB.rankIndex(S.save.career);
+  S.save.career += gain;
+  S.save.battles += 1;
+  if (sum.finalScore > S.save.best) S.save.best = sum.finalScore;
+  if (sum.win){
+    S.save.wins[S.opp.id] = (S.save.wins[S.opp.id]||0) + 1;
+    S.save.unlocked = RB.nextUnlock(S.save.unlocked, S.oppIdx);
+  }
+  RB.saveGame(S.save);
+  var afterRank = RB.rankIndex(S.save.career);
+  $('res-title').textContent = sum.win ? '🏆 TU ÉCRASES !' : '💀 DÉSASTRE';
+  $('res-title').className = 'big-res ' + (sum.win ? 'win' : 'lose');
+  $('res-sub').textContent = sum.win
+    ? 'La foule scande ton blase. '+S.opp.name+' rentre chez lui en silence.'
+    : 'La foule est partie avant la fin. '+S.opp.name+' fait la tournée des médias.';
+  var l = '<b>'+S.save.name+'</b> vs <b>'+S.opp.name+'</b><br>' +
+    'Rounds gagnés : '+sum.roundsWon+'/3<br>'+
+    'Impact total : '+sum.pTotal+' vs '+sum.oTotal+'<br>'+
+    'Bonus foule (Hype '+Math.round(sum.crowdEnd)+'%): +'+sum.bonus+'<br>'+
+    'Score final : <b>'+sum.finalScore+'</b> → carrière <b>+'+gain+'</b> pts';
+  if (afterRank>beforeRank) l += '<br>🎉 NOUVEAU RANG : '+RB.RANKS[afterRank].emoji+' '+RB.RANKS[afterRank].label+' !';
+  if (sum.win && S.oppIdx===RB.OPPONENTS.length-1) l += '<br>👑 Tu tiens le milieu. Star montante, confirmed.';
+  $('res-lignes').innerHTML = l;
+  show('scr-result');
+}
+
+// --- progression ---
+function renderProg(){
+  $('st-car').textContent = S.save.career;
+  $('st-best').textContent = S.save.best;
+  $('st-bat').textContent = S.save.battles;
+  $('st-rank').textContent = RB.RANKS[RB.rankIndex(S.save.career)].label;
+  var w = '';
+  RB.OPPONENTS.forEach(function(o){
+    w += '<div class="rank-card"><span class="em">'+o.emoji+'</span><div><div class="nm">'+o.name+'</div>' +
+         '<div class="ps">'+((S.save.wins[o.id]||0))+' victoire(s)</div></div></div>';
+  });
+  $('st-wins').innerHTML = w;
+  var cur = RB.rankIndex(S.save.career);
+  var lad = '';
+  RB.RANKS.forEach(function(r, i){
+    lad += '<div class="rank-card'+(i===cur?' cur':'')+'"><span class="em">'+r.emoji+'</span><div><div class="nm">'+r.label+'</div>' +
+           '<div class="ps">Dès '+r.min+' pts de carrière</div></div>'+(i===cur?'<span>👈</span>':'')+'</div>';
+  });
+  $('rank-ladder').innerHTML = lad;
+}
+
+// --- reset carrière (2 étapes) ---
+var resetArmed = false;
+function resetCareer(){
+  if (!resetArmed){
+    resetArmed = true;
+    $('btn-reset').textContent = '⚠️ Sûr ? Re-appuie pour tout effacer';
+    setTimeout(function(){ resetArmed=false; $('btn-reset').textContent='🗑️ Effacer la carrière'; }, 3000);
+    return;
+  }
+  RB.store.removeItem(RB.KEY);
+  S.save = RB.defaultSave();
+  resetArmed = false;
+  $('btn-reset').textContent = '🗑️ Effacer la carrière';
+  renderProg();
+}
+
+// --- branchements ---
+$('form-perso').addEventListener('submit', function(e){
+  e.preventDefault();
+  S.save.name = ($('in-name').value.trim() || 'MC Anonyme');
+  S.save.blase = ($('in-blase').value.trim() || 'Zéro Zéro');
+  RB.saveGame(S.save);
+  renderSelect();
+  show('scr-select');
+  boom(440, .1);
+});
+$('btn-home').addEventListener('click', function(){ renderHomeSave(); show('scr-home'); });
+$('btn-prog1').addEventListener('click', function(){ renderProg(); show('scr-prog'); });
+$('btn-prog2').addEventListener('click', function(){ renderProg(); show('scr-prog'); });
+$('btn-select2').addEventListener('click', function(){ renderSelect(); show('scr-select'); });
+$('btn-select3').addEventListener('click', function(){ renderSelect(); show('scr-select'); });
+$('btn-replay').addEventListener('click', function(){ startBattle(S.oppIdx); });
+$('btn-hit').addEventListener('click', hitTiming);
+$('btn-reset').addEventListener('click', resetCareer);
+
+renderStyles();
+renderHomeSave();
+})();
+</script>
+</body>
+</html>
