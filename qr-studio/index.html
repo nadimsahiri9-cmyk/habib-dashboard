@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>QR Studio — Générateur de QR codes</title>
+<!-- Lib QR depuis CDN (bundle ESM de qrcode@1.5.3 ; le chemin historique build/qrcode.min.js est en 404 sur jsDelivr) -->
+<script type="module">
+import * as QRCode from 'https://cdn.jsdelivr.net/npm/qrcode@1.5.3/+esm';
+window.QRCode = QRCode;
+document.dispatchEvent(new Event('qrlib-ready'));
+</script>
+<style>
+  :root{
+    --bg:#0e1016;
+    --bg-soft:#151824;
+    --card:#171b28;
+    --border:#262c3f;
+    --text:#eceef4;
+    --text-dim:#8b90a3;
+    --accent:#7c5cff;
+    --accent-strong:#6a48f0;
+    --accent-soft:rgba(124,92,255,.14);
+    --ok:#3ecf8e;
+    --danger:#ff6b6b;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100dvh;
+    display:flex;flex-direction:column;align-items:center;
+    padding:16px 14px 40px;
+  }
+  header{width:100%;max-width:520px;text-align:center;margin-bottom:18px}
+  .logo{font-size:1.45rem;font-weight:800;letter-spacing:-.02em}
+  .logo .dot{color:var(--accent)}
+  header p{color:var(--text-dim);font-size:.85rem;margin-top:4px}
+  .card{
+    width:100%;max-width:520px;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:16px;
+    box-shadow:0 8px 30px rgba(0,0,0,.35);
+  }
+  .tabs{display:flex;gap:6px;background:var(--bg-soft);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:14px}
+  .tabs button{
+    flex:1;border:0;background:transparent;color:var(--text-dim);
+    font:inherit;font-size:.86rem;font-weight:600;
+    padding:9px 4px;border-radius:8px;cursor:pointer;transition:.15s;
+  }
+  .tabs button[aria-selected="true"]{background:var(--accent);color:#fff}
+  .panel{display:none}
+  .panel.active{display:block}
+  label{display:block;font-size:.78rem;font-weight:600;color:var(--text-dim);margin:10px 0 5px;text-transform:uppercase;letter-spacing:.04em}
+  input[type=text],input[type=password],input[type=url],select,textarea{
+    width:100%;background:var(--bg-soft);color:var(--text);
+    border:1px solid var(--border);border-radius:10px;
+    padding:11px 12px;font:inherit;font-size:.95rem;outline:none;transition:border-color .15s;
+  }
+  textarea{resize:vertical;min-height:72px}
+  input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+  .opts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .opts>div{flex:1;min-width:130px}
+  .seg{display:flex;background:var(--bg-soft);border:1px solid var(--border);border-radius:10px;padding:3px}
+  .seg button{
+    flex:1;border:0;background:transparent;color:var(--text-dim);
+    font:inherit;font-size:.82rem;font-weight:600;padding:8px 4px;border-radius:8px;cursor:pointer;
+  }
+  .seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border:0;border-radius:10px;padding:13px 18px;
+    font:inherit;font-size:.95rem;font-weight:700;cursor:pointer;transition:.15s;
+  }
+  .btn-primary{background:var(--accent);color:#fff;width:100%;margin-top:16px}
+  .btn-primary:hover{background:var(--accent-strong)}
+  .btn-primary:disabled{opacity:.5;cursor:not-allowed}
+  .result{display:none;margin-top:18px;text-align:center}
+  .result.show{display:block}
+  .qr-wrap{
+    display:inline-block;padding:14px;border-radius:12px;
+    background:#fff;line-height:0;
+  }
+  .qr-wrap.on-dark{background:var(--bg)}
+  canvas{border-radius:6px;max-width:100%;height:auto}
+  .actions{display:flex;gap:10px;margin-top:14px}
+  .actions .btn{flex:1;padding:11px 8px;font-size:.88rem}
+  .btn-ghost{background:var(--bg-soft);color:var(--text);border:1px solid var(--border)}
+  .btn-ghost:hover{border-color:var(--accent)}
+  .payload-info{font-size:.72rem;color:var(--text-dim);margin-top:10px;word-break:break-all}
+  .history{width:100%;max-width:520px;margin-top:20px}
+  .history h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-dim);margin-bottom:8px}
+  .hist-list{display:flex;flex-direction:column;gap:8px}
+  .hist-item{
+    display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+    background:var(--card);border:1px solid var(--border);border-radius:10px;
+    padding:10px 12px;color:var(--text);font:inherit;cursor:pointer;transition:.15s;
+  }
+  .hist-item:hover{border-color:var(--accent)}
+  .hist-icon{font-size:1.1rem}
+  .hist-body{flex:1;min-width:0}
+  .hist-title{font-size:.86rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hist-sub{font-size:.72rem;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hist-del{
+    border:0;background:transparent;color:var(--text-dim);cursor:pointer;
+    font-size:1rem;padding:4px;line-height:1;border-radius:6px;
+  }
+  .hist-del:hover{color:var(--danger)}
+  .hist-empty{color:var(--text-dim);font-size:.82rem;text-align:center;padding:14px 0}
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);
+    background:var(--card);color:var(--text);border:1px solid var(--border);
+    padding:10px 18px;border-radius:10px;font-size:.86rem;font-weight:600;
+    opacity:0;transition:.25s;pointer-events:none;z-index:10;max-width:90vw;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.ok{border-color:var(--ok)}
+  .toast.err{border-color:var(--danger)}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">QR Studio<span class="dot">.</span></div>
+  <p>Générateur de QR codes — texte, Wi-Fi, vCard. 100&nbsp;% local.</p>
+</header>
+
+<main class="card" role="main">
+  <div class="tabs" role="tablist" aria-label="Type de QR code">
+    <button role="tab" id="tab-text" aria-selected="true" data-panel="panel-text">Texte / URL</button>
+    <button role="tab" id="tab-wifi" aria-selected="false" data-panel="panel-wifi">Wi-Fi</button>
+    <button role="tab" id="tab-vcard" aria-selected="false" data-panel="panel-vcard">vCard</button>
+  </div>
+
+  <!-- Texte / URL -->
+  <section class="panel active" id="panel-text" role="tabpanel" aria-labelledby="tab-text">
+    <label for="f-text">Texte ou URL</label>
+    <textarea id="f-text" placeholder="https://exemple.com ou votre texte…" maxlength="2000"></textarea>
+  </section>
+
+  <!-- Wi-Fi -->
+  <section class="panel" id="panel-wifi" role="tabpanel" aria-labelledby="tab-wifi">
+    <label for="f-ssid">Nom du réseau (SSID)</label>
+    <input type="text" id="f-ssid" placeholder="MonRéseauWi-Fi" autocomplete="off">
+    <label for="f-pass">Mot de passe</label>
+    <input type="text" id="f-pass" placeholder="Mot de passe du réseau" autocomplete="off">
+    <label for="f-sec">Type de sécurité</label>
+    <select id="f-sec">
+      <option value="WPA">WPA / WPA2 / WPA3</option>
+      <option value="WEP">WEP</option>
+      <option value="nopass">Aucun (réseau ouvert)</option>
+    </select>
+    <label class="hidden" for="f-hidden" style="display:none"></label>
+  </section>
+
+  <!-- vCard -->
+  <section class="panel" id="panel-vcard" role="tabpanel" aria-labelledby="tab-vcard">
+    <label for="f-name">Nom complet</label>
+    <input type="text" id="f-name" placeholder="Jean Dupont" autocomplete="off">
+    <label for="f-tel">Téléphone</label>
+    <input type="tel" id="f-tel" placeholder="+33 6 12 34 56 78" autocomplete="off">
+    <label for="f-email">E-mail</label>
+    <input type="email" id="f-email" placeholder="jean@exemple.fr" autocomplete="off">
+  </section>
+
+  <!-- Options communes -->
+  <div class="opts">
+    <div>
+      <label for="f-size">Taille</label>
+      <select id="f-size">
+        <option value="256">256 px</option>
+        <option value="384" selected>384 px</option>
+        <option value="512">512 px</option>
+      </select>
+    </div>
+    <div>
+      <label>Fond du QR</label>
+      <div class="seg" role="group" aria-label="Thème du QR">
+        <button type="button" id="theme-light" aria-pressed="true">◻ Clair</button>
+        <button type="button" id="theme-dark" aria-pressed="false">◼ Sombre</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" id="btn-gen">Générer le QR code</button>
+
+  <div class="result" id="result">
+    <div class="qr-wrap" id="qr-wrap"><canvas id="qr-canvas"></canvas></div>
+    <div class="actions">
+      <button class="btn btn-ghost" id="btn-download">⬇ Télécharger PNG</button>
+      <button class="btn btn-ghost" id="btn-copy">⧉ Copier l'image</button>
+    </div>
+    <div class="payload-info" id="payload-info"></div>
+  </div>
+</main>
+
+<section class="history">
+  <h2>Historique (10 derniers)</h2>
+  <div class="hist-list" id="hist-list"></div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+  var HIST_KEY = 'qrstudio_history';
+  var THEMES = {
+    light: { dark: '#0e1016', light: '#ffffff', wrap: false },
+    dark:  { dark: '#ffffff', light: '#0e1016', wrap: true }
+  };
+  var TYPES = { text: '📝', wifi: '📶', vcard: '👤' };
+  var labels = { text: 'Texte / URL', wifi: 'Wi-Fi', vcard: 'vCard' };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var state = { type: 'text', theme: 'light', canvas: $('qr-canvas'), current: null };
+
+  function toast(msg, kind){
+    var t = $('toast');
+    t.textContent = msg;
+    t.className = 'toast show ' + (kind || '');
+    clearTimeout(t._h);
+    t._h = setTimeout(function(){ t.className = 'toast'; }, 2200);
+  }
+
+  /* ---------- Échappements payload ---------- */
+  function escWifi(s){
+    return String(s == null ? '' : s).replace(/([\\;,:"])/g, '\\$1');
+  }
+  function escVCard(s){
+    return String(s == null ? '' : s).replace(/([\\;,])/g, '\\$1').replace(/\r?\n/g, '\\n');
+  }
+
+  /* ---------- Construction du payload ---------- */
+  function buildPayload(type){
+    if (type === 'text'){
+      var t = $('f-text').value.trim();
+      return t ? { payload: t, title: t, sub: 'Texte / URL' } : null;
+    }
+    if (type === 'wifi'){
+      var ssid = $('f-ssid').value.trim();
+      if (!ssid) return null;
+      var sec = $('f-sec').value;
+      var pass = $('f-pass').value;
+      if (sec !== 'nopass' && !pass) return null;
+      var payload = 'WIFI:T:' + sec + ';S:' + escWifi(ssid) + ';' +
+        (sec === 'nopass' ? '' : 'P:' + escWifi(pass) + ';') + 'H:false;;';
+      return { payload: payload, title: ssid, sub: 'Wi-Fi · ' + (sec === 'nopass' ? 'ouvert' : sec) };
+    }
+    if (type === 'vcard'){
+      var name = $('f-name').value.trim();
+      var tel = $('f-tel').value.trim();
+      var email = $('f-email').value.trim();
+      if (!name && !tel && !email) return null;
+      var lines = ['BEGIN:VCARD', 'VERSION:3.0'];
+      if (name){ lines.push('FN:' + escVCard(name)); lines.push('N:' + escVCard(name) + ';;;'); }
+      if (tel){ lines.push('TEL;TYPE=CELL:' + escVCard(tel)); }
+      if (email){ lines.push('EMAIL:' + escVCard(email)); }
+      lines.push('END:VCARD');
+      return { payload: lines.join('\n'), title: name || tel || email, sub: 'vCard' };
+    }
+    return null;
+  }
+
+  /* ---------- Génération ---------- */
+  function generate(type){
+    if (typeof QRCode === 'undefined'){ toast('Librairie QR non chargée — vérifiez la connexion.', 'err'); return; }
+    var data = buildPayload(type);
+    if (!data){
+      toast('Remplissez d\'abord les champs requis.', 'err');
+      return;
+    }
+    var size = parseInt($('f-size').value, 10);
+    var theme = THEMES[state.theme];
+    QRCode.toCanvas(state.canvas, data.payload, {
+      width: size,
+      margin: 2,
+      errorCorrectionLevel: 'M',
+      color: { dark: theme.dark, light: theme.light }
+    }, function(err){
+      if (err){ toast('Erreur : ' + err.message, 'err'); return; }
+      $('qr-wrap').className = 'qr-wrap' + (theme.wrap ? ' on-dark' : '');
+      $('payload-info').textContent = 'Contenu : ' + data.payload.replace(/\n/g, ' ⏎ ').slice(0, 120);
+      $('result').classList.add('show');
+      state.current = { type: type, payload: data.payload, title: data.title, sub: data.sub, size: size, theme: state.theme };
+      addToHistory(state.current);
+      toast('QR code généré ✓', 'ok');
+    });
+  }
+
+  /* ---------- Téléchargement / copie ---------- */
+  function download(){
+    if (!state.current) return;
+    var a = document.createElement('a');
+    a.download = 'qr-studio-' + state.current.type + '-' + Date.now() + '.png';
+    a.href = state.canvas.toDataURL('image/png');
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast('PNG téléchargé ✓', 'ok');
+  }
+
+  function copyImage(){
+    if (!state.current) return;
+    var done = function(){ toast('Image copiée ✓', 'ok'); };
+    var fail = function(){
+      toast('Copie impossible — utilisez le téléchargement PNG.', 'err');
+    };
+    try {
+      state.canvas.toBlob(function(blob){
+        if (!blob){ fail(); return; }
+        if (navigator.clipboard && typeof ClipboardItem === 'function'){
+          navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(done, fail);
+        } else { fail(); }
+      }, 'image/png');
+    } catch(e){ fail(); }
+  }
+
+  /* ---------- Historique localStorage (10 derniers) ---------- */
+  function readHist(){
+    try {
+      var arr = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch(e){ return []; }
+  }
+  function writeHist(arr){
+    try { localStorage.setItem(HIST_KEY, JSON.stringify(arr.slice(0, 10))); } catch(e){}
+  }
+  function addToHistory(entry){
+    var arr = readHist().filter(function(h){ return h.payload !== entry.payload; });
+    arr.unshift({ type: entry.type, payload: entry.payload, title: entry.title, sub: entry.sub, size: entry.size, theme: entry.theme, ts: Date.now() });
+    writeHist(arr);
+    renderHistory();
+  }
+  function renderHistory(){
+    var arr = readHist();
+    var list = $('hist-list');
+    list.textContent = '';
+    if (!arr.length){
+      var p = document.createElement('div');
+      p.className = 'hist-empty';
+      p.textContent = 'Aucun QR généré pour le moment.';
+      list.appendChild(p);
+      return;
+    }
+    arr.forEach(function(h, i){
+      var b = document.createElement('button');
+      b.className = 'hist-item';
+      b.type = 'button';
+      b.setAttribute('data-idx', String(i));
+      var ic = document.createElement('span');
+      ic.className = 'hist-icon';
+      ic.textContent = TYPES[h.type] || '📝';
+      var body = document.createElement('span');
+      body.className = 'hist-body';
+      var t1 = document.createElement('span');
+      t1.className = 'hist-title';
+      t1.textContent = h.title;
+      var t2 = document.createElement('span');
+      t2.className = 'hist-sub';
+      t2.textContent = labels[h.type] + ' · ' + new Date(h.ts).toLocaleString('fr-FR');
+      body.appendChild(t1); body.appendChild(t2);
+      var del = document.createElement('span');
+      del.className = 'hist-del';
+      del.setAttribute('role', 'button');
+      del.setAttribute('aria-label', 'Supprimer');
+      del.setAttribute('data-del', String(i));
+      del.textContent = '✕';
+      b.appendChild(ic); b.appendChild(body); b.appendChild(del);
+      list.appendChild(b);
+    });
+  }
+
+  $('hist-list').addEventListener('click', function(ev){
+    var del = ev.target.closest('[data-del]');
+    if (del){
+      var arr = readHist();
+      arr.splice(parseInt(del.getAttribute('data-del'), 10), 1);
+      writeHist(arr);
+      renderHistory();
+      ev.stopPropagation();
+      return;
+    }
+    var item = ev.target.closest('.hist-item');
+    if (!item) return;
+    var h = readHist()[parseInt(item.getAttribute('data-idx'), 10)];
+    if (!h) return;
+    selectTab(h.type);
+    if (h.type === 'text'){ $('f-text').value = h.title; }
+    if (h.type === 'wifi'){ $('f-ssid').value = h.title; }
+    if (h.type === 'vcard'){ $('f-name').value = h.title; }
+    $('f-size').value = String(h.size || 384);
+    setTheme(h.theme === 'dark' ? 'dark' : 'light');
+    // Régénère depuis le payload exact conservé
+    if (typeof QRCode === 'undefined'){ toast('Librairie QR non chargée.', 'err'); return; }
+    var theme = THEMES[h.theme === 'dark' ? 'dark' : 'light'];
+    QRCode.toCanvas(state.canvas, h.payload, {
+      width: parseInt(h.size || 384, 10), margin: 2, errorCorrectionLevel: 'M',
+      color: { dark: theme.dark, light: theme.light }
+    }, function(err){
+      if (err){ toast('Erreur : ' + err.message, 'err'); return; }
+      $('qr-wrap').className = 'qr-wrap' + (theme.wrap ? ' on-dark' : '');
+      $('payload-info').textContent = 'Contenu : ' + h.payload.replace(/\n/g, ' ⏎ ').slice(0, 120);
+      $('result').classList.add('show');
+      state.current = h;
+      toast('QR restauré depuis l\'historique ✓', 'ok');
+    });
+  });
+
+  /* ---------- Onglets ---------- */
+  function selectTab(type){
+    state.type = type;
+    document.querySelectorAll('.tabs button').forEach(function(b){
+      b.setAttribute('aria-selected', String(b.dataset.panel === 'panel-' + type));
+    });
+    document.querySelectorAll('.panel').forEach(function(p){
+      p.classList.toggle('active', p.id === 'panel-' + type);
+    });
+  }
+  document.querySelectorAll('.tabs button').forEach(function(b){
+    b.addEventListener('click', function(){ selectTab(b.dataset.panel.replace('panel-', '')); });
+  });
+
+  /* ---------- Thème ---------- */
+  function setTheme(t){
+    state.theme = t;
+    $('theme-light').setAttribute('aria-pressed', String(t === 'light'));
+    $('theme-dark').setAttribute('aria-pressed', String(t === 'dark'));
+  }
+  $('theme-light').addEventListener('click', function(){ setTheme('light'); });
+  $('theme-dark').addEventListener('click', function(){ setTheme('dark'); });
+
+  /* ---------- Branchements ---------- */
+  $('btn-gen').addEventListener('click', function(){ generate(state.type); });
+  $('btn-download').addEventListener('click', download);
+  $('btn-copy').addEventListener('click', copyImage);
+  [$('f-text'), $('f-ssid'), $('f-name')].forEach(function(el){
+    el.addEventListener('keydown', function(e){ if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA'){ generate(state.type); } });
+  });
+
+  renderHistory();
+})();
+</script>
+</body>
+</html>
