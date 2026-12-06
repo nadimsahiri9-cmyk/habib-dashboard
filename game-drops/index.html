@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DROPS — Reseller Tycoon</title>
+<style>
+:root{--bg:#0d0b1e;--panel:#1a1733;--panel2:#241f47;--gold:#ffd23f;--green:#3ddc84;--red:#ff5470;--blue:#4cc9f0;--txt:#f0ead6;--dim:#9d94c8}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--txt);font-family:'Courier New',monospace;min-height:100vh;max-width:480px;margin:0 auto;padding:12px;overflow-x:hidden}
+h1{font-size:22px;letter-spacing:3px;color:var(--gold);text-align:center;text-shadow:2px 2px 0 #000}
+.sub{text-align:center;font-size:11px;color:var(--dim);margin-bottom:8px}
+.bar{display:flex;justify-content:space-between;background:var(--panel);border:2px solid var(--gold);border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:13px;flex-wrap:wrap;gap:4px}
+.cash{color:var(--green);font-weight:bold}
+.rank{color:var(--gold)}
+.section{background:var(--panel);border:2px solid var(--panel2);border-radius:10px;padding:10px;margin-bottom:10px}
+.section h2{font-size:13px;color:var(--blue);letter-spacing:1px;margin-bottom:6px;text-transform:uppercase}
+#dropCard{border:2px solid var(--gold);border-radius:10px;padding:12px;text-align:center;background:var(--panel2)}
+#dropCard .name{font-size:16px;font-weight:bold;color:var(--txt)}
+#dropCard .rarity{font-size:11px;padding:2px 8px;border-radius:4px;display:inline-block;margin:4px 0}
+.r-GR{background:#3a3a55;color:#bbb}.r-LTD{background:#1d5e3f;color:var(--green)}.r-COLLAB{background:#5e441d;color:var(--gold)}.r-GRAIL{background:#5e1d3f;color:var(--red)}
+.price{font-size:18px;color:var(--green);font-weight:bold}
+.hypebar{height:8px;background:#111;border-radius:4px;overflow:hidden;margin:6px 0}
+.hypefill{height:100%;background:linear-gradient(90deg,#4cc9f0,#ffd23f);transition:width .5s}
+button{font-family:inherit;font-size:14px;font-weight:bold;padding:10px 14px;border-radius:8px;border:none;cursor:pointer;width:100%;margin-top:6px}
+.btn-buy{background:var(--green);color:#052e16}
+.btn-skip{background:#3a3a55;color:var(--txt)}
+.btn-up{background:var(--panel2);color:var(--gold);border:1px solid var(--gold);text-align:left;display:flex;justify-content:space-between}
+.btn-up:disabled{opacity:.4;cursor:not-allowed}
+#stock{min-height:40px}
+.shoe{display:flex;justify-content:space-between;align-items:center;background:var(--panel2);border-radius:6px;padding:6px 8px;margin-bottom:4px;font-size:12px}
+.shoe .p{color:var(--green)}
+.shoe .pl{color:var(--dim)}
+.profit-pos{color:var(--green)}.profit-neg{color:var(--red)}
+#log{font-size:11px;color:var(--dim);max-height:100px;overflow-y:auto}
+#log div{padding:2px 0;border-bottom:1px dashed #2a2547}
+.toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--gold);color:#000;padding:8px 16px;border-radius:8px;font-weight:bold;font-size:13px;z-index:99;animation:pop .3s}
+@keyframes pop{from{transform:translateX(-50%) scale(0)}to{transform:translateX(-50%) scale(1)}}
+.floater{position:fixed;pointer-events:none;font-weight:bold;font-size:16px;z-index:98;animation:fly 1s ease-out forwards}
+@keyframes fly{to{transform:translateY(-60px);opacity:0}}
+.pixels{image-rendering:pixelated}
+footer{text-align:center;font-size:10px;color:var(--dim);margin-top:10px}
+footer a{color:var(--gold)}
+</style>
+</head>
+<body>
+<h1>🔥 DROPS</h1>
+<div class="sub">Reseller Tycoon — du banc du lycée à la Légende</div>
+
+<div class="bar">
+  <span>💰 <span class="cash" id="cash">0 €</span></span>
+  <span>⭐ <span class="rank" id="rank">Débutant</span></span>
+  <span>📦 <span id="stockCount">0/4</span></span>
+</div>
+
+<div class="section">
+  <h2>📦 Drop en cours</h2>
+  <div id="dropCard">
+    <div class="name" id="dName">—</div>
+    <div><span class="rarity r-GR" id="dRar">GR</span></div>
+    <div class="hypebar"><div class="hypefill" id="dHype" style="width:0%"></div></div>
+    <div>Retail : <span class="price" id="dRetail">0 €</span> · Marché : <span class="price" id="dMarket">0 €</span></div>
+    <div style="font-size:11px;color:var(--dim)" id="dTimer">Drop suivant dans 10s</div>
+  </div>
+  <button class="btn-buy" id="btnBuy">🛒 COPER (retail)</button>
+  <button class="btn-skip" id="btnSkip">Laisser passer ⏩</button>
+</div>
+
+<div class="section">
+  <h2>👟 Ton stock <span style="float:right;font-size:10px;color:var(--dim)">(tape pour revendre)</span></h2>
+  <div id="stock"></div>
+</div>
+
+<div class="section">
+  <h2>⚡ Upgrades</h2>
+  <div id="upgrades"></div>
+</div>
+
+<div class="section">
+  <h2>📜 Activité du bloc</h2>
+  <div id="log"></div>
+</div>
+
+<footer>Pépite Arcade · <a href="../../habib-dashboard/">retour au QG</a></footer>
+
+<script>
+/*GAME-LOGIC-START*/
+// ---- Logique pure (testée headless) ----
+const RARITIES = [
+  {id:'GR',    label:'General Release', w:55, mult:1.0,  hypeGain:2},
+  {id:'LTD',   label:'Limited',         w:28, mult:1.6,  hypeGain:6},
+  {id:'COLLAB',label:'Collab',          w:13, mult:2.6,  hypeGain:14},
+  {id:'GRAIL', label:'Holy Grail',      w:4,  mult:4.5,  hypeGain:28},
+];
+const SHOES = [
+  {name:'Baskets Éclipse', base:90}, {name:'Air Boulon', base:120}, {name:'Rétro Paname', base:150},
+  {name:'Zoom Banlieue', base:180}, {name:'Court Marseille', base:210}, {name:'Force Château Rouge', base:250},
+  {name:'Dunk Goutte d\'Or', base:300}, {name:'Max Sarcelles', base:350}, {name:'Yeezy St-Ouen', base:420},
+  {name:'Jordan Babylone', base:500},
+];
+const RANKS = [
+  {name:'Débutant', rep:0}, {name:'Reseller', rep:10}, {name:'Hustler', rep:30},
+  {name:'Boss du Bloc', rep:70}, {name:'Trafiquant de Tn', rep:130}, {name:'Légende du Streetwear', rep:250},
+];
+function pickRarity(rng){ // rng: () => [0,1)
+  const total = RARITIES.reduce((s,r)=>s+r.w,0);
+  let x = rng()*total;
+  for(const r of RARITIES){ x -= r.w; if(x<0) return r; }
+  return RARITIES[0];
+}
+function makeDrop(rng){
+  const rar = pickRarity(rng);
+  const shoe = SHOES[Math.floor(rng()*SHOES.length)];
+  const retail = Math.round(shoe.base * (0.85 + rng()*0.3));
+  const hype = Math.round(20 + rng()*30);
+  const market = Math.round(retail * rar.mult * (0.9 + hype/100 * 1.2));
+  return {name:shoe.name, rarity:rar, retail, hype, market};
+}
+function marketTick(drop, rng, dirBias){ // fluctue le marché ±8%, biais vers hype
+  const drift = (rng()*16 - 8) + dirBias;
+  drop.market = Math.max(Math.round(drop.retail*0.5), Math.round(drop.market * (1 + drift/100)));
+  drop.hype = Math.max(5, Math.min(100, drop.hype + Math.round((rng()*8-3))));
+  return drop;
+}
+function sellPrice(drop){ return drop.market; }
+function profitOf(drop){ return drop.market - drop.retail; }
+function rankFor(rep){
+  let r = RANKS[0];
+  for(const rk of RANKS){ if(rep>=rk.rep) r=rk; }
+  return r;
+}
+const UPGRADES = [
+  {id:'contact', name:'📞 Contacts (drops mieux cotés)', base:150, mult:1.9, max:5, desc:'+ rareté des drops'},
+  {id:'stock',   name:'📦 Casier (capacité stock)',       base:200, mult:2.2, max:6, desc:'+1 emplacement'},
+  {id:'hype',    name:'📣 Réseaux (hype +)',              base:180, mult:2.0, max:5, desc:'hype monte + vite'},
+  {id:'bot',     name:'🤖 Bot auto-flip',                  base:500, mult:2.8, max:3, desc:'revend seul si +15%'},
+];
+function upgradeCost(u, lvl){ return Math.round(u.base * Math.pow(u.mult, lvl)); }
+/*GAME-LOGIC-END*/
+
+// ---- État & persistance ----
+let S = load();
+function freshState(){ return {cash:50, rep:0, totalProfit:0, stock:[], lvl:{contact:0,stock:0,hype:0,bot:0}, drop:null, dropT:10}; }
+function load(){ try{ const s=JSON.parse(localStorage.getItem('drops_save')); return s && s.lvl ? s : freshState(); }catch(e){ return freshState(); } }
+function save(){ try{ localStorage.setItem('drops_save', JSON.stringify(S)); }catch(e){} }
+function cap(){ return 4 + S.lvl.stock; }
+function fmt(n){ return n.toLocaleString('fr-FR') + ' €'; }
+function log(msg){ const l=document.getElementById('log'); const d=document.createElement('div'); d.textContent=msg; l.prepend(d); while(l.children.length>30) l.lastChild.remove(); }
+function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),1400); }
+function floatAt(el, txt, color){ const r=el.getBoundingClientRect(); const f=document.createElement('div'); f.className='floater'; f.style.left=r.left+r.width/2+'px'; f.style.top=r.top+'px'; f.style.color=color; f.textContent=txt; document.body.appendChild(f); setTimeout(()=>f.remove(),1000); }
+
+// ---- RNG seedé simple pour la reproductibilité des tests ----
+let seed = Date.now()%100000;
+function rng(){ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; }
+
+// ---- Boucle de jeu ----
+function newDrop(){
+  const contactBoost = S.lvl.contact;
+  let d = makeDrop(rng);
+  // contacts : chance de re-roll vers mieux
+  for(let i=0;i<contactBoost;i++){ const d2=makeDrop(rng); if(d2.rarity.mult>d.rarity.mult) d=d2; }
+  S.drop=d; S.dropT=14;
+  log('🔥 Drop : '+d.name+' ['+d.rarity.label+']');
+}
+function render(){
+  document.getElementById('cash').textContent=fmt(S.cash);
+  const rk=rankFor(S.rep);
+  document.getElementById('rank').textContent=rk.name+' ('+S.rep+'⭐)';
+  document.getElementById('stockCount').textContent=S.stock.length+'/'+cap();
+  const d=S.drop;
+  if(d){
+    document.getElementById('dName').textContent=d.name;
+    const r=document.getElementById('dRar'); r.textContent=d.rarity.id+' — '+d.rarity.label; r.className='rarity r-'+d.rarity.id;
+    document.getElementById('dHype').style.width=d.hype+'%';
+    document.getElementById('dRetail').textContent=fmt(d.retail);
+    document.getElementById('dMarket').textContent=fmt(d.market);
+    document.getElementById('dMarket').className = d.market>=d.retail?'price':'price';
+    document.getElementById('btnBuy').disabled = S.cash<d.retail || S.stock.length>=cap();
+    document.getElementById('btnBuy').textContent = S.stock.length>=cap() ? '📦 Stock plein' : '🛒 COPER ('+fmt(d.retail)+')';
+    document.getElementById('dTimer').textContent = 'Drop suivant dans '+Math.ceil(S.dropT)+'s';
+  }
+  // stock
+  const st=document.getElementById('stock'); st.innerHTML='';
+  S.stock.forEach((it,i)=>{
+    const pl=it.market-it.retail;
+    const div=document.createElement('div'); div.className='shoe';
+    div.innerHTML='<span>'+it.name+' <span class="pl">(acheté '+fmt(it.retail)+')</span></span>'+
+      '<span class="'+(pl>=0?'profit-pos':'profit-neg')+'">'+(pl>=0?'+':'')+fmt(pl)+' 💸</span>';
+    div.onclick=()=>sell(i);
+    st.appendChild(div);
+  });
+  if(!S.stock.length) st.innerHTML='<div style="font-size:11px;color:var(--dim)">Stock vide — cope un drop 👇</div>';
+  // upgrades
+  const up=document.getElementById('upgrades'); up.innerHTML='';
+  UPGRADES.forEach(u=>{
+    const lvl=S.lvl[u.id];
+    if(lvl>=u.max) return;
+    const cost=upgradeCost(u,lvl);
+    const b=document.createElement('button'); b.className='btn-up';
+    b.innerHTML='<span>'+u.name+' <small>Lv'+lvl+'→'+(lvl+1)+'</small></span><span>'+fmt(cost)+'</span>';
+    b.disabled=S.cash<cost;
+    b.onclick=()=>buyUpgrade(u);
+    up.appendChild(b);
+  });
+}
+function buy(){
+  const d=S.drop; if(!d) return;
+  if(S.cash<d.retail || S.stock.length>=cap()) return;
+  S.cash-=d.retail;
+  S.stock.push({name:d.name, retail:d.retail, rarity:d.rarity.id, market:d.market, base:d.retail});
+  log('✅ Copé : '+d.name+' à '+fmt(d.retail));
+  toast('Drop copé !');
+  newDrop();
+  save(); render();
+}
+function sell(i){
+  const it=S.stock[i]; if(!it) return;
+  const pl=it.market-it.retail;
+  S.cash+=it.market;
+  S.rep+=Math.max(1, Math.round(pl/50));
+  S.totalProfit+=pl;
+  log('💸 Revendu : '+it.name+' → '+(pl>=0?'+':'')+fmt(pl));
+  floatAt(document.getElementById('stock'), (pl>=0?'+':'')+fmt(pl), pl>=0?'#3ddc84':'#ff5470');
+  if(pl>0) toast('+'+fmt(pl)+' 💰');
+  S.stock.splice(i,1);
+  save(); render();
+}
+function buyUpgrade(u){
+  const cost=upgradeCost(u,S.lvl[u.id]);
+  if(S.cash<cost) return;
+  S.cash-=cost; S.lvl[u.id]++;
+  log('⬆️ '+u.name.split(' ')[0]+' niveau '+S.lvl[u.id]);
+  toast('Upgrade !');
+  save(); render();
+}
+function skip(){ newDrop(); save(); render(); }
+
+// tick marché 1s
+setInterval(()=>{
+  // marché global fluctue
+  S.stock.forEach(it=>{
+    it.market=Math.max(Math.round(it.retail*0.5), Math.round(it.market*(1+(rng()*10-4.2)/100)));
+  });
+  if(S.drop) marketTick(S.drop, rng, S.lvl.hype*0.4);
+  S.dropT--;
+  if(S.dropT<=0) newDrop();
+  // bot auto-flip
+  if(S.lvl.bot>0){
+    for(let i=S.stock.length-1;i>=0;i--){
+      const it=S.stock[i];
+      if(it.market>=it.retail*(1.15+S.lvl.bot*0.05)){ sell(i); log('🤖 Bot a flipé !'); break; }
+    }
+  }
+  save(); render();
+},1000);
+
+document.getElementById('btnBuy').onclick=buy;
+document.getElementById('btnSkip').onclick=skip;
+if(!S.drop) newDrop();
+render();
+</script>
+<script data-goatcounter="https://pepitearcade.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body>
+</html>
