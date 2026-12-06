@@ -30,7 +30,7 @@ function mulberry32(seed) {
 }
 
 // 1. Pool de punchlines
-const cats = ['look','flow','argent','origine','technique','vie'];
+const cats = ['look','flow','argent','origine','technique','vie','foot','classe'];
 const lvls = ['n','f','x'];
 ok(RB.PUNCHES.length >= 60, `pool ≥ 60 punchlines (${RB.PUNCHES.length})`);
 ok(new Set(RB.PUNCHES.map(p => p.t)).size === RB.PUNCHES.length, 'textes de punchlines uniques');

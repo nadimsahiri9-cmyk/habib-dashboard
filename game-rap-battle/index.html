@@ -156,6 +156,17 @@
   #rain{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:50;}
   #rain span{position:absolute; top:-40px; font-size:26px; animation:chute 1.3s linear forwards;}
   @keyframes chute{to{transform:translateY(110vh) rotate(30deg); opacity:.2;}}
+  /* ===== P2 : combo, Coupe, trophée, carrière ===== */
+  .combo-badge{display:none; text-align:center; margin-top:6px; font-weight:700; font-size:13px; letter-spacing:1px; color:var(--jaune); text-shadow:2px 2px 0 #000;}
+  .combo-badge.on{display:block; animation:pop .15s steps(2);}
+  .tour-band{display:none; background:var(--panneau2); border:3px solid #000; border-radius:8px; padding:6px 10px; text-align:center; font-weight:700; letter-spacing:1px; color:var(--jaune); margin-bottom:8px; text-transform:uppercase; font-size:12px;}
+  .tour-band.on{display:block;}
+  .btn.coupe{background:linear-gradient(180deg, var(--jaune), #ff9e2e); color:#1a0b2e;}
+  .halo{width:150px; height:150px; margin:0 auto; border-radius:50%; background:radial-gradient(circle, rgba(255,210,63,.35), transparent 70%); animation:halo 1.6s ease-in-out infinite;}
+  @keyframes halo{0%,100%{transform:scale(.9); opacity:.6;} 50%{transform:scale(1.15); opacity:1;}}
+  #trophee-emoji{display:inline-block; font-size:84px; filter:drop-shadow(4px 4px 0 #000); animation:troph 1.6s steps(6) infinite;}
+  @keyframes troph{0%,100%{transform:translateY(0) rotate(-6deg) scale(1);} 50%{transform:translateY(-18px) rotate(6deg) scale(1.12);}}
+  .med-list{font-size:13px; line-height:1.8; margin-top:8px;}
   footer{text-align:center; font-size:10px; color:#7a6a96; margin-top:26px;}
 </style>
 </head>
@@ -188,13 +199,16 @@
     <h2>⚔️ Choisis l’adversaire</h2>
     <div id="sel-rank"></div>
     <div id="adv-list"></div>
+    <button class="btn coupe" id="btn-coupe">🏆 LA COUPE — 3 battles, un trophée</button>
     <button class="btn sec" id="btn-home">← Retour</button>
     <button class="btn sec" id="btn-prog1">📈 Progression</button>
+    <button class="btn sec" id="btn-car1">📊 Carrière</button>
   </section>
 
   <!-- ===== BATTLE ===== -->
   <section id="scr-battle" class="screen">
     <div class="panneau">
+      <div class="tour-band" id="tour-band"></div>
       <div class="vsbar">
         <span class="mc" id="hud-moi">TOI</span>
         <span class="dots" id="hud-dots">⚪⚪⚪</span>
@@ -208,6 +222,7 @@
         <div class="gauge-lab"><span>Hype de la foule</span><span id="gauge-pct">50%</span></div>
         <div class="gauge"><div class="fill" id="gauge-fill"></div></div>
         <div id="crowd-strip"></div>
+        <div class="combo-badge" id="combo-badge"></div>
       </div>
       <div class="bulle"><span class="qui" id="opp-name"></span><br><span id="opp-line"></span></div>
       <div class="punches" id="punches"></div>
@@ -227,8 +242,10 @@
       <p class="tag" id="res-sub"></p>
       <div class="lignes" id="res-lignes"></div>
       <button class="btn" id="btn-replay">🔁 Rejouer</button>
+      <button class="btn jaune" id="btn-tour-next" style="display:none">🏆 Continuer la Coupe →</button>
       <button class="btn sec" id="btn-select2">⚔️ Autre adversaire</button>
       <button class="btn sec" id="btn-prog2">📈 Progression</button>
+      <button class="btn sec" id="btn-car2">📊 Carrière</button>
     </div>
   </section>
 
@@ -250,10 +267,38 @@
       <p class="tag" style="text-align:left">Gagne des points d’Impact à chaque battle pour grimper : 120 pts = Battle local, 300 pts = Star montante.</p>
     </div>
     <button class="btn sec" id="btn-select3">← Choix adversaire</button>
+    <button class="btn sec" id="btn-car3">📊 Carrière</button>
     <button class="btn sec" id="btn-reset">🗑️ Effacer la carrière</button>
   </section>
 
-  <footer>Rap Battle FR — 100% hors ligne, aucune image externe, sauvegarde locale.</footer>
+  <!-- ===== TROPHÉE (P2) ===== -->
+  <section id="scr-trophee" class="screen">
+    <div class="panneau" style="text-align:center">
+      <div class="halo"><span id="trophee-emoji">🏆</span></div>
+      <div class="big-res win">CHAMPION !</div>
+      <p class="tag">Trois battles, trois scalps, un trophée. La Coupe est à toi.</p>
+      <div class="lignes" id="trophee-lignes"></div>
+      <button class="btn" id="btn-trop-select">⚔️ Retour aux battles</button>
+    </div>
+  </section>
+
+  <!-- ===== CARRIÈRE (P2) ===== -->
+  <section id="scr-carriere" class="screen">
+    <h2>📊 Carrière</h2>
+    <div class="panneau">
+      <div class="stat-grid">
+        <div class="stat"><div class="v" id="car-win">0</div><div class="k">Battles gagnées</div></div>
+        <div class="stat"><div class="v" id="car-lose">0</div><div class="k">Battles perdues</div></div>
+        <div class="stat"><div class="v" id="car-combo">0</div><div class="k">Meilleure série combo</div></div>
+        <div class="stat"><div class="v" id="car-troph">0</div><div class="k">Coupes gagnées</div></div>
+      </div>
+      <div class="med-list" id="car-troph-list"></div>
+      <p class="tag" style="text-align:left">Ces stats survivent au navigateur : gagnées / perdues, meilleure série de combos et trophées de la Coupe. La sauvegarde P1 est migrée automatiquement.</p>
+    </div>
+    <button class="btn sec" id="btn-car-back">← Retour</button>
+  </section>
+
+  <footer>Rap Battle FR — 120 punchlines, 24 pièges cringe, mode Coupe — 100% hors ligne, sauvegarde locale.</footer>
 </div>
 <div id="rain"></div>
 
@@ -263,7 +308,8 @@
 
 /* ===== LOGIC-BEGIN (headless testable) ===== */
 var RB = {};
-RB.KEY = 'rb_save_v1';
+RB.KEY = 'rb_save_v2';   // P2 : stats carrière étendues
+RB.KEY_V1 = 'rb_save_v1'; // sauvegarde P1, migrée automatiquement
 RB.LVL_PTS = {n:10, f:20, x:30};
 RB.LVL_EMOJI = {n:'💬', f:'🔥', x:'☠️'};
 RB.LVL_LABEL = {n:'neutre', f:'feu', x:'nocif'};
@@ -377,7 +423,57 @@ RB.PUNCHES = [
   {cat:'vie',       lvl:'n', cringe:true, t:'Peace and love : le hip-hop, c’est l’amour avant tout.'},
   {cat:'look',      lvl:'n', cringe:true, t:'T’as une belle énergie, ça se voit que tu le mérites.'},
   {cat:'technique', lvl:'n', cringe:true, t:'Oups, j’ai oublié ma rime… vous permettez ?'},
-  {cat:'argent',    lvl:'n', cringe:true, t:'L’argent ne fait pas le bonheur, c’est ce que dit ma maman.'}
+    {cat:'argent',    lvl:'n', cringe:true, t:'L’argent ne fait pas le bonheur, c’est ce que dit ma maman.'},
+  // ===== P2 — banque élargie : foot, rap FR, streetwear, quartier, école =====
+  {cat:'foot', lvl:'n', t:'T’es le seul avant-centre qui marque contre son camp avec autorité.'},
+  {cat:'foot', lvl:'n', t:'Ton tir flotte tellement que les pigeons lui demandent le laissez-passer.'},
+  {cat:'foot', lvl:'f', t:'Au ballon comme au micro, t’es une pièce rapportée : personne ne t’a demandé.'},
+  {cat:'foot', lvl:'f', t:'Tu joues en division départementale, et même là le banc te garde au chaud.'},
+  {cat:'foot', lvl:'x', t:'T’es hors-jeu même quand personne ne joue.'},
+  {cat:'foot', lvl:'n', t:'Ton meilleur geste technique de la saison, c’est la touche.'},
+  {cat:'foot', lvl:'f', t:'Même le VAR refuse de revoir tes actions : ça ne sert à rien et ça pique les yeux.'},
+  {cat:'foot', lvl:'x', t:'Tu célèbres chaque passe réussie comme si t’avais marqué, un jour, quelque part.'},
+  {cat:'classe', lvl:'n', t:'Au collège, t’étais le décor du fond de la classe : présent, mais à l’image.'},
+  {cat:'classe', lvl:'n', t:'Ta note de vie de classe, c’était un aveu de faiblesse collective.'},
+  {cat:'classe', lvl:'f', t:'Au brevet, t’as eu la mention « à éviter dans les bulletins ».'},
+  {cat:'classe', lvl:'f', t:'Ton prof de maths a pris sa retraite l’année après toi : coïncidence ? Personne n’a cherché.'},
+  {cat:'classe', lvl:'x', t:'Ton conseil de classe a demandé l’anonymat pour t’évaluer.'},
+  {cat:'classe', lvl:'n', t:'Au lycée, ton casier servait de consigne officielle à tes déceptions.'},
+  {cat:'classe', lvl:'f', t:'T’as redoublé ton année de rêve : même l’échec t’a mis en liste d’attente.'},
+  {cat:'classe', lvl:'x', t:'Même le règlement intérieur cite ton cas comme mise en garde.'},
+  {cat:'look', lvl:'f', t:'Ta doudoune, c’est un duvet qui a réussi : le confort dehors, le respect nulle part.'},
+  {cat:'look', lvl:'n', t:'Ton tee-shirt imprimé ment sur toute la ligne : ni or, ni marque, ni espoir.'},
+  {cat:'look', lvl:'x', t:'Ta combinaison de survêtement a été interdite dans trois salons de coiffure.'},
+  {cat:'look', lvl:'f', t:'Tes lunettes sans verres, c’est ton rap : tout dans le décor, rien dedans.'},
+  {cat:'look', lvl:'n', t:'T’as le street en velours : ça peluche, et tout le monde le voit.'},
+  {cat:'flow', lvl:'f', t:'Tu vises le rap FR, tu livres une karaoké de parking.'},
+  {cat:'flow', lvl:'n', t:'Tu récites tes textes comme l’annuaire : dans l’ordre, sans âme, sans public.'},
+  {cat:'flow', lvl:'x', t:'Même l’autotune te demande une audition, et même l’autotune dit non.'},
+  {cat:'flow', lvl:'f', t:'Ton dossier au label est revenu marqué « réponse : non, signé tout le monde ».'},
+  {cat:'flow', lvl:'n', t:'Tu fais du rap conscient : surtout conscient que ça ne fonctionne pas.'},
+  {cat:'argent', lvl:'f', t:'Ton livret A est une légende urbaine : tout le monde en parle, personne ne l’a vu.'},
+  {cat:'argent', lvl:'n', t:'T’es en préavis de pauvreté : même la banque te prépare une sortie en douceur.'},
+  {cat:'argent', lvl:'x', t:'Les vendeurs de rêve te font un prix, et tu négocies quand même.'},
+  {cat:'origine', lvl:'f', t:'Ton bloc t’a mis dehors pour pollution sonore répétée.'},
+  {cat:'origine', lvl:'n', t:'Ta rue connaît ton nom : surtout sur les courriers recommandés.'},
+  {cat:'origine', lvl:'x', t:'T’es la légende de ta cité : légende urbaine, personne n’y croit.'},
+  {cat:'vie', lvl:'f', t:'Ton plan de carrière est un groupe WhatsApp qui ne répond plus.'},
+  {cat:'vie', lvl:'n', t:'T’as un talent rare : tellement rare qu’on ne l’a jamais trouvé.'},
+  {cat:'technique', lvl:'f', t:'Tes punchlines sont comme tes promesses : nombreuses, anonymes, oubliées.'},
+  {cat:'technique', lvl:'x', t:'Tes comparaisons s’arrêtent à la moitié : tu ressembles à un truc, mais lequel ?'},
+  // ===== P2 — 12 pièges cringe supplémentaires =====
+  {cat:'foot',    lvl:'n', cringe:true, t:'Allez les gars, l’important c’est de s’amuser, au foot comme au rap !'},
+  {cat:'foot',    lvl:'n', cringe:true, t:'Je dédie ce round à mon entraîneur de U13, merci pour tout monsieur.'},
+  {cat:'classe',  lvl:'n', cringe:true, t:'Madame la principale, si vous regardez : bonjour, et merci pour l’école.'},
+  {cat:'classe',  lvl:'n', cringe:true, t:'Le rap, c’est comme l’école : il faut rendre ses devoirs à temps.'},
+  {cat:'look',    lvl:'n', cringe:true, t:'Je trouve ta tenue très correcte, franchement chapeau, respect total.'},
+  {cat:'flow',    lvl:'n', cringe:true, t:'Yo yo yo, check check, micro un deux, est-ce que ça marche les micros ?'},
+  {cat:'argent',  lvl:'n', cringe:true, t:'Je précise que je ne suis pas riche : le vrai luxe, c’est l’amitié.'},
+  {cat:'origine', lvl:'n', cringe:true, t:'Mon quartier me manque déjà et je suis parti depuis dix minutes, snif.'},
+  {cat:'vie',     lvl:'n', cringe:true, t:'On est tous gagnants ce soir, et je pèse mes mots du haut du cœur.'},
+  {cat:'technique', lvl:'n', cringe:true, t:'Une rime en -o, deux rimes en -a : la poésie c’est la vie, namaste.'},
+  {cat:'look',    lvl:'n', cringe:true, t:'Petit à petit, l’oiseau fait son nid : c’est comme ça qu’on réussit.'},
+  {cat:'vie',     lvl:'n', cringe:true, t:'Je rappelle que le respect est la base : sans rancune, bisous.'}
 ];
 
 // --- utilitaires (rng injectable pour les tests headless) ---
@@ -436,6 +532,16 @@ RB.crowdStep = function(crowd, delta){
   return Math.max(0, Math.min(100, crowd + delta));
 };
 
+// --- combo (P2) : série de bonnes réponses → multiplicateur de foule ---
+RB.comboStep = function(streak, verdict){
+  return verdict === 'match' ? streak + 1 : 0; // toute réponse qui n'est pas bonne (piège cringe ou hors-sujet) casse la série
+};
+RB.comboMult = function(streak){
+  if (streak >= 3) return 1.5;
+  if (streak === 2) return 1.2;
+  return 1;
+};
+
 // --- score de l'adversaire pour un round ---
 RB.oppRound = function(opp, rnd){
   rnd = rnd || Math.random;
@@ -463,6 +569,30 @@ RB.rankFor = function(pts){ return RB.RANKS[RB.rankIndex(pts)].label; };
 RB.careerGain = function(finalScore, win){ return win ? finalScore : Math.round(finalScore/2); };
 RB.nextUnlock = function(unlocked, oppIdx){ return Math.min(RB.OPPONENTS.length, Math.max(unlocked, oppIdx+2)); };
 
+// --- tournoi « La Coupe » (P2) : quart → demi → finale, boss final MC Légende ---
+RB.BOSS = {id:'legende', name:'MC Légende', emoji:'👑', perso:'Boss final : 30 ans de battle, zéro pitié, micro en or.', force:26, zone:0.10, speed:2.0,
+  rounds:[
+    {cat:'foot',   line:'Sur le terrain du rap, tu joues à la récré et tu perds aux tirs au but.'},
+    {cat:'classe', line:'Rappeur est un métier : toi, tu as été recalé à l’oral.'},
+    {cat:'flow',   line:'J’ai écrit l’histoire du rap FR. Toi, tu es une note de bas de page.'}
+  ]};
+RB.TOURNEY = [
+  {id:'wifi',    label:'Quart de finale'},
+  {id:'fee',     label:'Demi-finale'},
+  {id:'legende', label:'Finale'}
+];
+RB.tourOpp = function(stage){
+  var t = RB.TOURNEY[stage];
+  if (t.id === 'legende') return RB.BOSS;
+  for (var i=0;i<RB.OPPONENTS.length;i++) if (RB.OPPONENTS[i].id===t.id) return RB.OPPONENTS[i];
+  return RB.BOSS;
+};
+RB.tourNext = function(stage, win){
+  if (!win) return {stage:stage, done:true, trophy:false};
+  if (stage >= RB.TOURNEY.length - 1) return {stage:stage, done:true, trophy:true};
+  return {stage:stage+1, done:false, trophy:false};
+};
+
 // --- sauvegarde (localStorage navigateur, store mémoire en headless) ---
 RB.store = (function(){
   try { if (typeof localStorage!=='undefined') return localStorage; } catch(e){}
@@ -473,7 +603,36 @@ RB.store = (function(){
 })();
 RB.defaultSave = function(){
   return {name:'', blase:'', style:'vintage', career:0, best:0, battles:0, unlocked:1,
-          wins:{wifi:0, fee:0, cobol:0}};
+          wins:{wifi:0, fee:0, cobol:0},
+          battlesWon:0, battlesLost:0, bestCombo:0, trophies:0};
+};
+RB.migrateSave = function(){
+  var s2 = RB.loadGame();
+  if (s2) return s2;
+  var old = null;
+  try {
+    var raw = RB.store.getItem(RB.KEY_V1);
+    if (raw) old = JSON.parse(raw);
+  } catch(e){ old = null; }
+  var s = RB.defaultSave();
+  if (old && typeof old==='object' && old.wins){
+    ['name','blase','style','career','best','battles','unlocked','wins'].forEach(function(k){
+      if (old[k] !== undefined) s[k] = old[k];
+    });
+  }
+  return s;
+};
+RB.recordBattle = function(save, win){
+  if (win) save.battlesWon += 1; else save.battlesLost += 1;
+  return save;
+};
+RB.recordCombo = function(save, streak){
+  if (streak > save.bestCombo) save.bestCombo = streak;
+  return save.bestCombo;
+};
+RB.recordTrophy = function(save){
+  save.trophies += 1;
+  return save.trophies;
 };
 RB.saveGame = function(s){ RB.store.setItem(RB.KEY, JSON.stringify(s)); };
 RB.loadGame = function(){
@@ -491,8 +650,10 @@ if (typeof module!=='undefined' && module.exports) { module.exports = RB; }
 // ================= UI =================
 if (typeof document==='undefined') return;
 
-var S = { save:RB.loadGame() || RB.defaultSave(), opp:null, roundIdx:0, round:null,
-          pImpacts:[], oImpacts:[], crowd:50, chosen:null, timingOn:false, tPos:50, tCenter:50, tHalf:20, raf:0 };
+var S = { save:RB.migrateSave(), opp:null, oppIdx:-1, roundIdx:0, round:null,
+          pImpacts:[], oImpacts:[], crowd:50, chosen:null, timingOn:false, tPos:50, tCenter:50, tHalf:20, raf:0,
+          combo:0, comboBest:0, tour:null, tourPending:null, tourMode:false };
+RB.saveGame(S.save); // persiste la migration P1 → P2 dès le premier lancement
 
 var $ = function(id){ return document.getElementById(id); };
 function show(id){
@@ -577,7 +738,7 @@ function renderSelect(){
     } else {
       var b = document.createElement('button');
       b.className='btn'; b.textContent='BATTLE';
-      b.addEventListener('click', function(){ startBattle(i); });
+      b.addEventListener('click', function(){ startBattle(RB.OPPONENTS[i], i); });
       d.appendChild(b);
     }
     box.appendChild(d);
@@ -585,12 +746,21 @@ function renderSelect(){
 }
 
 // --- battle ---
-function startBattle(oppIdx){
-  S.opp = RB.OPPONENTS[oppIdx];
-  S.oppIdx = oppIdx;
+function startBattle(opp, oppIdx, tourMode){
+  S.opp = opp;
+  S.oppIdx = (oppIdx === undefined || oppIdx === null) ? -1 : oppIdx;
+  S.tourMode = !!tourMode;
   S.roundIdx = 0;
   S.pImpacts = []; S.oImpacts = [];
+  S.combo = 0; S.comboBest = 0;
   S.crowd = (S.save.style==='vintage') ? 55 : 50;
+  var band = $('tour-band');
+  if (S.tourMode){
+    band.textContent = '🏆 '+RB.TOURNEY[S.tour.stage].label+' — vs '+opp.name;
+    band.className = 'tour-band on';
+  } else {
+    band.className = 'tour-band'; band.textContent = '';
+  }
   $('hud-moi').textContent = (S.save.blase || S.save.name || 'TOI').toUpperCase();
   $('hud-adv').textContent = S.opp.name.toUpperCase();
   $('crowd-strip').innerHTML = '🧑🏾‍🎤 👩🏽‍🎤 👨🏿‍🎤 🧔🏻 👩🏾 👴🏼 🙋🏽‍♂️ 👩🏻‍🦰 🕺 💃 🧑🏽‍🦱 🙋🏿‍♀️'
@@ -609,6 +779,16 @@ function updateHUD(){
   var dots = '';
   for (var i=0;i<3;i++) dots += (i<S.pImpacts.length ? (S.pImpacts[i]>S.oImpacts[i] ? '🟢' : '🔴') : '⚪');
   $('hud-dots').textContent = dots;
+}
+function updateCombo(mult){
+  var cb = $('combo-badge');
+  if (S.combo >= 2){
+    cb.className = 'combo-badge on';
+    cb.innerHTML = '🔥 COMBO ×'+mult.toFixed(1)+' — '+S.combo+' bonnes réponses d’affilée';
+  } else {
+    cb.className = 'combo-badge';
+    cb.innerHTML = '';
+  }
 }
 function startRound(){
   S.round = RB.buildRound(S.opp, S.roundIdx);
@@ -672,18 +852,25 @@ function resolveRound(tMult){
   S.pImpacts.push(sc.impact);
   S.oImpacts.push(oppS);
   var prevCrowd = S.crowd;
-  S.crowd = RB.crowdStep(S.crowd, sc.crowd);
+  var newStreak = RB.comboStep(S.combo, sc.verdict);
+  var cMult = RB.comboMult(newStreak);
+  S.combo = newStreak;
+  if (newStreak > S.comboBest) S.comboBest = newStreak;
+  var crowdDelta = sc.crowd > 0 ? Math.round(sc.crowd * cMult) : sc.crowd;
+  S.crowd = RB.crowdStep(S.crowd, crowdDelta);
   var lost = sc.impact <= oppS;
   if (lost) S.crowd = RB.crowdStep(S.crowd, -6);
   updateHUD();
+  updateCombo(cMult);
   var fb = $('feedback');
   var cls = sc.verdict==='cringe' ? 'v-bad' : (sc.verdict==='match' ? 'v-good' : 'v-mid');
   var timingTxt = tMult>=1.5 ? ' TIMING PARFAIT ×'+tMult.toFixed(1)+' !' : (tMult>1 ? ' timing ×'+tMult.toFixed(1) : ' timing raté');
+  var comboTxt = newStreak >= 2 ? ' — série de '+newStreak+' : foule ×'+cMult.toFixed(1)+' 🔥' : (newStreak===0 ? ' — série combo cassée.' : '');
   fb.className = 'feedback '+cls;
   fb.innerHTML = '<span class="verdict">'+sc.label+'</span><br>' +
     'Impact : <b>'+(sc.impact>0?'+':'')+sc.impact+'</b> pts'+timingTxt+'<br>' +
     S.opp.emoji+' '+S.opp.name+' réplique : <b>+'+oppS+'</b><br>' +
-    'Foule : '+(S.crowd>prevCrowd?'📈 +':'📉 ')+(S.crowd-prevCrowd)+' → '+Math.round(S.crowd)+'%' +
+    'Foule : '+(S.crowd>prevCrowd?'📈 +':'📉 ')+(S.crowd-prevCrowd)+' → '+Math.round(S.crowd)+'%'+comboTxt +
     (lost ? ' — round perdu, la foule boude.' : ' — round gagné !');
   if (sc.verdict==='cringe'){ rain(['💀','🍅','🥴','🫠'], 14); boom(120, .35); }
   else if (sc.verdict==='match'){ rain(['🔥','💯','👏','🙌','🎤'], sc.impact>40 ? 16 : 9); boom(660, .18); }
@@ -709,7 +896,9 @@ function endBattle(){
   S.save.career += gain;
   S.save.battles += 1;
   if (sum.finalScore > S.save.best) S.save.best = sum.finalScore;
-  if (sum.win){
+  RB.recordBattle(S.save, sum.win);
+  RB.recordCombo(S.save, S.comboBest);
+  if (sum.win && S.oppIdx >= 0){
     S.save.wins[S.opp.id] = (S.save.wins[S.opp.id]||0) + 1;
     S.save.unlocked = RB.nextUnlock(S.save.unlocked, S.oppIdx);
   }
@@ -721,14 +910,67 @@ function endBattle(){
     ? 'La foule scande ton blase. '+S.opp.name+' rentre chez lui en silence.'
     : 'La foule est partie avant la fin. '+S.opp.name+' fait la tournée des médias.';
   var l = '<b>'+S.save.name+'</b> vs <b>'+S.opp.name+'</b><br>' +
-    'Rounds gagnés : '+sum.roundsWon+'/3<br>'+
-    'Impact total : '+sum.pTotal+' vs '+sum.oTotal+'<br>'+
-    'Bonus foule (Hype '+Math.round(sum.crowdEnd)+'%): +'+sum.bonus+'<br>'+
+    'Rounds gagnés : '+sum.roundsWon+'/3<br>'+ 
+    'Impact total : '+sum.pTotal+' vs '+sum.oTotal+'<br>'+ 
+    'Bonus foule (Hype '+Math.round(sum.crowdEnd)+'%): +'+sum.bonus+'<br>'+ 
+    'Meilleure série combo : '+S.comboBest+'<br>'+ 
     'Score final : <b>'+sum.finalScore+'</b> → carrière <b>+'+gain+'</b> pts';
   if (afterRank>beforeRank) l += '<br>🎉 NOUVEAU RANG : '+RB.RANKS[afterRank].emoji+' '+RB.RANKS[afterRank].label+' !';
-  if (sum.win && S.oppIdx===RB.OPPONENTS.length-1) l += '<br>👑 Tu tiens le milieu. Star montante, confirmed.';
+  var btnNext = $('btn-tour-next');
+  if (S.tourMode){
+    var nx = RB.tourNext(S.tour.stage, sum.win);
+    if (nx.done && nx.trophy){
+      RB.recordTrophy(S.save);
+      RB.saveGame(S.save);
+      showTrophee(sum);
+      return;
+    }
+    if (nx.done){
+      l += '<br>🏆 La Coupe s’arrête en '+RB.TOURNEY[S.tour.stage].label+' : '+S.opp.name+' passe, pas toi.';
+      btnNext.style.display = 'none';
+      S.tourMode = false;
+    } else {
+      l += '<br>🏆 '+RB.TOURNEY[nx.stage].label+' au prochain round — tu continues la Coupe !';
+      S.tourPending = nx.stage;
+      btnNext.style.display = 'block';
+    }
+  } else {
+    btnNext.style.display = 'none';
+    if (sum.win && S.oppIdx===RB.OPPONENTS.length-1) l += '<br>👑 Tu tiens le milieu. Star montante, confirmed.';
+  }
   $('res-lignes').innerHTML = l;
   show('scr-result');
+}
+
+// --- trophée de la Coupe (P2) ---
+function showTrophee(sum){
+  S.tourMode = false;
+  S.tourPending = null;
+  $('trophee-lignes').innerHTML = '<b>'+S.save.name+'</b> remporte la Coupe !<br>' + 
+    'Finale gagnée contre '+RB.BOSS.emoji+' <b>'+RB.BOSS.name+'</b><br>'+ 
+    'Score en finale : <b>'+sum.finalScore+'</b><br>'+ 
+    '🏆 Coupes gagnées en carrière : '+S.save.trophies+' — meilleure série combo : '+S.save.bestCombo;
+  rain(['🏆','🎉','⭐','🔥','👏'], 30);
+  boom(880, .4);
+  show('scr-trophee');
+}
+
+// --- carrière (P2) ---
+function renderCarriere(){
+  $('car-win').textContent = S.save.battlesWon;
+  $('car-lose').textContent = S.save.battlesLost;
+  $('car-combo').textContent = S.save.bestCombo;
+  $('car-troph').textContent = S.save.trophies;
+  var l = '';
+  for (var i=0;i<S.save.trophies && i<12;i++) l += '🏆 ';
+  $('car-troph-list').innerHTML = S.save.trophies ? l : '<i>Pas encore de trophée : la Coupe t’attend…</i>';
+}
+
+// --- tournoi (P2) ---
+function startTournament(){
+  S.tour = { stage:0 };
+  S.tourPending = null;
+  startBattle(RB.tourOpp(0), 0, true);
 }
 
 // --- progression ---
@@ -786,6 +1028,19 @@ $('btn-select3').addEventListener('click', function(){ renderSelect(); show('scr
 $('btn-replay').addEventListener('click', function(){ startBattle(S.oppIdx); });
 $('btn-hit').addEventListener('click', hitTiming);
 $('btn-reset').addEventListener('click', resetCareer);
+$('btn-coupe').addEventListener('click', startTournament);
+$('btn-tour-next').addEventListener('click', function(){
+  if (S.tourPending === null || S.tourPending === undefined) return;
+  S.tour = { stage:S.tourPending };
+  S.tourPending = null;
+  var last = S.tour.stage === RB.TOURNEY.length - 1;
+  startBattle(RB.tourOpp(S.tour.stage), last ? -1 : S.tour.stage, true);
+});
+$('btn-trop-select').addEventListener('click', function(){ renderSelect(); show('scr-select'); });
+$('btn-car1').addEventListener('click', function(){ renderCarriere(); show('scr-carriere'); });
+$('btn-car2').addEventListener('click', function(){ renderCarriere(); show('scr-carriere'); });
+$('btn-car3').addEventListener('click', function(){ renderCarriere(); show('scr-carriere'); });
+$('btn-car-back').addEventListener('click', function(){ renderSelect(); show('scr-select'); });
 
 renderStyles();
 renderHomeSave();
