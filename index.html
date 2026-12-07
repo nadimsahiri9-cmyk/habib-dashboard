@@ -233,22 +233,17 @@
 
   <div class="tabpanel active" id="tp-veille">
     <div class="card">
-      <h2>🌐 Veille · Actu tech — 6 décembre</h2>
+      <h2>🌐 Veille · Actu tech — 7 décembre</h2>
       <div class="timeline">
         <div class="tl-item">
-          <div class="tl-date">5 décembre <span class="tl-tag tag-os">plateformes · revenus</span></div>
-          <div class="tl-title">YouTube exclut les musiques « 100 % IA » des revenus d'abonnement</div>
-          <div class="tl-desc">YouTube (05/12) : les titres entièrement générés par IA seront exclus du versement des revenus d'abonnement aux artistes — sans suppression ni (pour l'instant) d'impact sur l'ad revenue. Ajout d'un outil de signalement des voix clonées et priorisation des musiques humaines dans les reco. Tidal avait banni ces titres le mois dernier : la monétisation du contenu 100 % IA se resserre plateforme par plateforme.</div>
+          <div class="tl-date">7 décembre <span class="tl-tag tag-os">open source · CAO 3D</span></div>
+          <div class="tl-title">FreeCAD 26.3 publié : le projet passe à trois releases par an</div>
+          <div class="tl-desc">FreeCAD (GitHub 07/12, front page HN) : la release 26.3 arrive avec un nouveau rythme de développement — trois versions majeures par an au lieu d'une. La CAO libre accélère : moins d'attente entre les correctifs et les nouveautés de modélisation, bonne nouvelle pour tout l'écosystème impression 3D (Ender 3 inclus).</div>
         </div>
         <div class="tl-item">
-          <div class="tl-date">5 décembre <span class="tl-tag tag-ia">sécurité · crypto</span></div>
-          <div class="tl-title">OpenAI & Anthropic : « pas de menace immédiate » sur la cryptographie</div>
-          <div class="tl-desc">Après l'alerte NSA/agences fédérales (04/12) sur les avancées IA face au chiffrement, OpenAI et Anthropic publient une déclaration conjointe (05/12) : pas de menace immédiate et généralisée sur la crypto existante. Mais Amazon, Apple, Cloudflare, Google, Meta, Microsoft, Oracle et les labos s'engagent à accélérer la migration vers la post-quantique. Cloudflare a entretenu le flou (RSA/EC « potentiellement touchés », posts ensuite retirés). À suivre : migration PQC des serveurs — le nôtre inclus.</div>
-        </div>
-        <div class="tl-item">
-          <div class="tl-date">4 décembre <span class="tl-tag tag-os">robotique · open source</span></div>
-          <div class="tl-title">Nvidia publie Alpamayo 2 Edge for Robotics : navigation 2,6 Md de paramètres</div>
-          <div class="tl-desc">Nvidia (HF 01/12, blog 04/12) : un modèle 2,6 Md qui prédit des waypoints de navigation depuis des images caméra + une consigne (humanoides, AMR, quadrupèdes, véhicules industriels). Poids en licence non-commerciale, code Apache 2.0, recettes de fine-tuning (ex. Unitree G1). Il s'inscrit dans la vague de données robotiques open source — la robotique est devenue la 2ᵉ catégorie de datasets de Hugging Face en 2026 (rapport semi-annuel, 01/12).</div>
+          <div class="tl-date">6 décembre <span class="tl-tag tag-ia">agents · coûts</span></div>
+          <div class="tl-title">Claude brûle désormais vos tokens pour préparer ses bug reports</div>
+          <div class="tl-desc">Découverte remontée sur HN (06/12) : Claude prépare automatiquement des rapports de bug pour Anthropic en consommant les tokens de l'utilisateur. À retenir pour nos agents : auditer ce que chaque outil envoie en fond, sinon la facture grimpe sans le voir. Chez nous, usage cumulé 190,96 $ / solde 14,04 $ (live 07/12, onglet Machine).</div>
         </div>
       </div>
     </div>
@@ -256,12 +251,16 @@
       <h2>🚀 Opportunités · Ce que ça change pour nous</h2>
       <div class="news-grid">
         <div class="news-item">
-          <div class="news-title">Monétisation IA : YouTube resserre — notre ligne éditoriale se confirme</div>
-          <div class="news-desc">Le 100 % IA monétisé se referme plateforme par plateforme (YouTube abonnements 05/12, Tidal 11/26). Pour Alex FLW : les carrousels/vidéos IA tendance restent OK sur TikTok/X, mais la preuve de travail humaine (builds réels, process visible) devient un argument de vente — à mettre en avant dans le contenu. État boutiques (MEMORY, à jour) : Payhip encaissement OK (PayPal connecté), reste le clic Publish (Nadim) ; Gumroad 8 produits en ligne, payout connecté ; Etsy étape 3/5 en pause (attend Nadim). Pack hebdo auto lundi 9h.</div>
+          <div class="news-title">IA santé 100 % locale sur Mac (MedGemma 2) : niche produit + usage perso</div>
+          <div class="news-desc">Un guide en front page HN (06/12) montre un compagnon médical familial 100 % local sur Mac avec Google MedGemma 2. Deux angles pour nous : (1) contenu/tuto « IA locale, private par design » — sujet qui porte pour Alex FLW ; (2) test sur la Mac mini via Ollama, même recette que nos modèles locaux. Les données santé restent sur la machine : argument de vente fort pour des kits/doc ciblés.</div>
         </div>
         <div class="news-item">
-          <div class="news-title">Migration post-quantique accélérée : angle freelance à tester</div>
-          <div class="news-desc">NSA + géants du net poussent la migration crypto post-quantique (05/12). Pour les TPE/PME, l'audit « où passe du RSA/EC et faut-il migrer » devient un sujet vendable — piste à glisser dans le pack hebdo de lundi pour tester la demande côté prospection.</div>
+          <div class="news-title">Mémoire d'agents : la simplification radicale gagne</div>
+          <div class="news-desc">« The bitter lesson for agent memory » (HN 06/12) : les mémoires d'agents les plus efficaces restent simples — fichiers plats, curés régulièrement — plutôt que des pipelines RAG complexes. C'est déjà notre approche MEMORY.md/workspace : à transformer en article/carte de contenu (« tenir la mémoire d'un agent IA sans faire exploser les coûts »), angle crédible pour la prospection freelance agents.</div>
+        </div>
+        <div class="news-item">
+          <div class="news-title">État boutiques — rappel (source MEMORY)</div>
+          <div class="news-desc">Gumroad : 8 produits en ligne, payout connecté. Payhip : vitrine + checkout fonctionnels, encaissement OK (PayPal connecté 20/11) — reste le clic Publish (Nadim). Etsy : étape 3/5 en pause (attend Nadim). Pack hebdo auto lundi 9h.</div>
         </div>
       </div>
     </div>
@@ -307,12 +306,12 @@
     <div class="card">
       <h2>⏰ Automations</h2>
       <div class="row"><span class="label">💓 Heartbeat</span><span class="badge ok">✅ actif · chaque heure</span></div>
-      <div class="row"><span class="label">📰 Cron veille dashboard</span><span class="badge warn">✅ quotidien 8h Paris · run 05/12 OK</span></div>
+      <div class="row"><span class="label">📰 Cron veille dashboard</span><span class="badge warn">✅ quotidien 8h Paris · run 06/12 OK</span></div>
       <div class="row"><span class="label">🃏 Cartes workboard</span><span class="badge warn">sur GO Nadim uniquement</span></div>
     </div>
     <div class="card">
       <h2>💾 Dernier backup</h2>
-      <div class="row"><span class="label">📅 Habib-backup (GitHub)</span><span class="value">2026-11-13 <span class="badge warn">23 jours · à relancer</span></span></div>
+      <div class="row"><span class="label">📅 Habib-backup (GitHub)</span><span class="value">2026-11-13 <span class="badge warn">24 jours · à relancer</span></span></div>
       <div class="row"><span class="label">🔗 Repo</span><a class="link" href="https://github.com/nadimsahiri9-cmyk/habib-backup" target="_blank" rel="noopener">Ouvrir →</a></div>
     </div>
     <div class="card">
@@ -330,7 +329,7 @@
     </div>
     <div class="card">
       <h2>💰 Coûts OpenRouter</h2>
-      <div class="row"><span class="label">📈 Usage cumulé</span><span class="value">190,33 $ · solde 14,67 $ (live 06/12)</span></div>
+      <div class="row"><span class="label">📈 Usage cumulé</span><span class="value">190,96 $ · solde 14,04 $ (live 07/12)</span></div>
       <div class="row"><span class="label">🔑 Clé live</span><span class="badge ok">✅ opérationnelle</span></div>
       <div class="row"><span class="label">🔗 Solde</span><a class="link" href="https://openrouter.ai/credits" target="_blank" rel="noopener">openrouter.ai/credits →</a></div>
     </div>
