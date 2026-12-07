@@ -27,10 +27,13 @@ button{font-family:inherit;font-size:14px;font-weight:bold;padding:10px 14px;bor
 .btn-skip{background:#3a3a55;color:var(--txt)}
 .btn-up{background:var(--panel2);color:var(--gold);border:1px solid var(--gold);text-align:left;display:flex;justify-content:space-between}
 .btn-up:disabled{opacity:.4;cursor:not-allowed}
+.btn-prestige{background:var(--gold);color:#000;font-size:16px;letter-spacing:1px}
+#eventBanner{position:fixed;top:44px;left:50%;transform:translateX(-50%);background:var(--red);color:#fff;padding:6px 14px;border-radius:8px;font-weight:bold;font-size:12px;z-index:97;animation:pop .3s;white-space:nowrap}
 #stock{min-height:40px}
 .shoe{display:flex;justify-content:space-between;align-items:center;background:var(--panel2);border-radius:6px;padding:6px 8px;margin-bottom:4px;font-size:12px}
 .shoe .p{color:var(--green)}
 .shoe .pl{color:var(--dim)}
+.shoe.owned{border:1px solid var(--gold)}
 .profit-pos{color:var(--green)}.profit-neg{color:var(--red)}
 #log{font-size:11px;color:var(--dim);max-height:100px;overflow-y:auto}
 #log div{padding:2px 0;border-bottom:1px dashed #2a2547}
@@ -51,7 +54,10 @@ footer a{color:var(--gold)}
   <span>💰 <span class="cash" id="cash">0 €</span></span>
   <span>⭐ <span class="rank" id="rank">Débutant</span></span>
   <span>📦 <span id="stockCount">0/4</span></span>
+  <span id="prestigeBadgeWrap" style="display:none">👑 <span class="rank" id="prestigeBadge"></span></span>
 </div>
+
+<div id="eventBanner" style="display:none">🔥 VAGUE DE HYPE — TOUS LES PRIX ×2 !</div>
 
 <div class="section">
   <h2>📦 Drop en cours</h2>
@@ -76,9 +82,28 @@ footer a{color:var(--gold)}
   <div id="upgrades"></div>
 </div>
 
+<div class="section" id="prestigeSection" style="display:none">
+  <h2>👑 Prestige — Légende des streets</h2>
+  <div id="prestigeInfo" style="font-size:11px;color:var(--dim);margin-bottom:6px"></div>
+  <button class="btn-prestige" id="btnPrestige">👑 PRESTIGE : tout perdre, +25% revente pour toujours</button>
+</div>
+
+<div class="section">
+  <h2>🏆 Collection grails <span style="float:right;font-size:10px;color:var(--dim)" id="colBonus"></span></h2>
+  <div id="collection"></div>
+</div>
+
 <div class="section">
   <h2>📜 Activité du bloc</h2>
   <div id="log"></div>
+</div>
+
+<div id="dailyModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:200;align-items:center;justify-content:center">
+  <div style="background:var(--panel);border:2px solid var(--gold);border-radius:12px;padding:16px;max-width:320px;text-align:center">
+    <div style="font-size:15px;color:var(--gold);font-weight:bold">🎁 BONUS DU QUARTIER</div>
+    <div style="font-size:12px;color:var(--dim);margin:8px 0">T'étais absent·e, le bloc a tenu sans toi.<br>Voilà ta part : <b style="color:var(--green)">+500 €</b></div>
+    <button class="btn-buy" id="btnDaily">Encaisser +500 € 💰</button>
+  </div>
 </div>
 
 <footer>Pépite Arcade · <a href="../../habib-dashboard/">retour au QG</a></footer>
@@ -98,9 +123,28 @@ const SHOES = [
   {name:'Dunk Goutte d\'Or', base:300}, {name:'Max Sarcelles', base:350}, {name:'Yeezy St-Ouen', base:420},
   {name:'Jordan Babylone', base:500},
 ];
+// P2 : grails nommés (humour FR) — chaque exemplaire possédé = +2% revente permanent
+const GRAILS = [
+  {id:'yeezy-grammy',   name:"Air Yeezy 1 'Grammy'",            base:650},
+  {id:'dunk-paris',     name:"Dunk Low 'Paris'",                base:600},
+  {id:'max-baguette',   name:"Air Max 1 'Baguette'",            base:480},
+  {id:'jordan-omelette',name:"Jordan 1 'Omelette du Chef'",     base:520},
+  {id:'af1-rerb',       name:"AF1 'RER B Express'",             base:450},
+  {id:'sb-croissant',   name:"Dunk SB 'Croissant Beurre'",      base:500},
+  {id:'max-pastis',     name:"Air Max 90 'Pastis 51'",          base:470},
+  {id:'yeezy-tournee',  name:"Yeezy 350 'Tournée Générale'",    base:700},
+];
 const RANKS = [
   {name:'Débutant', rep:0}, {name:'Reseller', rep:10}, {name:'Hustler', rep:30},
   {name:'Boss du Bloc', rep:70}, {name:'Trafiquant de Tn', rep:130}, {name:'Légende du Streetwear', rep:250},
+];
+// P2 : rangs de prestige
+const PRESTIGE_RANKS = [
+  {min:0, name:''},
+  {min:1, name:'Challenger du Bloc'},
+  {min:2, name:'Made in Street'},
+  {min:4, name:'Star du Rap FR'},
+  {min:6, name:'Légende des Streets'},
 ];
 function pickRarity(rng){ // rng: () => [0,1)
   const total = RARITIES.reduce((s,r)=>s+r.w,0);
@@ -110,11 +154,18 @@ function pickRarity(rng){ // rng: () => [0,1)
 }
 function makeDrop(rng){
   const rar = pickRarity(rng);
-  const shoe = SHOES[Math.floor(rng()*SHOES.length)];
+  let shoe, grailId = null;
+  if(rar.id==='GRAIL'){
+    const g = GRAILS[Math.floor(rng()*GRAILS.length)];
+    shoe = {name:g.name, base:g.base};
+    grailId = g.id;
+  } else {
+    shoe = SHOES[Math.floor(rng()*SHOES.length)];
+  }
   const retail = Math.round(shoe.base * (0.85 + rng()*0.3));
   const hype = Math.round(20 + rng()*30);
   const market = Math.round(retail * rar.mult * (0.9 + hype/100 * 1.2));
-  return {name:shoe.name, rarity:rar, retail, hype, market};
+  return {name:shoe.name, rarity:rar, retail, hype, market, grailId};
 }
 function marketTick(drop, rng, dirBias){ // fluctue le marché ±8%, biais vers hype
   const drift = (rng()*16 - 8) + dirBias;
@@ -136,13 +187,142 @@ const UPGRADES = [
   {id:'bot',     name:'🤖 Bot auto-flip',                  base:500, mult:2.8, max:3, desc:'revend seul si +15%'},
 ];
 function upgradeCost(u, lvl){ return Math.round(u.base * Math.pow(u.mult, lvl)); }
+
+// ---- P2 : Prestige « Légende des streets » ----
+const PRESTIGE_THRESHOLD = 50000;
+const PRESTIGE_BONUS = 0.25;
+function prestigeMultiplier(count){ return 1 + PRESTIGE_BONUS * (count||0); }
+function canPrestige(totalProfit){ return (totalProfit||0) >= PRESTIGE_THRESHOLD; }
+function prestigeRank(count){
+  let r = PRESTIGE_RANKS[0];
+  for(const p of PRESTIGE_RANKS){ if((count||0) >= p.min) r = p; }
+  return r;
+}
+function prestigeState(s){
+  s = s || {};
+  return {
+    cash:50, rep:0, totalProfit:0,
+    stock:[], lvl:{contact:0,stock:0,hype:0,bot:0},
+    drop:null, dropT:10,
+    prestige:(s.prestige||0) + 1,
+    collection:(s.collection||[]).slice(),
+    lastDaily:s.lastDaily||0,
+    hypeT:0, eventT:25,
+  };
+}
+
+// ---- P2 : Collection grails ----
+function collectionMultiplier(ids){ return 1 + 0.02 * ((ids||[]).length); }
+function hasGrail(ids, id){ return (ids||[]).indexOf(id) !== -1; }
+function addGrail(ids, id){
+  const out = (ids||[]).slice();
+  if(out.indexOf(id) === -1) out.push(id);
+  return out;
+}
+
+// ---- P2 : Événements aléatoires ----
+const EVENTS = ['hype','package','police'];
+const HYPE_DURATION_S = 15;          // 15s de vague de hype
+const HYPE_MULT = 2;                 // prix marché ×2
+const POLICE_SEIZE_CHANCE = 0.10;    // 10% si stock > 5
+const POLICE_MIN_STOCK = 5;          // au-delà de 5 paires
+function pickEvent(rng){ return EVENTS[Math.floor(rng()*EVENTS.length)]; }
+function isHypeActive(hypeT){ return (hypeT||0) > 0; }
+function hypeMultiplier(hypeT){ return isHypeActive(hypeT) ? HYPE_MULT : 1; }
+function makePackage(rng){ // colis surprise : paire gratuite GR (60%) ou LTD (40%)
+  const rar = rng() < 0.6 ? RARITIES[0] : RARITIES[1];
+  const shoe = SHOES[Math.floor(rng()*SHOES.length)];
+  const retail = Math.round(shoe.base * (0.85 + rng()*0.3));
+  const market = Math.round(retail * rar.mult * 1.1);
+  return {name:shoe.name, rarity:rar.id, retail, market};
+}
+function policeRoll(rng, stockLength){
+  if((stockLength||0) <= POLICE_MIN_STOCK) return false;
+  return rng() < POLICE_SEIZE_CHANCE;
+}
+
+// ---- P2 : Prix de revente final (prestige × collection × hype) ----
+function finalSellPrice(market, prestigeCount, grailIds, hypeT){
+  return Math.round(market * prestigeMultiplier(prestigeCount) * collectionMultiplier(grailIds) * hypeMultiplier(hypeT));
+}
+
+// ---- P2 : Bonus quotidien ----
+const DAILY_AMOUNT = 500;
+const DAILY_COOLDOWN = 20 * 3600 * 1000; // > 20h
+function dailyAvailable(lastDaily, now){
+  if(!(lastDaily > 0)) return true;
+  return (now - lastDaily) > DAILY_COOLDOWN;
+}
+function claimDailyState(s, now){
+  if(!dailyAvailable(s.lastDaily, now)) return s;
+  s.cash += DAILY_AMOUNT;
+  s.lastDaily = now;
+  return s;
+}
+
+// ---- P2 : État v2 & migration v1 -> v2 ----
+function freshStateV2(){
+  return {cash:50, rep:0, totalProfit:0, stock:[], lvl:{contact:0,stock:0,hype:0,bot:0},
+    drop:null, dropT:10, prestige:0, collection:[], lastDaily:0, hypeT:0, eventT:25};
+}
+function migrateV1(v1){
+  if(!v1 || typeof v1 !== 'object' || !v1.lvl) return freshStateV2();
+  const s = {
+    cash:50, rep:0, totalProfit:0, stock:[], drop:null, dropT:10,
+    lvl:{contact:0,stock:0,hype:0,bot:0},
+    prestige:0, collection:[], lastDaily:0, hypeT:0, eventT:25,
+  };
+  // copie prudente des champs v1
+  if(typeof v1.cash === 'number') s.cash = v1.cash;
+  if(typeof v1.rep === 'number') s.rep = v1.rep;
+  if(typeof v1.totalProfit === 'number') s.totalProfit = v1.totalProfit;
+  if(typeof v1.dropT === 'number') s.dropT = v1.dropT;
+  if(Array.isArray(v1.stock)) s.stock = v1.stock.slice();
+  if(v1.drop) s.drop = v1.drop;
+  for(const k of ['contact','stock','hype','bot']){
+    if(v1.lvl && typeof v1.lvl[k] === 'number') s.lvl[k] = v1.lvl[k];
+  }
+  // champs P2 (idempotent : déjà en v2, on les garde)
+  if(typeof v1.prestige === 'number') s.prestige = v1.prestige;
+  if(Array.isArray(v1.collection)) s.collection = v1.collection.slice();
+  if(typeof v1.lastDaily === 'number') s.lastDaily = v1.lastDaily;
+  if(typeof v1.hypeT === 'number') s.hypeT = v1.hypeT;
+  if(typeof v1.eventT === 'number') s.eventT = v1.eventT;
+  return s;
+}
+
+// Export explicite pour les tests headless (leçon 06/12 : eval ne remonte pas les const)
+if(typeof globalThis !== 'undefined'){
+  globalThis.T = { RARITIES, SHOES, GRAILS, RANKS, PRESTIGE_RANKS, UPGRADES, EVENTS,
+    PRESTIGE_THRESHOLD, PRESTIGE_BONUS, HYPE_DURATION_S, HYPE_MULT, POLICE_SEIZE_CHANCE, POLICE_MIN_STOCK,
+    DAILY_AMOUNT, DAILY_COOLDOWN,
+    pickRarity, makeDrop, marketTick, sellPrice, profitOf, rankFor, upgradeCost,
+    prestigeMultiplier, canPrestige, prestigeRank, prestigeState,
+    collectionMultiplier, hasGrail, addGrail,
+    pickEvent, isHypeActive, hypeMultiplier, makePackage, policeRoll,
+    finalSellPrice, dailyAvailable, claimDailyState,
+    freshStateV2, migrateV1 };
+}
 /*GAME-LOGIC-END*/
 
-// ---- État & persistance ----
+// ---- État & persistance (v2, migration depuis v1) ----
+const SAVE_KEY = 'drops_save_v2';
+const SAVE_KEY_V1 = 'drops_save';
 let S = load();
-function freshState(){ return {cash:50, rep:0, totalProfit:0, stock:[], lvl:{contact:0,stock:0,hype:0,bot:0}, drop:null, dropT:10}; }
-function load(){ try{ const s=JSON.parse(localStorage.getItem('drops_save')); return s && s.lvl ? s : freshState(); }catch(e){ return freshState(); } }
-function save(){ try{ localStorage.setItem('drops_save', JSON.stringify(S)); }catch(e){} }
+function load(){
+  try{
+    const v2 = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if(v2 && v2.lvl) return migrateV1(v2); // normalise aussi les anciennes v2
+    const v1 = JSON.parse(localStorage.getItem(SAVE_KEY_V1));
+    if(v1 && v1.lvl){
+      const m = migrateV1(v1);
+      try{ localStorage.setItem(SAVE_KEY, JSON.stringify(m)); }catch(e){} // backup migré
+      return m;
+    }
+  }catch(e){}
+  return freshStateV2();
+}
+function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
 function cap(){ return 4 + S.lvl.stock; }
 function fmt(n){ return n.toLocaleString('fr-FR') + ' €'; }
 function log(msg){ const l=document.getElementById('log'); const d=document.createElement('div'); d.textContent=msg; l.prepend(d); while(l.children.length>30) l.lastChild.remove(); }
@@ -167,14 +347,21 @@ function render(){
   const rk=rankFor(S.rep);
   document.getElementById('rank').textContent=rk.name+' ('+S.rep+'⭐)';
   document.getElementById('stockCount').textContent=S.stock.length+'/'+cap();
+  // badge prestige
+  const pw=document.getElementById('prestigeBadgeWrap');
+  if((S.prestige||0) > 0){
+    pw.style.display='';
+    document.getElementById('prestigeBadge').textContent='x'+S.prestige+' '+prestigeRank(S.prestige).name;
+  } else { pw.style.display='none'; }
+  // bannière hype
+  document.getElementById('eventBanner').style.display = isHypeActive(S.hypeT) ? '' : 'none';
   const d=S.drop;
   if(d){
     document.getElementById('dName').textContent=d.name;
     const r=document.getElementById('dRar'); r.textContent=d.rarity.id+' — '+d.rarity.label; r.className='rarity r-'+d.rarity.id;
     document.getElementById('dHype').style.width=d.hype+'%';
     document.getElementById('dRetail').textContent=fmt(d.retail);
-    document.getElementById('dMarket').textContent=fmt(d.market);
-    document.getElementById('dMarket').className = d.market>=d.retail?'price':'price';
+    document.getElementById('dMarket').textContent=fmt(finalSellPrice(d.market, S.prestige||0, S.collection, S.hypeT));
     document.getElementById('btnBuy').disabled = S.cash<d.retail || S.stock.length>=cap();
     document.getElementById('btnBuy').textContent = S.stock.length>=cap() ? '📦 Stock plein' : '🛒 COPER ('+fmt(d.retail)+')';
     document.getElementById('dTimer').textContent = 'Drop suivant dans '+Math.ceil(S.dropT)+'s';
@@ -182,7 +369,8 @@ function render(){
   // stock
   const st=document.getElementById('stock'); st.innerHTML='';
   S.stock.forEach((it,i)=>{
-    const pl=it.market-it.retail;
+    const gross=finalSellPrice(it.market, S.prestige||0, S.collection, S.hypeT);
+    const pl=gross-it.retail;
     const div=document.createElement('div'); div.className='shoe';
     div.innerHTML='<span>'+it.name+' <span class="pl">(acheté '+fmt(it.retail)+')</span></span>'+
       '<span class="'+(pl>=0?'profit-pos':'profit-neg')+'">'+(pl>=0?'+':'')+fmt(pl)+' 💸</span>';
@@ -202,6 +390,21 @@ function render(){
     b.onclick=()=>buyUpgrade(u);
     up.appendChild(b);
   });
+  // section prestige
+  const ps=document.getElementById('prestigeSection');
+  if(canPrestige(S.totalProfit)){
+    ps.style.display='';
+    document.getElementById('prestigeInfo').textContent='Revente cumulée : '+fmt(S.totalProfit)+' / '+fmt(PRESTIGE_THRESHOLD)+' → +25% revente permanent (cumulatif)';
+  } else { ps.style.display='none'; }
+  // collection
+  const col=document.getElementById('collection'); col.innerHTML='';
+  document.getElementById('colBonus').textContent='bonus : +'+Math.round((collectionMultiplier(S.collection)-1)*100)+'% revente';
+  GRAILS.forEach(g=>{
+    const owned=hasGrail(S.collection,g.id);
+    const div=document.createElement('div'); div.className='shoe'+(owned?' owned':'');
+    div.innerHTML='<span>'+(owned?'✅ ':'⬜ ')+g.name+'</span><span class="'+(owned?'profit-pos':'pl')+'">'+(owned?'+2%':'—')+'</span>';
+    col.appendChild(div);
+  });
 }
 function buy(){
   const d=S.drop; if(!d) return;
@@ -210,13 +413,20 @@ function buy(){
   S.stock.push({name:d.name, retail:d.retail, rarity:d.rarity.id, market:d.market, base:d.retail});
   log('✅ Copé : '+d.name+' à '+fmt(d.retail));
   toast('Drop copé !');
+  // P2 : grail → collection
+  if(d.rarity.id==='GRAIL' && d.grailId){
+    const before=(S.collection||[]).length;
+    S.collection=addGrail(S.collection||[], d.grailId);
+    if(S.collection.length>before){ log('🏆 Grail entré à la collection : '+d.name+' (+2% revente permanent)'); toast('🏆 Nouveau grail ! +2%'); }
+  }
   newDrop();
   save(); render();
 }
 function sell(i){
   const it=S.stock[i]; if(!it) return;
-  const pl=it.market-it.retail;
-  S.cash+=it.market;
+  const gross=finalSellPrice(it.market, S.prestige||0, S.collection, S.hypeT);
+  const pl=gross-it.retail;
+  S.cash+=gross;
   S.rep+=Math.max(1, Math.round(pl/50));
   S.totalProfit+=pl;
   log('💸 Revendu : '+it.name+' → '+(pl>=0?'+':'')+fmt(pl));
@@ -234,6 +444,40 @@ function buyUpgrade(u){
   save(); render();
 }
 function skip(){ newDrop(); save(); render(); }
+function doPrestige(){
+  if(!canPrestige(S.totalProfit)) return;
+  const n=(S.prestige||0)+1;
+  S=prestigeState(S);
+  log('👑 PRESTIGE '+n+' — '+prestigeRank(n).name+' ! Stock et upgrades remis à zéro, +25% de revente permanent.');
+  toast('👑 PRESTIGE '+n+' ! +25% revente');
+  newDrop(); save(); render();
+}
+
+// P2 : événements aléatoires (toutes les 20-40s)
+function scheduleEvent(){ S.eventT = 20 + Math.floor(rng()*21); }
+function triggerEvent(){
+  const e=pickEvent(rng);
+  if(e==='hype'){
+    S.hypeT=HYPE_DURATION_S;
+    log('🔥 VAGUE DE HYPE ! Tous les prix marché ×2 pendant 15s');
+    toast('🔥 VAGUE DE HYPE — ×2 !');
+  } else if(e==='package'){
+    const p=makePackage(rng);
+    S.stock.push(p);
+    log('📦 Colis surprise : '+p.name+' ['+p.rarity+'] gratuit dans le stock !');
+    toast('📦 Colis surprise !');
+  } else {
+    if(policeRoll(rng, S.stock.length)){
+      const idx=Math.floor(rng()*S.stock.length);
+      const lost=S.stock.splice(idx,1)[0];
+      log('🚓 Contrôle de police : '+lost.name+' saisie ! Tension resell...');
+      toast('🚓 Paire saisie par la police !');
+    } else {
+      log('🚓 Contrôle de police... rien trouvé. Ouf.');
+    }
+  }
+  scheduleEvent();
+}
 
 // tick marché 1s
 setInterval(()=>{
@@ -244,11 +488,20 @@ setInterval(()=>{
   if(S.drop) marketTick(S.drop, rng, S.lvl.hype*0.4);
   S.dropT--;
   if(S.dropT<=0) newDrop();
+  // P2 : fin de hype + événements
+  if(S.hypeT>0){
+    S.hypeT--;
+    if(S.hypeT===0) log('🌡️ La hype retombe. Prix normaux.');
+  }
+  S.eventT=(typeof S.eventT==='number')?S.eventT:25;
+  S.eventT--;
+  if(S.eventT<=0) triggerEvent();
   // bot auto-flip
   if(S.lvl.bot>0){
     for(let i=S.stock.length-1;i>=0;i--){
       const it=S.stock[i];
-      if(it.market>=it.retail*(1.15+S.lvl.bot*0.05)){ sell(i); log('🤖 Bot a flipé !'); break; }
+      const gross=finalSellPrice(it.market, S.prestige||0, S.collection, S.hypeT);
+      if(gross>=it.retail*(1.15+S.lvl.bot*0.05)){ sell(i); log('🤖 Bot a flipé !'); break; }
     }
   }
   save(); render();
@@ -256,6 +509,18 @@ setInterval(()=>{
 
 document.getElementById('btnBuy').onclick=buy;
 document.getElementById('btnSkip').onclick=skip;
+document.getElementById('btnPrestige').onclick=doPrestige;
+document.getElementById('btnDaily').onclick=()=>{
+  S=claimDailyState(S, Date.now());
+  document.getElementById('dailyModal').style.display='none';
+  toast('🎁 +'+fmt(DAILY_AMOUNT)+' encaissé !');
+  log('🎁 Bonus du quartier encaissé : +'+fmt(DAILY_AMOUNT));
+  save(); render();
+};
+// P2 : bonus quotidien au chargement
+if(dailyAvailable(S.lastDaily, Date.now())){
+  document.getElementById('dailyModal').style.display='flex';
+}
 if(!S.drop) newDrop();
 render();
 </script>
