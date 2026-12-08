@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>WESH PET — Tamagotchi de quartier</title>
+<style>
+:root{
+  --bg:#12240e;--panel:#1d3a14;--panel2:#2a5220;--dkgreen:#0f380f;
+  --lime:#8bac0f;--pale:#9bbc0f;--txt:#d7e8b0;--dim:#7a9457;
+  --accent:#e8a33d;--pink:#e86a8a;--gold:#ffd23f;--sky:#a7d9c5;
+}
+body.night{
+  --bg:#081108;--panel:#12240e;--panel2:#1d3a14;
+  --txt:#9fb877;--dim:#556b3a;--sky:#0a1a2f;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--txt);font-family:'Courier New',monospace;min-height:100vh;max-width:480px;margin:0 auto;padding:10px;overflow-x:hidden;transition:background .5s}
+h1{font-size:20px;letter-spacing:4px;color:var(--lime);text-align:center;text-shadow:2px 2px 0 var(--dkgreen)}
+.sub{text-align:center;font-size:11px;color:var(--dim);margin-bottom:6px}
+.bar{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:2px solid var(--lime);border-radius:8px;padding:6px 10px;margin-bottom:8px;font-size:12px;flex-wrap:wrap;gap:4px}
+.stage{color:var(--accent);font-weight:bold;letter-spacing:1px}
+.respect{color:var(--gold);font-weight:bold}
+.section{background:var(--panel);border:2px solid var(--panel2);border-radius:10px;padding:10px;margin-bottom:10px}
+.statrow{display:flex;align-items:center;gap:6px;margin-bottom:5px;font-size:11px}
+.statlabel{width:70px;color:var(--dim);letter-spacing:1px}
+.statbar{flex:1;height:10px;background:var(--dkgreen);border-radius:5px;overflow:hidden}
+.statfill{height:100%;transition:width .4s;border-radius:5px}
+.f-faim{background:var(--accent)}.f-prop{background:var(--sky)}.f-ener{background:var(--pale)}.f-hum{background:var(--pink)}
+.statval{width:34px;text-align:right;color:var(--txt)}
+#petZone{background:var(--panel);border:2px solid var(--panel2);border-radius:12px;padding:6px;text-align:center;position:relative;margin-bottom:8px}
+#petCanvas{image-rendering:pixelated;width:78%;max-width:260px}
+#bubble{position:absolute;top:10px;right:6px;max-width:44%;background:var(--txt);color:var(--dkgreen);font-size:10px;padding:6px 8px;border-radius:8px;border:2px solid var(--dkgreen);text-align:left;line-height:1.3}
+#bubble:after{content:'';position:absolute;bottom:-8px;left:14px;border:6px solid transparent;border-top-color:var(--dkgreen)}
+#moodLabel{font-size:11px;color:var(--accent);letter-spacing:2px;margin-top:4px;text-transform:uppercase}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+button{font-family:inherit;font-size:13px;font-weight:bold;padding:11px 8px;border-radius:8px;border:none;cursor:pointer;color:var(--dkgreen)}
+button:active{transform:scale(.97)}
+.btn-food{background:var(--accent)}
+.btn-care{background:var(--pink)}
+.btn-sleep{background:var(--pale)}
+.btn-wash{background:var(--sky)}
+.btn-flow{background:var(--gold);letter-spacing:1px}
+.btn-banc{background:#b5e07a}
+button:disabled{opacity:.45;cursor:not-allowed}
+#cosmetics{display:flex;gap:6px;justify-content:center;min-height:22px;margin-top:4px}
+.cosbadge{font-size:10px;padding:2px 8px;border-radius:6px;background:var(--panel2);color:var(--dim);border:1px solid var(--panel2)}
+.cosbadge.on{color:var(--gold);border-color:var(--gold)}
+#eventBanner{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--accent);color:var(--dkgreen);padding:7px 14px;border-radius:8px;font-weight:bold;font-size:12px;z-index:97;animation:pop .3s;max-width:92%;text-align:center}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--lime);color:var(--dkgreen);padding:8px 16px;border-radius:8px;font-weight:bold;font-size:13px;z-index:99;animation:pop .3s;max-width:90%;text-align:center}
+.hidden{display:none !important}
+@keyframes pop{from{transform:translateX(-50%) scale(0)}to{transform:translateX(-50%) scale(1)}}
+#log{font-size:10px;color:var(--dim);max-height:88px;overflow-y:auto;line-height:1.5}
+#log div{padding:2px 0;border-bottom:1px dashed var(--panel2)}
+footer{text-align:center;font-size:10px;color:var(--dim);margin-top:10px}
+</style>
+</head>
+<body>
+<h1>WESH PET</h1>
+<div class="sub">Tamagotchi de quartier — occupe-toi bien de lui</div>
+
+<div class="bar">
+  <span class="stage" id="stageLabel">Petit Wesh</span>
+  <span class="respect">RESPECT <span id="respectVal">0</span></span>
+</div>
+
+<div id="petZone">
+  <canvas id="petCanvas" width="240" height="320"></canvas>
+  <div id="bubble">Wesh !</div>
+  <div id="moodLabel">Content</div>
+  <div id="cosmetics">
+    <span class="cosbadge" id="cosBonnet">BONNET</span>
+    <span class="cosbadge" id="cosCasquette">CASQUETTE</span>
+    <span class="cosbadge" id="cosChaine">CHAINE</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="statrow"><span class="statlabel">FAIM</span><div class="statbar"><div class="statfill f-faim" id="barFaim"></div></div><span class="statval" id="txtFaim">80</span></div>
+  <div class="statrow"><span class="statlabel">PROPRETE</span><div class="statbar"><div class="statfill f-prop" id="barProp"></div></div><span class="statval" id="txtProp">80</span></div>
+  <div class="statrow"><span class="statlabel">ENERGIE</span><div class="statbar"><div class="statfill f-ener" id="barEner"></div></div><span class="statval" id="txtEner">80</span></div>
+  <div class="statrow"><span class="statlabel">HUMEUR</span><div class="statbar"><div class="statfill f-hum" id="barHum"></div></div><span class="statval" id="txtHum">70</span></div>
+</div>
+
+<div class="section">
+  <h2 style="font-size:12px;color:var(--sky);letter-spacing:1px;margin-bottom:6px">ACTIONS</h2>
+  <div class="actions">
+    <button class="btn-food" id="btnKebab">Kebab</button>
+    <button class="btn-food" id="btnCroque">Croque-mcdo</button>
+    <button class="btn-food" id="btnPlat">Plat de maman</button>
+    <button class="btn-wash" id="btnLaver">Laver au jet</button>
+    <button class="btn-care" id="btnCare">Caresser</button>
+    <button class="btn-sleep" id="btnDodo">Dodo</button>
+    <button class="btn-banc" id="btnBanc">Tour au banc</button>
+    <button class="btn-flow" id="btnFlow">CRACHER DU FLOW</button>
+  </div>
+</div>
+
+<div class="section">
+  <h2 style="font-size:12px;color:var(--sky);letter-spacing:1px;margin-bottom:6px">JOURNAL DU QUARTIER</h2>
+  <div id="log"></div>
+</div>
+
+<div id="eventBanner" class="hidden"></div>
+<div id="toast" class="hidden"></div>
+<footer>Wesh Pet — Pépite Arcade · sauvegarde locale</footer>
+
+<script>
+/*ENGINE-BEGIN*/
+'use strict';
+const SAVE_KEY = 'wesh_pet_save_v1';
+const VERSION = 1;
+const STAGES = ['Petit Wesh', 'Wesh Confirmé', 'Gros de la Zone'];
+const MOOD_LABELS = { content: 'Content', crevette: 'Crevette', enerve: 'Énervé', crampte: 'Crampté', endormi: 'Endormi' };
+
+const FOODS = {
+  kebab:  { label: 'Kebab',        faim: 30, proprete: -6, humeur: 8,           msg: 'Kebab englouti, sauce partout. Regret ? Zéro.' },
+  croque: { label: 'Croque-mcdo',  faim: 18, humeur: 2,  energie: 12,          msg: 'Croque-mcdo avalé en deux bouchées. Pile ou face.' },
+  plat:   { label: 'Plat de maman', faim: 45, humeur: 15, respect: 1,          msg: 'Plat de maman. Le goût de la maison. Respect +1.' }
+};
+
+const EAT_CD = 60000;      // 1 min entre deux plats
+const CARE_CD = 30000;     // 30 s entre deux caresses
+const FLOW_CD = 300000;    // 5 min entre deux flows
+const BANC_MS = 600000;    // 10 min au banc
+const FLOW_WINDOW_MS = 3000;
+
+const COSMETICS = [
+  { id: 'bonnet',    label: 'Bonnet',        respect: 10 },
+  { id: 'casquette', label: 'Casquette',     respect: 30 },
+  { id: 'chaine',    label: 'Chaîne dorée',  respect: 60 }
+];
+
+const RATES = {
+  awake:  { faim: -6,   proprete: -2.5, humeur: -3.5, energie: -5 },
+  asleep: { faim: -1.5, proprete: -0.5, humeur: -0.5, energie: 14 },
+  banc:   { faim: -6,   proprete: -2.5, humeur: 10,   energie: -1 }
+};
+
+const EVENTS = {
+  police:    { msg: 'Contrôle de police ! Le pet se cache derrière une poubelle. Rien à signaler.' },
+  kebabier:  { msg: 'Le vendeur de kebab de fin de soirée passe : sandwich offert, frère.' },
+  pluie:     { msg: 'Il pleut sur le quartier : douche gratuite, la propreté remonte.' },
+  grandmere: { msg: 'Une grand-mère du quartier donne à manger. Bénédiction totale.' },
+  rappeur:   { msg: 'Un rappeur connu passe : petit signe de tête. Respect +3.' }
+};
+
+const DIALOGUES = {
+  content:  ['Wesh, la forme !', 'Journée tranquille, peace.', 'On est calé aujourd\'hui.', 'Le quartier est à nous.', 'Aucun stress, que du flow.'],
+  crevette: ['Frère, j\'ai les crocs.', 'Un sandwich, VITE.', 'Je suis devenu une crevette, nourris-moi.', 'Mon ventre fait des sons inquiétants.'],
+  enerve:   ['T\'as dit quoi là ?', 'Laisse-moi tranquille deux minutes.', 'Je suis à deux doigts de péter un câble.', 'Aujourd\'hui, c\'est pas la journée.'],
+  crampte:  ['Je suis tout sale, c\'est traumatisant.', 'J\'ai plus d\'énergie, wesh.', 'Aide-moi, je suis crampté.', 'Je sens le banc public. Pas dans le bon sens.'],
+  endormi:  ['Zzz...', '...zZz (il ronfle fort)', 'Zzz... cinq minutes de plus...']
+};
+
+const STAGE_LINES = [
+  'Petit Wesh encore, mais ça monte.',
+  'Wesh Confirmé, respecté du quartier.',
+  'Gros de la Zone. On s\'incline quand je passe.'
+];
+
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function num(v, def) { const n = Number(v); return (typeof n === 'number' && isFinite(n)) ? n : def; }
+function str(v, def) { return (typeof v === 'string' && v.length) ? v : def; }
+
+function defaultState(now) {
+  return {
+    v: VERSION,
+    born: now,
+    last: now,
+    name: 'Wesh',
+    stats: { faim: 80, proprete: 80, energie: 80, humeur: 70 },
+    respect: 0,
+    sleeping: false,
+    bancUntil: 0,
+    cd: {},
+    nextEvent: 0,
+    bestFlow: 0,
+    flowTaps: 0,
+    eatCount: 0,
+    flowCount: 0,
+    washCount: 0,
+    careCount: 0,
+    eventCount: 0,
+    stageSeen: 0
+  };
+}
+
+function loadSave(raw, now) {
+  if (raw === null || raw === undefined || raw === '') {
+    return { state: defaultState(now), fresh: true, migrated: false };
+  }
+  let data;
+  try { data = JSON.parse(raw); } catch (e) { return { state: defaultState(now), fresh: true, migrated: false }; }
+  if (!data || typeof data !== 'object') {
+    return { state: defaultState(now), fresh: true, migrated: false };
+  }
+  const d = defaultState(now);
+  const stats = (data.stats && typeof data.stats === 'object') ? data.stats : {};
+  const cdIn = (data.cd && typeof data.cd === 'object') ? data.cd : {};
+  const cd = {};
+  for (const k of ['eat', 'care', 'flow']) cd[k] = Math.max(0, num(cdIn[k], 0));
+  const state = {
+    v: VERSION,
+    born: Math.max(0, num(data.born, d.born)),
+    last: Math.max(0, num(data.last, now)),
+    name: str(data.name, 'Wesh').slice(0, 16),
+    stats: {
+      faim: clamp(num(stats.faim, d.stats.faim), 0, 100),
+      proprete: clamp(num(stats.proprete, d.stats.proprete), 0, 100),
+      energie: clamp(num(stats.energie, d.stats.energie), 0, 100),
+      humeur: clamp(num(stats.humeur, d.stats.humeur), 0, 100)
+    },
+    respect: Math.max(0, num(data.respect, 0)),
+    sleeping: !!data.sleeping,
+    bancUntil: Math.max(0, num(data.bancUntil, 0)),
+    cd: cd,
+    nextEvent: Math.max(0, num(data.nextEvent, 0)),
+    bestFlow: clamp(num(data.bestFlow, 0), 0, 100),
+    flowTaps: Math.max(0, num(data.flowTaps, 0)),
+    eatCount: Math.max(0, num(data.eatCount, 0)),
+    flowCount: Math.max(0, num(data.flowCount, 0)),
+    washCount: Math.max(0, num(data.washCount, 0)),
+    careCount: Math.max(0, num(data.careCount, 0)),
+    eventCount: Math.max(0, num(data.eventCount, 0)),
+    stageSeen: clamp(num(data.stageSeen, 0), 0, 2)
+  };
+  return { state: state, fresh: false, migrated: data.v !== VERSION };
+}
+
+function saveState(state) { return JSON.stringify(state); }
+
+function isNightHour(h) { return h >= 22 || h < 8; }
+function isNightTs(ts) { return isNightHour(new Date(ts).getUTCHours()); }
+
+function getMood(state) {
+  const s = state.stats;
+  if (state.sleeping) return 'endormi';
+  if (s.faim < 25) return 'crevette';
+  if (s.proprete < 25 || s.energie < 25) return 'crampte';
+  if (s.humeur < 25) return 'enerve';
+  return 'content';
+}
+
+function getStage(state, now) {
+  const days = (now - state.born) / 86400000;
+  if (days >= 5 && state.respect >= 60) return 2;
+  if (days >= 2 && state.respect >= 20) return 1;
+  return 0;
+}
+
+function getCosmetics(state) {
+  const out = {};
+  for (const c of COSMETICS) out[c.id] = state.respect >= c.respect;
+  return out;
+}
+
+function applyTime(state, now) {
+  const last = (typeof state.last === 'number' && isFinite(state.last)) ? state.last : now;
+  const dt = Math.max(0, now - last);
+  state.last = now;
+  if (dt === 0) return { elapsed: 0, wokeUp: false, reason: null };
+  const h = dt / 3600000;
+  const s = state.stats;
+  let rates;
+  if (state.sleeping) {
+    rates = RATES.asleep;
+  } else {
+    if (state.bancUntil && now >= state.bancUntil) state.bancUntil = 0;
+    rates = (state.bancUntil && now < state.bancUntil) ? RATES.banc : RATES.awake;
+  }
+  s.faim = clamp(s.faim + rates.faim * h, 0, 100);
+  s.proprete = clamp(s.proprete + rates.proprete * h, 0, 100);
+  s.humeur = clamp(s.humeur + rates.humeur * h, 0, 100);
+  s.energie = clamp(s.energie + rates.energie * h, 0, 100);
+  if (state.sleeping && (s.energie >= 100 || s.faim <= 0)) {
+    state.sleeping = false;
+    return { elapsed: dt, wokeUp: true, reason: s.faim <= 0 ? 'faim' : 'energie' };
+  }
+  return { elapsed: dt, wokeUp: false, reason: null };
+}
+
+function cdOk(state, now, key, ms) {
+  const last = (state.cd && state.cd[key]) || 0;
+  return now - last >= ms;
+}
+function setCd(state, now, key) {
+  state.cd = state.cd || {};
+  state.cd[key] = now;
+}
+
+function toggleDodo(state, now) {
+  if (state.sleeping) {
+    state.sleeping = false;
+    return { ok: true, msg: 'Debout ! Le quartier t\'attend.', woke: true };
+  }
+  state.sleeping = true;
+  state.bancUntil = 0;
+  return { ok: true, msg: 'Dodo lancé. Il récupère de ses soirées.', woke: false };
+}
+
+function feed(state, now, kind) {
+  const f = FOODS[kind];
+  if (!f) return { ok: false, msg: 'Plat inconnu. Même le pet refuse.' };
+  if (state.sleeping) return { ok: false, msg: 'Zzz... il dort. Réveille-le d\'abord.' };
+  if (!cdOk(state, now, 'eat', EAT_CD)) return { ok: false, msg: 'Il a encore mal au ventre, attends un peu.' };
+  const s = state.stats;
+  s.faim = clamp(s.faim + f.faim, 0, 100);
+  if (f.proprete) s.proprete = clamp(s.proprete + f.proprete, 0, 100);
+  if (f.energie) s.energie = clamp(s.energie + f.energie, 0, 100);
+  s.humeur = clamp(s.humeur + f.humeur, 0, 100);
+  if (f.respect) state.respect += f.respect;
+  setCd(state, now, 'eat');
+  state.eatCount = (state.eatCount || 0) + 1;
+  return { ok: true, msg: f.msg, gain: f };
+}
+
+function wash(state, now) {
+  if (state.sleeping) return { ok: false, msg: 'On ne réveille pas quelqu\'un avec un jet d\'eau. Enfin si, mais non.' };
+  const before = state.stats.proprete;
+  state.stats.proprete = 100;
+  state.stats.humeur = clamp(state.stats.humeur - 5, 0, 100);
+  state.washCount = (state.washCount || 0) + 1;
+  if (before >= 99) return { ok: true, msg: 'Déjà propre. Le jet était quand même sympa.' };
+  return { ok: true, msg: 'Lavé au jet. Il boude, mais il brille.' };
+}
+
+function caresser(state, now) {
+  if (state.sleeping) return { ok: false, msg: 'Il dort. Le caresser serait weird.' };
+  if (!cdOk(state, now, 'care', CARE_CD)) return { ok: false, msg: 'Il a assez été câliné pour l\'instant.' };
+  const s = state.stats;
+  s.humeur = clamp(s.humeur + (s.humeur > 90 ? 3 : 10), 0, 100);
+  s.energie = clamp(s.energie + 2, 0, 100);
+  setCd(state, now, 'care');
+  state.careCount = (state.careCount || 0) + 1;
+  return { ok: true, msg: 'Caressé. Il fait la tête heureuse.' };
+}
+
+function flowScore(taps) {
+  const t = Math.max(0, num(taps, 0));
+  return clamp(Math.round(t * 12), 0, 100);
+}
+
+function cracherFlow(state, now, taps) {
+  if (state.sleeping) return { ok: false, msg: 'Raper en dormant, c\'est du somnambulisme. Non.' };
+  if (!cdOk(state, now, 'flow', FLOW_CD)) return { ok: false, msg: 'Ta gorge est sèche, respire un coup.' };
+  const score = flowScore(taps);
+  const gain = score / 20;
+  state.respect += gain;
+  if (score > (state.bestFlow || 0)) state.bestFlow = score;
+  setCd(state, now, 'flow');
+  state.flowCount = (state.flowCount || 0) + 1;
+  let msg;
+  if (score >= 80) msg = 'FLOW MONSTRE. Le quartier a entendu. Respect +' + gain.toFixed(1) + '.';
+  else if (score >= 40) msg = 'Flow correct, la caisse résonne. Respect +' + gain.toFixed(1) + '.';
+  else msg = 'Flow mouillé... mais on a vu pire. Respect +' + gain.toFixed(1) + '.';
+  return { ok: true, score: score, gain: gain, msg: msg };
+}
+
+function toggleBanc(state, now) {
+  if (state.sleeping) return { ok: false, msg: 'Il dort. Le banc attendra.' };
+  if (state.bancUntil && now < state.bancUntil) {
+    state.bancUntil = 0;
+    return { ok: true, msg: 'Tu quittes le banc. Retour dans la turbulence.' };
+  }
+  state.bancUntil = now + BANC_MS;
+  return { ok: true, msg: 'Installé au banc. Ça fait du bien de rien faire.' };
+}
+
+function scheduleEvent(state, now, rng) {
+  state.nextEvent = now + (20 + rng() * 20) * 60000;
+}
+
+function pickEvent(rng, now) {
+  const night = isNightTs(now);
+  const pool = night
+    ? ['police', 'kebabier', 'kebabier', 'rappeur', 'police']
+    : ['pluie', 'grandmere', 'rappeur', 'police', 'kebabier'];
+  return pool[Math.floor(rng() * pool.length)];
+}
+
+function fireEvent(state, now, id) {
+  const ev = EVENTS[id];
+  if (!ev) return { id: 'rien', msg: 'Il ne se passe rien. C\'est bien aussi.' };
+  state.eventCount = (state.eventCount || 0) + 1;
+  switch (id) {
+    case 'kebabier': state.stats.faim = clamp(state.stats.faim + 25, 0, 100); break;
+    case 'pluie': state.stats.proprete = clamp(state.stats.proprete + 15, 0, 100); break;
+    case 'grandmere':
+      state.stats.faim = clamp(state.stats.faim + 20, 0, 100);
+      state.stats.humeur = clamp(state.stats.humeur + 10, 0, 100);
+      break;
+    case 'rappeur': state.respect += 3; break;
+    case 'police': break; // le pet se cache, rien ne bouge
+  }
+  return { id: id, msg: ev.msg };
+}
+
+function tick(state, now, rng) {
+  rng = rng || Math.random;
+  const timeRes = applyTime(state, now);
+  const events = [];
+  if (timeRes.wokeUp) {
+    events.push({ id: 'reveil', msg: timeRes.reason === 'faim' ? 'Réveil forcé : ventre vide, panique au bâtiment.' : 'Réveil frais et dispo. Énergie au max.' });
+  }
+  const st = getStage(state, now);
+  if (st > (state.stageSeen || 0)) {
+    state.stageSeen = st;
+    events.push({ id: 'evolution', msg: 'NIVEAU SUPÉRIEUR : ' + STAGES[st] + ' !' });
+  }
+  if (!state.nextEvent) {
+    scheduleEvent(state, now, rng);
+  } else if (now >= state.nextEvent && !state.sleeping) {
+    events.push(fireEvent(state, now, pickEvent(rng, now)));
+    scheduleEvent(state, now, rng);
+  }
+  return { state: state, events: events, wokeUp: timeRes.wokeUp };
+}
+
+function getDialogue(state, now, rng) {
+  rng = rng || Math.random;
+  if (rng() > 0.875) return STAGE_LINES[getStage(state, now)];
+  const mood = getMood(state);
+  const pool = DIALOGUES[mood] || DIALOGUES.content;
+  return pool[Math.floor(rng() * pool.length)];
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    SAVE_KEY, VERSION, STAGES, STAGE_LINES, MOOD_LABELS, FOODS, EVENTS, DIALOGUES, COSMETICS, RATES,
+    EAT_CD, CARE_CD, FLOW_CD, BANC_MS, FLOW_WINDOW_MS,
+    clamp, num, str, defaultState, loadSave, saveState,
+    isNightHour, isNightTs, getMood, getStage, getCosmetics,
+    applyTime, cdOk, setCd, toggleDodo, feed, wash, caresser,
+    flowScore, cracherFlow, toggleBanc, scheduleEvent, pickEvent, fireEvent, tick, getDialogue
+  };
+}
+/*ENGINE-END*/
+
+/* ---------- UI (hors bloc engine, non testé headless) ---------- */
+let S = null;
+let flowWin = null; // {until, taps}
+
+function $(id) { return document.getElementById(id); }
+
+function nowMs() { return Date.now(); }
+
+function pushLog(msg) {
+  const log = $('log');
+  const div = document.createElement('div');
+  div.textContent = msg;
+  log.prepend(div);
+  while (log.children.length > 30) log.removeChild(log.lastChild);
+}
+
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => t.classList.add('hidden'), 2200);
+}
+
+function showEvent(msg) {
+  const b = $('eventBanner');
+  b.textContent = msg;
+  b.classList.remove('hidden');
+  clearTimeout(showEvent._t);
+  showEvent._t = setTimeout(() => b.classList.add('hidden'), 4000);
+  pushLog(msg);
+}
+
+function render() {
+  const s = S.stats;
+  $('barFaim').style.width = s.faim + '%'; $('txtFaim').textContent = Math.round(s.faim);
+  $('barProp').style.width = s.proprete + '%'; $('txtProp').textContent = Math.round(s.proprete);
+  $('barEner').style.width = s.energie + '%'; $('txtEner').textContent = Math.round(s.energie);
+  $('barHum').style.width = s.humeur + '%'; $('txtHum').textContent = Math.round(s.humeur);
+  $('respectVal').textContent = S.respect.toFixed(1);
+  const stage = getStage(S, nowMs());
+  $('stageLabel').textContent = STAGES[stage];
+  const mood = getMood(S);
+  $('moodLabel').textContent = MOOD_LABELS[mood];
+  const cos = getCosmetics(S);
+  $('cosBonnet').classList.toggle('on', cos.bonnet);
+  $('cosCasquette').classList.toggle('on', cos.casquette);
+  $('cosChaine').classList.toggle('on', cos.chaine);
+  $('btnDodo').textContent = S.sleeping ? 'Réveiller' : 'Dodo';
+  const night = isNightTs(nowMs());
+  document.body.classList.toggle('night', night);
+  const bancOn = S.bancUntil && nowMs() < S.bancUntil;
+  $('btnBanc').textContent = bancOn ? 'Quitter le banc' : 'Tour au banc';
+  $('btnKebab').disabled = $('btnCroque').disabled = $('btnPlat').disabled = !!flowWin;
+  $('btnCare').disabled = $('btnLaver').disabled = !!flowWin;
+}
+
+function act(res) {
+  if (!res.ok) { showToast(res.msg); return false; }
+  pushLog(res.msg);
+  save();
+  render();
+  return true;
+}
+
+function save() {
+  try { localStorage.setItem(SAVE_KEY, saveState(S)); } catch (e) { /* stockage indisponible : on ignore */ }
+}
+
+function bindActions() {
+  $('btnKebab').onclick = () => act(feed(S, nowMs(), 'kebab'));
+  $('btnCroque').onclick = () => act(feed(S, nowMs(), 'croque'));
+  $('btnPlat').onclick = () => act(feed(S, nowMs(), 'plat'));
+  $('btnLaver').onclick = () => act(wash(S, nowMs()));
+  $('btnCare').onclick = () => act(caresser(S, nowMs()));
+  $('btnDodo').onclick = () => {
+    const r = toggleDodo(S, nowMs());
+    act(r);
+    if (r.ok && r.woke) $('bubble').textContent = 'Debout !';
+  };
+  $('btnBanc').onclick = () => act(toggleBanc(S, nowMs()));
+  $('btnFlow').onclick = flowPress;
+}
+
+function flowPress() {
+  const t = nowMs();
+  if (flowWin) {
+    if (t < flowWin.until) { flowWin.taps++; $('btnFlow').textContent = 'TAP ! x' + flowWin.taps; }
+    return;
+  }
+  if (S.sleeping) { showToast('Raper en dormant, c\'est du somnambulisme. Non.'); return; }
+  if (!cdOk(S, t, 'flow', FLOW_CD)) { showToast('Ta gorge est sèche, respire un coup.'); return; }
+  flowWin = { until: t + FLOW_WINDOW_MS, taps: 0 };
+  $('btnFlow').textContent = 'TAP ! x0';
+  render();
+  setTimeout(endFlow, FLOW_WINDOW_MS + 50);
+}
+
+function endFlow() {
+  if (!flowWin) return;
+  const taps = flowWin.taps;
+  flowWin = null;
+  $('btnFlow').textContent = 'CRACHER DU FLOW';
+  const r = cracherFlow(S, nowMs(), taps);
+  act(r);
+  if (r.ok) $('bubble').textContent = 'MICRO CHECK.';
+}
+
+setInterval(() => {
+  if (!S) return;
+  const res = tick(S, nowMs());
+  for (const ev of res.events) showEvent(ev.msg);
+  save();
+  render();
+}, 1000);
+
+/* ---------- Pixel art procédural ---------- */
+const GRID_W = 24, GRID_H = 32, PXP = 10;
+
+function bodyMask(w, h) {
+  const mask = [];
+  for (let y = 0; y < h; y++) {
+    let row = '';
+    for (let x = 0; x < w; x++) {
+      const dx = (x + 0.5) / w - 0.5;
+      const dy = (y + 0.5) / h - 0.5;
+      const inside = (dx * dx * 4 + dy * dy * 4.4) <= 1 || (y > h * 0.35 && y < h * 0.92 && Math.abs(dx) < 0.46);
+      row += inside ? '#' : '.';
+    }
+    mask.push(row);
+  }
+  return mask;
+}
+
+const STAGE_SIZE = [{ w: 11, h: 11 }, { w: 14, h: 14 }, { w: 17, h: 16 }];
+const MOOD_COLORS = {
+  content:  { body: '#8bac0f', belly: '#c7e26a' },
+  crevette: { body: '#a8bf6a', belly: '#d6e79f' },
+  enerve:   { body: '#d4763a', belly: '#f0b878' },
+  crampte:  { body: '#6f8f8f', belly: '#a3bfbf' },
+  endormi:  { body: '#4a6b2a', belly: '#7a9457' }
+};
+
+function drawPet(ctx, state, now) {
+  const night = isNightTs(now);
+  const mood = getMood(state);
+  const stage = getStage(state, now);
+  const cols = MOOD_COLORS[mood] || MOOD_COLORS.content;
+  // ciel
+  ctx.fillStyle = night ? '#0a1a2f' : '#a7d9c5';
+  ctx.fillRect(0, 0, GRID_W * PXP, GRID_H * PXP);
+  if (night) {
+    ctx.fillStyle = '#e8e3c0';
+    ctx.fillRect(3 * PXP, 3 * PXP, PXP, PXP);
+    ctx.fillRect(5 * PXP, 5 * PXP, PXP, PXP);
+    ctx.fillRect(18 * PXP, 2 * PXP, PXP, PXP);
+    ctx.fillRect(20 * PXP, 6 * PXP, PXP, PXP);
+  } else {
+    ctx.fillStyle = '#f2e9a0';
+    ctx.fillRect(19 * PXP, 2 * PXP, 2 * PXP, 2 * PXP);
+  }
+  // sol
+  ctx.fillStyle = night ? '#16300f' : '#7cab4a';
+  ctx.fillRect(0, 27 * PXP, GRID_W * PXP, 5 * PXP);
+  ctx.fillStyle = night ? '#1d3a14' : '#8fbc5e';
+  ctx.fillRect(0, 27 * PXP, GRID_W * PXP, PXP);
+
+  const dim = STAGE_SIZE[stage];
+  const mask = bodyMask(dim.w, dim.h);
+  const ox = Math.floor((GRID_W - dim.w) / 2);
+  const oy = 27 - dim.h;
+  const blink = (now % 4000) < 180 && mood !== 'endormi';
+  const px = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect((ox + x) * PXP, (oy + y) * PXP, (w || 1) * PXP, (h || 1) * PXP); };
+
+  // corps + ventre
+  const midRow = Math.floor(dim.h * 0.55);
+  for (let y = 0; y < dim.h; y++) {
+    for (let x = 0; x < dim.w; x++) {
+      if (mask[y][x] !== '#') continue;
+      const inBelly = y >= midRow && y <= midRow + Math.floor(dim.h * 0.25) && x >= Math.floor(dim.w * 0.25) && x <= Math.floor(dim.w * 0.75);
+      px(inBelly ? cols.belly : cols.body, x, y);
+    }
+  }
+
+  // yeux
+  const ey = Math.floor(dim.h * 0.3);
+  const lx = Math.floor(dim.w * 0.3), rx = Math.floor(dim.w * 0.7) - 1;
+  if (mood === 'endormi') {
+    px('#0f380f', lx, ey, 2, 1);
+    px('#0f380f', rx, ey, 2, 1);
+  } else if (blink) {
+    px('#0f380f', lx, ey, 2, 1);
+    px('#0f380f', rx, ey, 2, 1);
+  } else {
+    px('#ffffff', lx, ey, 2, 2);
+    px('#ffffff', rx, ey, 2, 2);
+    const pupilShift = mood === 'crevette' ? 1 : 0;
+    px('#0f380f', lx + pupilShift, ey, 1, 2);
+    px('#0f380f', rx + pupilShift, ey, 1, 2);
+    if (mood === 'crampte') { px('#ffffff', lx - 1, ey - 1, 1, 1); px('#ffffff', rx + 2, ey - 1, 1, 1); }
+    if (mood === 'enerve') { px('#0f380f', lx - 1, ey - 1, 2, 1); px('#0f380f', rx + 1, ey - 1, 2, 1); }
+  }
+
+  // bouche
+  const my = Math.floor(dim.h * 0.48);
+  const mx = Math.floor(dim.w / 2);
+  if (mood === 'content') { px('#0f380f', mx - 2, my, 1, 1); px('#0f380f', mx - 1, my + 1, 2, 1); px('#0f380f', mx + 1, my, 1, 1); }
+  else if (mood === 'crevette') { px('#0f380f', mx - 2, my + 1, 2, 1); px('#0f380f', mx, my, 2, 1); px('#0f380f', mx + 2, my + 1, 1, 1); }
+  else if (mood === 'enerve') { px('#0f380f', mx - 2, my, 4, 1); }
+  else if (mood === 'crampte') { px('#0f380f', mx - 1, my, 2, 2); }
+  else { px('#0f380f', mx - 1, my, 2, 1); }
+
+  // cosmétiques
+  const cos = getCosmetics(state);
+  if (cos.bonnet) {
+    const bh = 2;
+    for (let x = 1; x < dim.w - 1; x++) if (mask[0][x] === '#' || mask[1] && mask[1][x] === '#') px('#d84b6a', x, 0, 1, bh);
+    px('#f2e9a0', Math.floor(dim.w / 2), -1 < 0 ? 0 : 0, 2, 1);
+  }
+  if (cos.casquette) {
+    px('#3a6ea5', 2, 0, dim.w - 4, 1);
+    px('#3a6ea5', dim.w - 1, 1, 3, 1);
+  }
+  if (cos.chaine) {
+    const cy = midRow + Math.floor(dim.h * 0.2);
+    px('#ffd23f', Math.floor(dim.w * 0.25), cy, Math.floor(dim.w * 0.5), 1);
+    px('#ffd23f', Math.floor(dim.w / 2), cy + 1, 2, 2);
+  }
+
+  // Zzz quand il dort
+  if (mood === 'endormi') {
+    ctx.fillStyle = '#d7e8b0';
+    ctx.font = 'bold ' + PXP + 'px Courier New';
+    const f = Math.floor((now / 800) % 3);
+    ctx.fillText('z', (ox + dim.w + 1) * PXP, (oy + 2 + f) * PXP);
+    ctx.fillText('Z', (ox + dim.w + 2) * PXP, (oy + 4 + f) * PXP);
+  }
+}
+
+function loop() {
+  if (S) {
+    const ctx = $('petCanvas').getContext('2d');
+    drawPet(ctx, S, nowMs());
+  }
+  requestAnimationFrame(loop);
+}
+
+(function init() {
+  let loaded = null;
+  try { loaded = loadSave(localStorage.getItem(SAVE_KEY), nowMs()); } catch (e) { loaded = loadSave(null, nowMs()); }
+  S = loaded.state;
+  bindActions();
+  render();
+  loop();
+  const hello = loaded.fresh ? 'Nouveau pet dans le quartier. Occupe-toi de lui.' : 'Re, il t\'a attendu tout ce temps.';
+  pushLog(hello);
+  $('bubble').textContent = getDialogue(S, nowMs(), Math.random);
+})();
+</script>
+<script data-goatcounter="https://pepitearcade.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body>
+</html>
