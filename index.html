@@ -220,7 +220,7 @@
 <header>
   <h1>⭐ QG</h1>
   <p>Veille & pilotage — rien que pour Nadim</p>
-  <div class="status-pill"><span class="dot"></span> Système opérationnel · 8 décembre 2026</div>
+  <div class="status-pill"><span class="dot"></span> Système opérationnel · 9 décembre 2026</div>
 </header>
 <main>
   <div class="tabs">
@@ -233,22 +233,22 @@
 
   <div class="tabpanel active" id="tp-veille">
     <div class="card">
-      <h2>🌐 Veille · Actu tech — 8 décembre</h2>
+      <h2>🌐 Veille · Actu tech — 9 décembre</h2>
       <div class="timeline">
         <div class="tl-item">
-          <div class="tl-date">8 décembre <span class="tl-tag tag-ia">IA · régulation</span></div>
-          <div class="tl-title">La Californie veut freiner l'auto-amélioration des IA</div>
-          <div class="tl-desc">Le Monde (08/12) : des élus californiens proposent de plafonner la puissance de calcul consacrée aux IA qui conçoivent leurs successeurs — frontalement contre la Maison Blanche qui refuse toute régulation fédérale. À suivre : si ça passe, ça cadre le futur des agents auto-améliorants comme les nôtres.</div>
+          <div class="tl-date">8 décembre <span class="tl-tag tag-ia">IA · modèles</span></div>
+          <div class="tl-title">Xing4.1-Preview : China Telecom sort un LLM 285B entraîné sur Ascend</div>
+          <div class="tl-desc">Annoncé le 08/12 : 285B de paramètres, entraîné entièrement sur les puces Ascend (pas de GPU Nvidia). La Chine continue de construire sa stack IA complète de bout en bout — signe que l'écosystème modèle s'internationalise au-delà des labos US.</div>
         </div>
         <div class="tl-item">
-          <div class="tl-date">6 décembre <span class="tl-tag tag-ia">sécurité · agents</span></div>
-          <div class="tl-title">Le chef du MI6 alerte sur l'auto-amélioration récursive des IA</div>
-          <div class="tl-desc">Le patron du renseignement extérieur britannique demande des tests indépendants avant chaque release, du temps pour les défenseurs et une oversight humaine permanente ; le UK pousse un accord international à l'Échelle G20 2027. Le UK AI Security Institute a publié un primer technique sur l'IA qui écrit du code de recherche le 30/11.</div>
+          <div class="tl-date">7 décembre <span class="tl-tag tag-os">open source · MoE</span></div>
+          <div class="tl-title">InfiX-V1 open-sourcé : 209B total, 14B actifs</div>
+          <div class="tl-desc">Nouveau MoE open-weight publié le 07/12 : 209B de paramètres totaux, 14B actifs seulement, prétraining à coût sept chiffres. Format « gros total / petits actifs » → bon candidat pour de l'inférence à coût contenu (self-host ou serveur perso) dès que les poids sont exploitables.</div>
         </div>
         <div class="tl-item">
-          <div class="tl-date">6 décembre <span class="tl-tag tag-os">open source · modèles</span></div>
-          <div class="tl-title">Semaine open-weight : Amazon Ergo, MiniMax M4, Qwen4-35B-A3B</div>
-          <div class="tl-desc">Amazon a publié Ergo (re:Invent, 01/12), son 1er modèle open-weight : MoE 1,1 T (55 B actifs), orienté code + agents longs, poids sur Hugging Face, licence usage commercial. MiniMax a lancé M4 (03/12, 2,74 T, contexte 1 M, API 0,80 $/3,10 $ par M tokens, poids après évals sécurité). Alibaba a ouvert les poids de Qwen4-35B-A3B. Google a ajouté des modèles voix temps réel + MedGemma 2. L'open-weight grandit vite — bon moment pour tester Ergo en local/Bedrock.</div>
+          <div class="tl-date">7 décembre <span class="tl-tag tag-os">open source · audio</span></div>
+          <div class="tl-title">Cohere ouvre Transcribe 2 (+ variante Nano) en Apache 2.0</div>
+          <div class="tl-desc">Sortie 07/12 : transcription open-weight (2B et 450M), timestamps mot à mot, détection de langue auto, alignement forcé sur 14 langues, 4,97 % de WER moyen (Open ASR Leaderboard). Utile pour des workflows audio → texte sans API fermée — piste directe pour nos pipelines n8n.</div>
         </div>
       </div>
     </div>
@@ -256,12 +256,8 @@
       <h2>🚀 Opportunités · Ce que ça change pour nous</h2>
       <div class="news-grid">
         <div class="news-item">
-          <div class="news-title">Outlier AI recrute des « OpenClaw Agent Builder » jusqu'à 35 $/h</div>
-          <div class="news-desc">Offre postée le 05/12 : freelance remote global, 5-10 h/sem possibles, paiement hebdo (ACH/PayPal), 2+ ans en backend/automatisation d'agents. Nadim pilote déjà OpenClaw au quotidien (memory, crons, sous-agents) — le profil matche, et c'est le signe que l'écosystème agents emploie. Piste à garder pour la prospection freelance (décision GO avant candidature).</div>
-        </div>
-        <div class="news-item">
-          <div class="news-title">Upwork : ~2 000 offres AI Automation actives, n8n en forte demande</div>
-          <div class="news-desc">Postées < 24 h : setup Chatwoot + n8n + WhatsApp Cloud API (500 $), n8n + HubSpot pour qualifier des leads (100 $), plateforme OSINT full-stack n8n/Python (1 000 $). Le stack n8n + agents reste le cœur de la demande : missions fixes courtes, 100 % remote — exactement notre format. Les tops freelancers du créneau encaissent 14-42 k$/mois (données publiques 04/12).</div>
+          <div class="news-title">Upwork : « AI Operations Specialist » full-time, 2-3 k$/mois (postée 08/12)</div>
+          <div class="news-desc">E-commerce US cherche un builder agent full-time remote : travail quotidien sur Claude (Code, agents, skills) + Grok, connexions CRM/Shopify/Slack, 2 000-3 000 $/mois sur horaires US. Ils refusent explicitement le n8n/Zapier sans agentic — Nadim pilote exactement ce stack d'agents au quotidien. Piste sérieuse mais 40 h/sem fuseau US : décision GO avant candidature.</div>
         </div>
         <div class="news-item">
           <div class="news-title">État boutiques — rappel (source MEMORY, live 20/11)</div>
@@ -304,26 +300,20 @@
     <div class="card">
       <h2>⏰ Automations</h2>
       <div class="row"><span class="label">💓 Heartbeat</span><span class="badge ok">✅ actif · chaque heure</span></div>
-      <div class="row"><span class="label">📰 Cron veille dashboard</span><span class="badge warn">✅ quotidien 8h Paris · run 07/12 OK</span></div>
+      <div class="row"><span class="label">📰 Cron veille dashboard</span><span class="badge ok">✅ quotidien 8h Paris · run 08/12 OK</span></div>
       <div class="row"><span class="label">🃏 Cartes workboard</span><span class="badge warn">sur GO Nadim uniquement</span></div>
     </div>
     <div class="card">
       <h2>💾 Dernier backup</h2>
-      <div class="row"><span class="label">📅 Habib-backup (GitHub)</span><span class="value">2026-11-13 <span class="badge warn">25 jours · à relancer</span></span></div>
+      <div class="row"><span class="label">📅 Habib-backup (GitHub)</span><span class="value">2026-11-13 <span class="badge warn">26 jours · à relancer</span></span></div>
       <div class="row"><span class="label">🔗 Repo</span><a class="link" href="https://github.com/nadimsahiri9-cmyk/habib-backup" target="_blank" rel="noopener">Ouvrir →</a></div>
     </div>
     <div class="card">
-      <h2>🤖 Agents · 10 configurés</h2>
+      <h2>🤖 Agents · 4 configurés</h2>
       <div class="row"><span class="label">🧠 Habib (main · orchestrateur)</span><span class="badge ok">✅ en ligne</span></div>
-      <div class="row"><span class="label">🎮 GameForge · build jeux Pépite Arcade</span><span class="badge ok">🔧 max-dev Pizzeria en cours</span></div>
-      <div class="row"><span class="label">🏗️ Architecte (DeepSeek Pro)</span><span class="badge ok">📘 bible biblio jeux livrée</span></div>
-      <div class="row"><span class="label">🛠️ Builder · kits & production annexe</span><span class="badge ok">✅ Real Estate Kit livré</span></div>
+      <div class="row"><span class="label">🏗️ Architecte (DeepSeek Pro)</span><span class="badge ok">✅ configuré</span></div>
+      <div class="row"><span class="label">🛠️ Builder · kits & production annexe</span><span class="badge ok">✅ configuré</span></div>
       <div class="row"><span class="label">🔍 Researcher · veille niches</span><span class="badge ok">✅ configuré</span></div>
-      <div class="row"><span class="label">💼 PM Flowcraft · pilotage offres</span><span class="badge ok">✅ configuré</span></div>
-      <div class="row"><span class="label">📈 PM Revenus · boutiques & revenus</span><span class="badge ok">✅ configuré</span></div>
-      <div class="row"><span class="label">🎨 Design Support · visuels & covers</span><span class="badge ok">✅ configuré</span></div>
-      <div class="row"><span class="label">🖥️ HP Ops · machine Windows tunnel</span><span class="badge ok">✅ configuré</span></div>
-      <div class="row"><span class="label">🎴 Cartes · cartes-réveil & envois</span><span class="badge ok">✅ configuré</span></div>
     </div>
     <div class="card">
       <h2>💡 Dernières leçons</h2>
@@ -333,7 +323,7 @@
     </div>
     <div class="card">
       <h2>💰 Coûts OpenRouter</h2>
-      <div class="row"><span class="label">📈 Usage cumulé</span><span class="value">195,64 $ · solde 9,36 $ (live 08/12)</span></div>
+      <div class="row"><span class="label">📈 Usage cumulé</span><span class="value">202,25 $ · solde 22,75 $ (live 09/12)</span></div>
       <div class="row"><span class="label">🔑 Clé live</span><span class="badge ok">✅ opérationnelle</span></div>
       <div class="row"><span class="label">🔗 Solde</span><a class="link" href="https://openrouter.ai/credits" target="_blank" rel="noopener">openrouter.ai/credits →</a></div>
     </div>
@@ -529,7 +519,7 @@
     <div class="prod"><span>📚 Kit catalogue : 12 produits prêts ou en cours</span><span class="p-status">n8n-starter, stack-pro, claude-flow…</span></div>
   </div>
 </main>
-<footer>QG · mise à jour 5 décembre 2026 · veille quotidienne · onglets + timeline v2</footer>
+<footer>QG · mise à jour 9 décembre 2026 · veille quotidienne · onglets + timeline v2</footer>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(()=>{});
