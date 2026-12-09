@@ -10,6 +10,7 @@
     --neon-pink: #ff2fd6;
     --neon-cyan: #00f0ff;
     --neon-purple: #b026ff;
+    --neon-gold: #ffd700;
     --bg-dark: #0a0118;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -49,6 +50,35 @@
   .scores { text-align: right; font-size: .85rem; line-height: 1.35; }
   .scores b { color: var(--neon-cyan); text-shadow: 0 0 8px var(--neon-cyan); }
   .scores .best b { color: var(--neon-pink); text-shadow: 0 0 8px var(--neon-pink); }
+  #modeLabel { color: var(--neon-purple); text-shadow: 0 0 8px var(--neon-purple); font-weight: 700; font-size: .75rem; letter-spacing: 2px; }
+  #comboBadge {
+    display: none;
+    font-weight: 900;
+    color: var(--neon-gold);
+    text-shadow: 0 0 10px var(--neon-gold);
+    font-size: 1rem;
+    animation: pulse .5s infinite alternate;
+  }
+  #comboBadge.show { display: inline; }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.25); } }
+
+  #eventBanner {
+    width: 100%;
+    max-width: 520px;
+    min-height: 22px;
+    text-align: center;
+    font-size: .82rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--neon-cyan);
+    text-shadow: 0 0 8px var(--neon-cyan);
+  }
+  #eventBanner.police {
+    color: #ff4040;
+    text-shadow: 0 0 10px #ff4040;
+    animation: cop .3s infinite alternate;
+  }
+  @keyframes cop { from { color: #ff4040; text-shadow: 0 0 10px #ff4040; } to { color: #4090ff; text-shadow: 0 0 10px #4090ff; } }
 
   #stage {
     position: relative;
@@ -75,11 +105,12 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 14px;
-    background: rgba(10, 1, 24, .82);
+    gap: 12px;
+    background: rgba(10, 1, 24, .86);
     border-radius: 10px;
     text-align: center;
-    padding: 16px;
+    padding: 14px;
+    overflow-y: auto;
   }
   .overlay.show { display: flex; }
   .overlay h2 {
@@ -88,7 +119,7 @@
     color: var(--neon-pink);
     text-shadow: 0 0 10px var(--neon-pink), 0 0 30px rgba(255,47,214,.6);
   }
-  .overlay p { color: var(--neon-cyan); text-shadow: 0 0 8px var(--neon-cyan); }
+  .overlay p { color: var(--neon-cyan); text-shadow: 0 0 8px var(--neon-cyan); font-size: .85rem; }
   .btn {
     background: transparent;
     border: 2px solid var(--neon-green);
@@ -105,6 +136,54 @@
   }
   .btn:active { transform: scale(.94); box-shadow: 0 0 22px rgba(57,255,20,.9); }
   .btn.small { padding: 6px 16px; font-size: .8rem; }
+  .btn.ghost { border-color: var(--neon-cyan); color: var(--neon-cyan); text-shadow: 0 0 8px var(--neon-cyan); box-shadow: 0 0 10px rgba(0,240,255,.4); }
+
+  .mode-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .mode-card {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    align-items: center;
+    background: rgba(176,38,255,.08);
+    border: 1.5px solid rgba(176,38,255,.5);
+    border-radius: 12px;
+    padding: 8px 12px;
+    cursor: pointer;
+    min-width: 104px;
+    transition: box-shadow .15s, border-color .15s;
+  }
+  .mode-card .m-name { font-weight: 800; letter-spacing: 1px; font-size: .85rem; color: var(--neon-green); text-shadow: 0 0 8px var(--neon-green); }
+  .mode-card .m-desc { font-size: .62rem; color: #b9a8d8; line-height: 1.3; }
+  .mode-card .m-best { font-size: .68rem; color: var(--neon-pink); text-shadow: 0 0 6px var(--neon-pink); }
+  .mode-card.sel {
+    border-color: var(--neon-green);
+    box-shadow: 0 0 14px rgba(57,255,20,.6), inset 0 0 10px rgba(57,255,20,.15);
+  }
+  .skin-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .skin-btn {
+    background: rgba(0,240,255,.06);
+    border: 1.5px solid rgba(0,240,255,.45);
+    border-radius: 999px;
+    color: var(--neon-cyan);
+    font-size: .72rem;
+    font-weight: 700;
+    padding: 6px 12px;
+    cursor: pointer;
+    letter-spacing: 1px;
+  }
+  .skin-btn.sel { border-color: var(--neon-gold); color: var(--neon-gold); text-shadow: 0 0 8px var(--neon-gold); box-shadow: 0 0 10px rgba(255,215,0,.5); }
+  .skin-btn.locked { opacity: .45; cursor: not-allowed; border-color: #555; color: #888; text-shadow: none; }
+  .skin-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+  #newRecordTag {
+    display: none;
+    color: var(--neon-gold);
+    text-shadow: 0 0 12px var(--neon-gold);
+    font-weight: 900;
+    letter-spacing: 2px;
+    animation: pulse .5s infinite alternate;
+  }
+  #newRecordTag.show { display: block; }
+  #unlockMsg { color: var(--neon-gold); text-shadow: 0 0 10px var(--neon-gold); font-weight: 700; font-size: .85rem; }
 
   #toolbar {
     width: 100%;
@@ -114,19 +193,6 @@
     gap: 10px;
     flex-wrap: wrap;
   }
-  .toggle {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: .78rem;
-    color: var(--neon-cyan);
-    text-shadow: 0 0 6px var(--neon-cyan);
-    cursor: pointer;
-    border: 1px solid rgba(0,240,255,.4);
-    border-radius: 999px;
-    padding: 5px 12px;
-  }
-  .toggle input { accent-color: var(--neon-cyan); }
 
   #dpad {
     display: grid;
@@ -160,33 +226,63 @@
 <body>
 <div id="app">
   <header>
-    <div class="title">SNAKE</div>
+    <div>
+      <div class="title">SNAKE</div>
+      <div id="modeLabel">—</div>
+    </div>
     <div class="scores">
-      <div>Score : <b id="score">0</b></div>
+      <div>Score : <b id="score">0</b> <span id="comboBadge">×1</span></div>
       <div class="best">Record : <b id="best">0</b></div>
     </div>
   </header>
 
+  <div id="eventBanner"></div>
+
   <div id="stage">
     <canvas id="game" width="480" height="480"></canvas>
-    <div class="overlay show" id="startOverlay">
+
+    <div class="overlay show" id="titleOverlay">
       <h2>SNAKE NÉON</h2>
-      <p>Glissez pour diriger · Espace = pause</p>
+      <p>3 modes · 4 skins · 0 pitié. Mange, combo, survis.</p>
+      <div class="mode-row" id="modeRow">
+        <div class="mode-card sel" data-mode="classic">
+          <span class="m-name">CLASSIQUE</span>
+          <span class="m-desc">Le vrai du vrai. Murs solides.</span>
+          <span class="m-best">Record : <b class="mb">0</b></span>
+        </div>
+        <div class="mode-card" data-mode="murs">
+          <span class="m-name">MURS 🧱</span>
+          <span class="m-desc">Obstacles en plus dans l'arène.</span>
+          <span class="m-best">Record : <b class="mb">0</b></span>
+        </div>
+        <div class="mode-card" data-mode="chaos">
+          <span class="m-name">CHAOS 🌀</span>
+          <span class="m-desc">Bordures traversantes + contrôles de police 👮</span>
+          <span class="m-best">Record : <b class="mb">0</b></span>
+        </div>
+      </div>
+      <div class="skin-row" id="skinRow"></div>
       <button class="btn" id="startBtn">JOUER</button>
     </div>
+
     <div class="overlay" id="pauseOverlay">
       <h2>PAUSE</h2>
       <button class="btn small" id="resumeBtn">Reprendre</button>
+      <button class="btn small ghost" id="menuBtn">Menu</button>
     </div>
+
     <div class="overlay" id="overOverlay">
       <h2>GAME OVER</h2>
-      <p>Score : <span id="finalScore">0</span> · Record : <span id="finalBest">0</span></p>
+      <p id="overQuip">Le serpent a fini au placard.</p>
+      <p>Score : <span id="finalScore">0</span> · Record <span id="finalMode">Classique</span> : <span id="finalBest">0</span></p>
+      <div id="newRecordTag">★ NOUVEAU RECORD ★</div>
+      <div id="unlockMsg"></div>
       <button class="btn" id="replayBtn">REJOUER</button>
+      <button class="btn small ghost" id="menuBtn2">Menu</button>
     </div>
   </div>
 
   <div id="toolbar">
-    <label class="toggle"><input type="checkbox" id="wrapToggle"> Murs traversants (wrap)</label>
     <button class="btn small" id="pauseBtn">⏸ Pause</button>
   </div>
 
@@ -208,41 +304,157 @@ const ENGINE = (() => {
   const BASE_TICK_MS = 150;   // vitesse de départ
   const MIN_TICK_MS = 60;     // vitesse max
   const SPEEDUP_EVERY = 3;    // accélère tous les N pommes
+  const SPEEDUP_STEP = 10;
+  const TURBO_BONUS = 50;     // chaos : accélération temporaire
+  const COMBO_WINDOW = 40;    // ticks pour garder le combo vivant
+  const COMBO_MAX_MULT = 5;   // multiplicateur max
+  const FINES = { police: 30 }; // amende contrôle de police
+  const POLICE_W = 3, POLICE_H = 2, POLICE_TICKS = 30, POLICE_MIN_DIST = 5;
+  const EVENT_EVERY = 5;      // un event chaos toutes les N pommes
+  const EVENT_TYPES = ['police', 'turbo', 'inverse', 'double'];
+  const EVENT_DURATIONS = { police: POLICE_TICKS, turbo: 45, inverse: 25, double: 60 };
+  const MODES = {
+    classic: { label: 'Classique', wrap: false, walls: 0,  events: false },
+    murs:    { label: 'Murs',      wrap: false, walls: 26, events: false },
+    chaos:   { label: 'Chaos',     wrap: true,  walls: 0,  events: true  }
+  };
+  const SKINS = {
+    neon:   { label: 'Néon',   unlock: 0 },
+    argent: { label: 'Argent', unlock: 300 },
+    tekie:  { label: 'Tekie',  unlock: 800 },
+    dore:   { label: 'Doré',   unlock: 1500 }
+  };
 
   function createGame(opts = {}) {
-    const wrap = !!opts.wrap;
+    const mode = MODES[opts.mode] ? opts.mode : 'classic';
+    const conf = MODES[mode];
     const g = {
-      cols: COLS, rows: ROWS, wrap,
+      cols: COLS, rows: ROWS,
+      mode,
+      wrap: opts.wrap !== undefined ? !!opts.wrap : conf.wrap,
+      rng: opts.rng || Math.random,
       snake: [{x: 8, y: 10}, {x: 7, y: 10}, {x: 6, y: 10}],
       dir: 'right', pendingDirs: [],
-      food: null, score: 0, apples: 0,
+      food: null, food2: null,
+      walls: [], wallSet: new Set(),
+      events: [], police: null,
+      combo: 0, comboTicks: 0,
+      turboTicks: 0, invertTicks: 0, doubleTicks: 0,
+      score: 0, apples: 0, fines: 0,
       tickMs: BASE_TICK_MS, over: false, paused: false
     };
+    if (conf.walls > 0) genWalls(g, conf.walls);
     placeFood(g);
     return g;
   }
 
-  function placeFood(g) {
+  // Génération des murs internes (mode Murs). Couloir de départ toujours libre.
+  function genWalls(g, count) {
+    const forbidden = new Set();
+    for (let x = 2; x <= 14; x++)
+      for (let y = 9; y <= 11; y++)
+        forbidden.add(x + ',' + y);
+    let guard = 0;
+    while (g.walls.length < count && guard++ < count * 40) {
+      const x = Math.floor(g.rng() * COLS), y = Math.floor(g.rng() * ROWS);
+      const k = x + ',' + y;
+      if (forbidden.has(k) || g.wallSet.has(k)) continue;
+      g.walls.push({ x, y });
+      g.wallSet.add(k);
+    }
+  }
+
+  function freeCells(g) {
+    const occ = new Set(g.snake.map(s => s.x + ',' + s.y));
+    g.wallSet.forEach(k => occ.add(k));
+    if (g.food) occ.add(g.food.x + ',' + g.food.y);
+    if (g.food2) occ.add(g.food2.x + ',' + g.food2.y);
     const free = [];
-    const occupied = new Set(g.snake.map(s => s.x + ',' + s.y));
-    for (let y = 0; y < g.rows; y++)
-      for (let x = 0; x < g.cols; x++)
-        if (!occupied.has(x + ',' + y)) free.push({x, y});
+    for (let y = 0; y < ROWS; y++)
+      for (let x = 0; x < COLS; x++)
+        if (!occ.has(x + ',' + y)) free.push({x, y});
+    return free;
+  }
+
+  function placeFood(g) {
+    const free = freeCells(g);
     if (free.length === 0) { g.food = null; return; } // serpent = tout le plateau
-    g.food = free[Math.floor(Math.random() * free.length)];
+    g.food = free[Math.floor(g.rng() * free.length)];
+  }
+
+  function placeFood2(g) {
+    const free = freeCells(g);
+    if (free.length === 0) { g.food2 = null; return; }
+    g.food2 = free[Math.floor(g.rng() * free.length)];
   }
 
   function queueDir(g, d) {
+    if (g.invertTicks > 0 && OPPOSITE[d]) d = OPPOSITE[d]; // chaos : contrôles inversés
     const last = g.pendingDirs.length ? g.pendingDirs[g.pendingDirs.length - 1] : g.dir;
     if (d === last || d === OPPOSITE[last]) return false; // demi-tour interdit
     if (g.pendingDirs.length < 2) { g.pendingDirs.push(d); return true; }
     return false;
   }
 
-  // Un pas de simulation. Retourne { ate, dead }.
+  function multiplier(g) {
+    return Math.min(1 + Math.floor(g.combo / 3), COMBO_MAX_MULT);
+  }
+
+  function effectiveTickMs(g) {
+    return g.turboTicks > 0 ? Math.max(30, g.tickMs - TURBO_BONUS) : g.tickMs;
+  }
+
+  // ---- Événements chaos ----
+  function maybeTriggerEvent(g) {
+    if (g.apples > 0 && g.apples % EVENT_EVERY === 0) {
+      const type = EVENT_TYPES[Math.floor(g.rng() * EVENT_TYPES.length)];
+      triggerEvent(g, type);
+    }
+  }
+
+  function triggerEvent(g, type) {
+    if (!EVENT_TYPES.includes(type)) return false;
+    if (g.events.some(e => e.type === type)) return false; // pas deux fois le même
+    const dur = EVENT_DURATIONS[type] || 20;
+    g.events.push({ type, ticksLeft: dur });
+    if (type === 'turbo') g.turboTicks = dur;
+    else if (type === 'inverse') g.invertTicks = dur;
+    else if (type === 'double') { g.doubleTicks = dur; placeFood2(g); }
+    else if (type === 'police') spawnPolice(g);
+    return true;
+  }
+
+  function spawnPolice(g) {
+    // zone de contrôle 3x2, placée le plus loin possible de la tête
+    let best = null;
+    for (let tries = 0; tries < 60; tries++) {
+      const x = Math.floor(g.rng() * (COLS - POLICE_W));
+      const y = Math.floor(g.rng() * (ROWS - POLICE_H));
+      const head = g.snake[0];
+      const d = Math.abs(x - head.x) + Math.abs(y - head.y);
+      if (!best || d > best.d) best = { x, y, d };
+      if (d >= POLICE_MIN_DIST) break;
+    }
+    const cells = [];
+    for (let dy = 0; dy < POLICE_H; dy++)
+      for (let dx = 0; dx < POLICE_W; dx++)
+        cells.push({ x: best.x + dx, y: best.y + dy });
+    g.police = { cells, ticksLeft: POLICE_TICKS };
+  }
+
+  // Un pas de simulation. Retourne { ate, dead, fined }.
   function step(g) {
-    if (g.over || g.paused || !g.food) return { ate: false, dead: false };
+    if (g.over || g.paused || !g.food) return { ate: false, dead: false, fined: false };
     if (g.pendingDirs.length) g.dir = g.pendingDirs.shift();
+
+    // timers
+    if (g.combo > 0 && --g.comboTicks <= 0) { g.combo = 0; g.comboTicks = 0; }
+    for (const e of g.events) e.ticksLeft--;
+    g.events = g.events.filter(e => e.ticksLeft > 0);
+    if (g.turboTicks > 0) g.turboTicks--;
+    if (g.invertTicks > 0) g.invertTicks--;
+    if (g.doubleTicks > 0) { g.doubleTicks--; if (g.doubleTicks === 0) g.food2 = null; }
+    if (g.police && --g.police.ticksLeft <= 0) g.police = null;
 
     const v = DIRS[g.dir];
     let nx = g.snake[0].x + v.x, ny = g.snake[0].y + v.y;
@@ -252,39 +464,76 @@ const ENGINE = (() => {
       ny = (ny + g.rows) % g.rows;
     } else if (nx < 0 || ny < 0 || nx >= g.cols || ny >= g.rows) {
       g.over = true;
-      return { ate: false, dead: true };
+      return { ate: false, dead: true, fined: false };
+    }
+
+    // murs internes (mode Murs)
+    if (g.wallSet.has(nx + ',' + ny)) {
+      g.over = true;
+      return { ate: false, dead: true, fined: false };
     }
 
     // collision avec soi-même : la queue va bouger si on ne mange pas,
-    // donc la dernière case est libérée — on la exclut sauf si on mange.
-    const willEat = (nx === g.food.x && ny === g.food.y);
+    // donc la dernière case est libérée — on l'exclut sauf si on mange.
+    const ateFood = g.food && nx === g.food.x && ny === g.food.y;
+    const ateFood2 = g.food2 && nx === g.food2.x && ny === g.food2.y;
+    const willEat = !!(ateFood || ateFood2);
     const bodyCheckLen = willEat ? g.snake.length : g.snake.length - 1;
     for (let i = 0; i < bodyCheckLen; i++) {
       if (g.snake[i].x === nx && g.snake[i].y === ny) {
         g.over = true;
-        return { ate: false, dead: true };
+        return { ate: false, dead: true, fined: false };
       }
     }
 
     g.snake.unshift({x: nx, y: ny});
-    let ate = false;
+    let ate = false, fined = false;
     if (willEat) {
       ate = true;
-      g.score += 10;
       g.apples += 1;
+      g.combo += 1;
+      g.comboTicks = COMBO_WINDOW;
+      g.score += 10 * multiplier(g);
       if (g.apples % SPEEDUP_EVERY === 0) {
-        g.tickMs = Math.max(MIN_TICK_MS, g.tickMs - 10);
+        g.tickMs = Math.max(MIN_TICK_MS, g.tickMs - SPEEDUP_STEP);
       }
-      placeFood(g);
+      if (ateFood2) g.food2 = null;
+      else { g.food = null; placeFood(g); }
       if (!g.food) g.over = true; // victoire totale = fin
+      if (g.mode === 'chaos') maybeTriggerEvent(g);
     } else {
       g.snake.pop();
     }
-    return { ate, dead: false };
+
+    // contrôle de police : la tête entre dans la zone = amende + combo perdu
+    if (g.police) {
+      const hit = g.police.cells.some(c => c.x === nx && c.y === ny);
+      if (hit) {
+        fined = true;
+        g.fines += FINES.police;
+        g.score = Math.max(0, g.score - FINES.police);
+        g.combo = 0; g.comboTicks = 0;
+        g.police = null;
+        g.events = g.events.filter(e => e.type !== 'police');
+      }
+    }
+    return { ate, dead: false, fined };
   }
 
-  return { COLS, ROWS, DIRS, BASE_TICK_MS, MIN_TICK_MS, SPEEDUP_EVERY,
-           createGame, placeFood, queueDir, step };
+  function maxBest(bests) {
+    return Math.max(0, ...(bests || []).map(v => Number(v) || 0));
+  }
+
+  function isSkinUnlocked(skinId, bests) {
+    const s = SKINS[skinId];
+    return !!s && maxBest(bests) >= s.unlock;
+  }
+
+  return { COLS, ROWS, DIRS, OPPOSITE, BASE_TICK_MS, MIN_TICK_MS, SPEEDUP_EVERY, SPEEDUP_STEP,
+           TURBO_BONUS, COMBO_WINDOW, COMBO_MAX_MULT, FINES, POLICE_TICKS, EVENT_EVERY,
+           EVENT_TYPES, EVENT_DURATIONS, MODES, SKINS,
+           createGame, genWalls, placeFood, placeFood2, queueDir, step,
+           multiplier, effectiveTickMs, triggerEvent, spawnPolice, maxBest, isSkinUnlocked };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = ENGINE;
 /*ENGINE-END*/
@@ -299,18 +548,64 @@ if (typeof module !== 'undefined' && module.exports) module.exports = ENGINE;
   const els = {
     score: document.getElementById('score'),
     best: document.getElementById('best'),
-    startOverlay: document.getElementById('startOverlay'),
+    comboBadge: document.getElementById('comboBadge'),
+    modeLabel: document.getElementById('modeLabel'),
+    eventBanner: document.getElementById('eventBanner'),
+    titleOverlay: document.getElementById('titleOverlay'),
     pauseOverlay: document.getElementById('pauseOverlay'),
     overOverlay: document.getElementById('overOverlay'),
     finalScore: document.getElementById('finalScore'),
     finalBest: document.getElementById('finalBest'),
-    wrapToggle: document.getElementById('wrapToggle'),
+    finalMode: document.getElementById('finalMode'),
+    newRecordTag: document.getElementById('newRecordTag'),
+    unlockMsg: document.getElementById('unlockMsg'),
+    overQuip: document.getElementById('overQuip'),
+    skinRow: document.getElementById('skinRow'),
+    modeRow: document.getElementById('modeRow'),
   };
+
+  const SKIN_STYLE = {
+    neon:   { head: '#39ff14', bodyA: '#00f0ff', bodyB: '#1ec8e6', headGlow: '#39ff14', bodyGlow: '#00f0ff' },
+    argent: { head: '#f2f5fa', bodyA: '#c3ccd9', bodyB: '#8d99ab', headGlow: '#ffffff', bodyGlow: '#b8c4d4', metal: true },
+    tekie:  { rainbow: true, head: '#b026ff', headGlow: '#b026ff' },
+    dore:   { head: '#ffe066', bodyA: '#ffd700', bodyB: '#d4a017', headGlow: '#ffd700', bodyGlow: '#c9a227', sparkle: true }
+  };
+
+  const QUIPS = [
+    'Le serpent a fini au placard.',
+    'Il mangait trop fast, même la police a décroché.',
+    'Skill issue, franchement.',
+    'La pomme t\'attendait, pas le mur.',
+    'PTDR t\'as fini en tapis.',
+    'Bolosse, le mur n\'a pas bougé.'
+  ];
+
+  // ---- Persistance (localStorage uniquement) ----
+  const store = {
+    bestKey: m => 'snakeNeonBest' + m.charAt(0).toUpperCase() + m.slice(1),
+    getBest(m) { return parseInt(localStorage.getItem(store.bestKey(m)) || '0', 10) || 0; },
+    setBest(m, v) { localStorage.setItem(store.bestKey(m), String(v)); },
+    migrate() {
+      // P1 : ancienne clé unique → best classique
+      if (localStorage.getItem('snakeNeonBestClassic') === null) {
+        const legacy = localStorage.getItem('snakeNeonBest');
+        if (legacy) localStorage.setItem('snakeNeonBestClassic', legacy);
+      }
+    },
+    getSkin() {
+      const s = localStorage.getItem('snakeNeonSkin');
+      return ENGINE.SKINS[s] ? s : 'neon';
+    },
+    setSkin(s) { if (ENGINE.SKINS[s]) localStorage.setItem('snakeNeonSkin', s); }
+  };
+  store.migrate();
+
+  const bestsAll = () => ['classic', 'murs', 'chaos'].map(store.getBest);
 
   let game = null;
   let timer = null;
-  let best = parseInt(localStorage.getItem('snakeNeonBest') || '0', 10) || 0;
-  els.best.textContent = best;
+  let selectedMode = 'classic';
+  let currentSkin = store.getSkin();
 
   function fitCanvas() {
     const stage = document.getElementById('stage');
@@ -322,50 +617,131 @@ if (typeof module !== 'undefined' && module.exports) module.exports = ENGINE;
   }
   window.addEventListener('resize', fitCanvas);
 
-  function startGame() {
-    game = ENGINE.createGame({ wrap: els.wrapToggle.checked });
-    hideAll();
-    schedule();
-    draw();
+  // ---- Écrans ----
+  function show(el) { el.classList.add('show'); }
+  function hideAll() {
+    [els.titleOverlay, els.pauseOverlay, els.overOverlay].forEach(o => o.classList.remove('show'));
   }
 
-  function hideAll() {
-    els.startOverlay.classList.remove('show');
-    els.pauseOverlay.classList.remove('show');
-    els.overOverlay.classList.remove('show');
+  function refreshTitle() {
+    els.modeRow.querySelectorAll('.mode-card').forEach(card => {
+      const m = card.dataset.mode;
+      card.classList.toggle('sel', m === selectedMode);
+      card.querySelector('.mb').textContent = store.getBest(m);
+    });
+    els.skinRow.innerHTML = '';
+    const bests = bestsAll();
+    for (const [id, meta] of Object.entries(ENGINE.SKINS)) {
+      const unlocked = ENGINE.isSkinUnlocked(id, bests);
+      const b = document.createElement('button');
+      b.className = 'skin-btn' + (id === currentSkin ? ' sel' : '') + (unlocked ? '' : ' locked');
+      b.dataset.skin = id;
+      const dot = document.createElement('span');
+      dot.className = 'skin-dot';
+      dot.style.background = id === 'tekie' ? 'linear-gradient(90deg,#ff2fd6,#ffd700,#39ff14,#00f0ff)' : (SKIN_STYLE[id] || {}).head || '#39ff14';
+      b.appendChild(dot);
+      b.appendChild(document.createTextNode(unlocked ? meta.label : '🔒 ' + meta.label + ' (' + meta.unlock + ' pts)'));
+      b.addEventListener('click', () => {
+        if (!unlocked) return;
+        currentSkin = id;
+        store.setSkin(id);
+        refreshTitle();
+      });
+      els.skinRow.appendChild(b);
+    }
+    els.modeLabel.textContent = 'MODE ' + ENGINE.MODES[selectedMode].label.toUpperCase();
+    els.best.textContent = store.getBest(selectedMode);
+  }
+
+  function startGame() {
+    game = ENGINE.createGame({ mode: selectedMode });
+    hideAll();
+    updateHud();
+    setBanner();
+    draw();
+    schedule();
+  }
+
+  function toMenu() {
+    clearTimeout(timer); timer = null;
+    game = null;
+    refreshTitle();
+    hideAll();
+    show(els.titleOverlay);
+    els.eventBanner.textContent = '';
+    els.eventBanner.classList.remove('police');
   }
 
   function schedule() {
-    clearInterval(timer);
-    timer = setInterval(tick, game.tickMs);
+    clearTimeout(timer);
+    timer = setTimeout(tick, ENGINE.effectiveTickMs(game));
   }
 
   function tick() {
     if (!game || game.over) return;
     const res = ENGINE.step(game);
+    updateHud();
+    setBanner();
     if (res.dead || game.over) return gameOver();
     draw();
+    schedule();
+  }
+
+  function updateHud() {
+    if (!game) return;
+    els.score.textContent = game.score;
+    const mult = ENGINE.multiplier(game);
+    els.comboBadge.textContent = '×' + mult;
+    els.comboBadge.classList.toggle('show', mult > 1);
+    els.best.textContent = Math.max(store.getBest(game.mode), game.score);
+  }
+
+  function setBanner() {
+    if (!game) { els.eventBanner.textContent = ''; return; }
+    els.eventBanner.classList.remove('police');
+    if (game.police) {
+      els.eventBanner.textContent = '🚨 CONTRÔLE DE POLICE ! ÉVITE LA ZONE !';
+      els.eventBanner.classList.add('police');
+    } else if (game.events.some(e => e.type === 'inverse')) {
+      els.eventBanner.textContent = '🔄 CONTRÔLES INVERSÉS !';
+    } else if (game.events.some(e => e.type === 'turbo')) {
+      els.eventBanner.textContent = '⚡ TURBO ! ÇA VA VITE !';
+    } else if (game.events.some(e => e.type === 'double')) {
+      els.eventBanner.textContent = '🍎🍎 DOUBLE POMME !';
+    } else {
+      els.eventBanner.textContent = '';
+    }
   }
 
   function gameOver() {
-    clearInterval(timer);
-    timer = null;
-    if (game.score > best) {
-      best = game.score;
-      localStorage.setItem('snakeNeonBest', String(best));
-      els.best.textContent = best;
-    }
+    clearTimeout(timer); timer = null;
+    const before = new Set(Object.keys(ENGINE.SKINS).filter(id => ENGINE.isSkinUnlocked(id, bestsAll())));
+    const prevBest = store.getBest(game.mode);
+    const isRecord = game.score > prevBest;
+    if (isRecord) store.setBest(game.mode, game.score);
+    const after = Object.keys(ENGINE.SKINS).filter(id => ENGINE.isSkinUnlocked(id, bestsAll()));
+    const newSkins = after.filter(id => !before.has(id));
+
     els.finalScore.textContent = game.score;
-    els.finalBest.textContent = best;
-    els.overOverlay.classList.add('show');
+    els.finalBest.textContent = Math.max(prevBest, game.score);
+    els.finalMode.textContent = ENGINE.MODES[game.mode].label;
+    els.newRecordTag.classList.toggle('show', isRecord);
+    els.unlockMsg.textContent = newSkins.length
+      ? '🎉 Skin débloqué : ' + newSkins.map(id => ENGINE.SKINS[id].label).join(', ') + ' !'
+      : '';
+    els.overQuip.textContent = QUIPS[Math.floor(Math.random() * QUIPS.length)];
+    els.best.textContent = Math.max(prevBest, game.score);
+    els.eventBanner.textContent = '';
+    els.eventBanner.classList.remove('police');
+    show(els.overOverlay);
   }
 
   function togglePause() {
     if (!game || game.over) return;
     game.paused = !game.paused;
     if (game.paused) {
-      clearInterval(timer); timer = null;
-      els.pauseOverlay.classList.add('show');
+      clearTimeout(timer); timer = null;
+      show(els.pauseOverlay);
     } else {
       els.pauseOverlay.classList.remove('show');
       schedule();
@@ -390,29 +766,98 @@ if (typeof module !== 'undefined' && module.exports) module.exports = ENGINE;
       ctx.beginPath(); ctx.moveTo(0, i * CELL); ctx.lineTo(canvas.width, i * CELL); ctx.stroke();
     }
 
-    // pomme
-    if (game.food) {
-      const fx = game.food.x * CELL, fy = game.food.y * CELL;
+    // murs internes (mode Murs)
+    if (game.walls.length) {
+      for (const w of game.walls) {
+        ctx.save();
+        ctx.shadowColor = '#b026ff'; ctx.shadowBlur = 10;
+        ctx.fillStyle = '#2a0845';
+        ctx.strokeStyle = '#b026ff';
+        ctx.lineWidth = 1.5;
+        roundRect(w.x * CELL + 1, w.y * CELL + 1, CELL - 2, CELL - 2, 4);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // zone de police (chaos)
+    if (game.police) {
+      const phase = Math.floor(Date.now() / 150) % 2;
+      for (const c of game.police.cells) {
+        ctx.save();
+        ctx.shadowBlur = 14;
+        ctx.shadowColor = phase ? '#4090ff' : '#ff4040';
+        ctx.fillStyle = phase ? 'rgba(64,144,255,.55)' : 'rgba(255,64,64,.55)';
+        roundRect(c.x * CELL + 1, c.y * CELL + 1, CELL - 2, CELL - 2, 3);
+        ctx.fill();
+        ctx.restore();
+      }
       ctx.save();
-      ctx.shadowColor = '#ff2fd6'; ctx.shadowBlur = 18;
-      ctx.fillStyle = '#ff2fd6';
-      ctx.beginPath();
-      ctx.arc(fx + CELL/2, fy + CELL/2, CELL * 0.34, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 10px system-ui';
+      ctx.textAlign = 'center';
+      const c0 = game.police.cells[0];
+      ctx.fillText('POLICE', (c0.x + 1.5) * CELL, (c0.y + 1.2) * CELL);
       ctx.restore();
     }
 
-    // serpent
-    for (let i = game.snake.length - 1; i >= 0; i--) {
+    // pommes
+    drawApple(game.food, '#ff2fd6');
+    if (game.food2) drawApple(game.food2, '#00f0ff');
+
+    // serpent selon skin
+    drawSnake();
+  }
+
+  function drawApple(f, color) {
+    if (!f) return;
+    const fx = f.x * CELL, fy = f.y * CELL;
+    ctx.save();
+    ctx.shadowColor = color; ctx.shadowBlur = 18;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(fx + CELL/2, fy + CELL/2, CELL * 0.34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSnake() {
+    const sk = SKIN_STYLE[currentSkin] || SKIN_STYLE.neon;
+    const n = game.snake.length;
+    for (let i = n - 1; i >= 0; i--) {
       const s = game.snake[i];
       const head = i === 0;
+      let fill, glow;
+      if (head) { fill = sk.head; glow = sk.headGlow; }
+      else if (sk.rainbow) { fill = 'hsl(' + ((i * 24) % 360) + ',100%,60%)'; glow = fill; }
+      else { fill = i % 2 ? sk.bodyA : sk.bodyB; glow = sk.bodyGlow; }
       ctx.save();
-      ctx.shadowColor = head ? '#39ff14' : '#00f0ff';
+      ctx.shadowColor = glow;
       ctx.shadowBlur = head ? 22 : 12;
-      ctx.fillStyle = head ? '#39ff14' : (i % 2 ? '#00f0ff' : '#1ec8e6');
+      ctx.fillStyle = fill;
       const pad = head ? 1.5 : 2.5;
       roundRect(s.x * CELL + pad, s.y * CELL + pad, CELL - pad*2, CELL - pad*2, 5);
       ctx.fill();
+      if (sk.metal && !head) { // reflet métallique argent
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = 'rgba(255,255,255,.35)';
+        roundRect(s.x * CELL + pad + 3, s.y * CELL + pad + 3, CELL - pad*2 - 6, 4, 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    if (sk.sparkle) { // étincelles dorées derrière la tête
+      const h = game.snake[0];
+      ctx.save();
+      ctx.fillStyle = '#fff8d0';
+      ctx.shadowColor = '#ffd700'; ctx.shadowBlur = 8;
+      for (let k = 0; k < 3; k++) {
+        const a = (Date.now() / 200 + k * 2.1) % (Math.PI * 2);
+        const r = CELL * (0.6 + 0.2 * Math.sin(Date.now() / 150 + k));
+        const px = (h.x + 0.5) * CELL + Math.cos(a) * r;
+        const py = (h.y + 0.5) * CELL + Math.sin(a) * r;
+        ctx.fillRect(px - 1.5, py - 1.5, 3, 3);
+      }
       ctx.restore();
     }
   }
@@ -435,6 +880,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = ENGINE;
   document.addEventListener('keydown', (e) => {
     if (e.key === ' ') { e.preventDefault(); togglePause(); return; }
     if (e.key === 'Enter' && (!game || game.over)) { startGame(); return; }
+    if (e.key === 'Escape' && game && !game.over) { togglePause(); return; }
     const d = KEYMAP[e.key];
     if (d) { e.preventDefault(); changeDir(d); }
   });
@@ -464,10 +910,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = ENGINE;
   document.getElementById('replayBtn').addEventListener('click', startGame);
   document.getElementById('resumeBtn').addEventListener('click', togglePause);
   document.getElementById('pauseBtn').addEventListener('click', togglePause);
-  els.wrapToggle.addEventListener('change', () => {
-    if (game && !game.over) game.wrap = els.wrapToggle.checked;
-  });
+  document.getElementById('menuBtn').addEventListener('click', toMenu);
+  document.getElementById('menuBtn2').addEventListener('click', toMenu);
+  els.modeRow.querySelectorAll('.mode-card').forEach(card =>
+    card.addEventListener('click', () => { selectedMode = card.dataset.mode; refreshTitle(); }));
 
+  refreshTitle();
   fitCanvas();
 })();
 </script>
