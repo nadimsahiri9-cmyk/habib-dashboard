@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chroniques du bloc — Épisode 1 : Lundi Redoutable</title>
+<style>
+  :root{
+    --pink:#ff2e88; --yellow:#ffe600; --cyan:#22e0ff;
+    --bg:#07070f; --panel:#0d0d1a; --ink:#e8f6ff;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; }
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Courier New", Courier, monospace;
+    -webkit-tap-highlight-color:transparent;
+  }
+  /* scanlines CRT */
+  body::after{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:50;
+    background:repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 1px, transparent 1px 3px);
+    mix-blend-mode:multiply;
+  }
+  #wrap{ max-width:520px; margin:0 auto; padding:10px 12px 40px; }
+
+  header{
+    display:flex; align-items:center; justify-content:space-between;
+    border:3px solid var(--pink); background:var(--panel);
+    box-shadow:4px 4px 0 #000; padding:8px 10px; margin-bottom:8px;
+  }
+  header h1{ font-size:15px; letter-spacing:2px; color:var(--yellow); text-shadow:2px 2px 0 var(--pink); line-height:1.3; }
+  header .ep{ display:block; font-size:10px; color:var(--cyan); letter-spacing:1px; text-shadow:none; margin-top:2px; }
+  .hbtns{ display:flex; gap:6px; }
+  .hbtns button{
+    font-family:inherit; font-size:13px; background:#000; color:var(--cyan);
+    border:2px solid var(--cyan); padding:5px 8px; cursor:pointer; box-shadow:2px 2px 0 #000;
+  }
+  .hbtns button:active{ transform:translate(1px,1px); box-shadow:1px 1px 0 #000; }
+
+  /* jauges */
+  #gauges{ display:flex; gap:6px; margin-bottom:8px; }
+  .gauge{ flex:1; border:3px solid #000; box-shadow:3px 3px 0 #000; background:var(--panel); padding:5px 6px; }
+  .gauge .lbl{ font-size:9px; letter-spacing:1px; margin-bottom:4px; }
+  .gauge.rep .lbl{ color:var(--pink); } .gauge.cachet .lbl{ color:var(--yellow); } .gauge.souv .lbl{ color:var(--cyan); }
+  .cells{ display:flex; gap:2px; }
+  .cells span{ flex:1; height:9px; background:#181828; border:1px solid #000; }
+  .gauge.rep .cells span.on{ background:var(--pink); box-shadow:0 0 4px var(--pink); }
+  .gauge.cachet .cells span.on{ background:var(--yellow); box-shadow:0 0 4px var(--yellow); }
+  .gauge.souv .cells span.on{ background:var(--cyan); box-shadow:0 0 4px var(--cyan); }
+
+  /* écran GSM */
+  #screen{
+    border:4px solid var(--cyan); background:#03121b;
+    box-shadow:5px 5px 0 #000, inset 0 0 18px rgba(34,224,255,.12);
+    padding:14px 12px; min-height:300px; display:flex; flex-direction:column; gap:12px;
+    cursor:pointer; position:relative; overflow:hidden;
+  }
+  #screen::before{ /* scanlines locales */
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:repeating-linear-gradient(0deg, rgba(0,0,0,.25) 0 2px, transparent 2px 4px);
+  }
+  #text{ font-size:14px; line-height:1.55; color:#aef4ff; text-shadow:0 0 5px rgba(34,224,255,.45); white-space:pre-wrap; }
+  #text .cur{ animation:blink .8s steps(1) infinite; }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  #choices{ display:flex; flex-direction:column; gap:8px; margin-top:auto; }
+  #choices button{
+    font-family:inherit; font-size:13px; line-height:1.4; text-align:left;
+    background:#0a0a18; color:var(--yellow); border:3px solid var(--yellow);
+    box-shadow:4px 4px 0 #000; padding:9px 10px; cursor:pointer; width:100%;
+  }
+  #choices button:active{ transform:translate(2px,2px); box-shadow:2px 2px 0 #000; }
+  #choices button .fx{ display:inline-block; font-size:10px; margin-left:6px; padding:1px 4px; border:1px solid; }
+  .fx.up-rep{ color:var(--pink); border-color:var(--pink); } .fx.down-rep{ color:#8a5068; border-color:#8a5068; }
+  .fx.up-cachet{ color:var(--yellow); border-color:var(--yellow); } .fx.down-cachet{ color:#8d8a55; border-color:#8d8a55; }
+  .fx.up-souv{ color:var(--cyan); border-color:var(--cyan); } .fx.down-souv{ color:#55818f; border-color:#55818f; }
+
+  /* écran titre / fin */
+  .bigcard{
+    border:4px solid var(--pink); background:var(--panel); box-shadow:6px 6px 0 #000;
+    padding:22px 16px; text-align:center; margin-top:14px;
+  }
+  .bigcard h2{
+    font-size:22px; letter-spacing:2px; color:var(--yellow);
+    text-shadow:3px 3px 0 var(--pink), 6px 6px 0 #000; line-height:1.4; margin-bottom:8px;
+  }
+  .bigcard .sub{ font-size:11px; color:var(--cyan); letter-spacing:2px; margin-bottom:14px; }
+  .bigcard p{ font-size:13px; line-height:1.6; color:#aef4ff; margin-bottom:10px; }
+  .pxrow{ display:flex; justify-content:center; gap:3px; margin:12px 0; }
+  .pxrow i{ width:10px; height:10px; }
+  .pxrow i:nth-child(4n+1){ background:var(--pink); }
+  .pxrow i:nth-child(4n+2){ background:var(--yellow); }
+  .pxrow i:nth-child(4n+3){ background:var(--cyan); }
+  .pxrow i:nth-child(4n+4){ background:#fff; }
+  .bigbtn{
+    display:block; width:100%; margin:8px 0 0; font-family:inherit; font-size:15px;
+    background:#000; color:var(--cyan); border:3px solid var(--cyan);
+    box-shadow:4px 4px 0 #000; padding:12px 10px; cursor:pointer; letter-spacing:1px;
+  }
+  .bigbtn.alt{ color:var(--pink); border-color:var(--pink); }
+  .bigbtn:active{ transform:translate(2px,2px); box-shadow:2px 2px 0 #000; }
+  .endtitle{ font-size:20px; }
+  .recap{ font-size:11px; color:var(--yellow); letter-spacing:1px; }
+  .foot{ text-align:center; font-size:9px; color:#4a4a66; margin-top:14px; letter-spacing:1px; }
+  .hidden{ display:none !important; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header>
+    <h1>CHRONIQUES DU BLOC<span class="ep">ÉPISODE 1 — LUNDI REDOUTABLE</span></h1>
+    <div class="hbtns">
+      <button id="btn-mute" title="Son">🔊</button>
+      <button id="btn-menu" title="Menu">≡</button>
+    </div>
+  </header>
+
+  <div id="gauges" class="hidden">
+    <div class="gauge rep"><div class="lbl">RÉPUTATION</div><div class="cells" id="bar-rep"></div></div>
+    <div class="gauge cachet"><div class="lbl">CACHET</div><div class="cells" id="bar-cachet"></div></div>
+    <div class="gauge souv"><div class="lbl">SOUVENIRS</div><div class="cells" id="bar-souv"></div></div>
+  </div>
+
+  <section id="screen" class="hidden">
+    <div id="text"></div>
+    <div id="choices"></div>
+  </section>
+
+  <section id="title" class="bigcard">
+    <div class="pxrow"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h2>CHRONIQUES<br>DU BLOC</h2>
+    <div class="sub">ÉPISODE 1 : LUNDI REDOUTABLE</div>
+    <p>Ta journée de lundi, du lycée à la fin de soirée.
+    Un SMS qui traîne, un snack légendaire, une mixtape à graver,
+    un contrôle de police à 23h52...<br>Tes choix, tes jauges, ta légende.</p>
+    <button id="btn-start" class="bigbtn">▶ NOUVELLE PARTIE</button>
+    <button id="btn-resume" class="bigbtn alt hidden">⟳ REPRENDRE</button>
+    <p class="foot">PÉPITE ARCADE · SAUVEGARDE LOCALE · 100% HORS-LIGNE</p>
+  </section>
+
+  <section id="ending" class="bigcard hidden">
+    <div class="pxrow"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h2 id="end-title" class="endtitle"></h2>
+    <div class="sub">— FIN DE L'ÉPISODE 1 —</div>
+    <p id="end-flavor"></p>
+    <p class="recap" id="end-recap"></p>
+    <button id="btn-replay" class="bigbtn">⟳ REJOUER L'ÉPISODE</button>
+    <p class="foot">ÉPISODE 2 BIENTÔT SUR PÉPITE ARCADE</p>
+  </section>
+</div>
+
+<script id="story-data" type="application/json">
+{
+  "meta": {
+    "title": "Chroniques du bloc",
+    "episode": "Épisode 1 — Lundi Redoutable",
+    "start": "start",
+    "gauges": ["rep", "cachet", "souv"],
+    "gaugeNames": { "rep": "RÉPUTATION", "cachet": "CACHET", "souv": "SOUVENIRS" },
+    "startGauges": { "rep": 5, "cachet": 5, "souv": 5 },
+    "gaugeMin": 0,
+    "gaugeMax": 10
+  },
+  "nodes": [
+    { "id": "start", "text": "LUNDI. 17H45. Le lycée crache sa vague de vestes à capuche. Dans ta poche, le Nokia 3310 (modèle « Nokla », ne leur en parle pas) vibre trois fois. Ce soir, tout peut déraper.",
+      "choices": [
+        { "label": "Passer chez Kader, le roi du snack", "to": "snack_hub" },
+        { "label": "Lire le SMS mystère", "to": "check_sms" },
+        { "label": "Rentrer direct, les soirées = danger", "to": "home" }
+      ]
+    },
+    { "id": "check_sms", "text": "Écran vert, pixels géants : « MINA : soirée chez Yanis 21h. Venue obliGATOIRE. Apporte des trucs. Bisous bisous. » La politesse du quartier, version textologique.",
+      "choices": [
+        { "label": "Répondre « J'ARRIVE »", "to": "sms_yes", "fx": { "rep": 1 } },
+        { "label": "Répondre « je réfléchis »", "to": "sms_maybe" },
+        { "label": "Éteindre le tel, jouer les mystérieux", "to": "ignore_sms" }
+      ]
+    },
+    { "id": "sms_yes", "text": "Envoyé : « J'ARRIVE, j'apporte des cokes calmement ». Mina répond par douze points d'exclamation et un ???? La pression monte d'un cran.",
+      "choices": [
+        { "label": "Passer au snack pour les réserves", "to": "snack_hub" },
+        { "label": "Annoncer à ta mère que tu « révises »", "to": "mother_lie", "fx": { "souv": -1 } },
+        { "label": "Chaparder le VTT du grand frère", "to": "brother_bike", "fx": { "cachet": -1 } }
+      ]
+    },
+    { "id": "sms_maybe", "text": "Réponse de Mina en 0,4 seconde : « tu réfléchis ?? t'es lent comme une connexion 56k mon frère ».",
+      "choices": [
+        { "label": "Plier : « bon, j'arrive »", "to": "sms_yes" },
+        { "label": "Assumer : « non, lundi = repos »", "to": "sms_no" },
+        { "label": "Laisser en attente, niveau diplomate", "to": "snack_hub" }
+      ]
+    },
+    { "id": "sms_no", "text": "Mina : « ok. tranquille ta soirée alors. 👍 » Le pouce levé qui pique. Quelque chose au fond de toi vient de faire un petit bruit de cassette qui casse.",
+      "choices": [
+        { "label": "Rattraper le coup au snack", "to": "snack_hub" },
+        { "label": "Rentrer, assumer la honte", "to": "home", "fx": { "souv": -1 } }
+      ]
+    },
+    { "id": "ignore_sms", "text": "Tu éteins l'écran. Deux minutes plus tard, il re-vibre. Puis re-re-vibre. Puis re-re-re-vibre. Le Nokia a la techie attachée ce soir.",
+      "choices": [
+        { "label": "Ok ok, on lit le SMS", "to": "check_sms" },
+        { "label": "Snack d'abord, drame ensuite", "to": "snack_hub" }
+      ]
+    },
+    { "id": "snack_hub", "text": "CHEZ KADER. Grillades paradisiaques, radio qui crachote, menu à la craie : « SPÉCIAL LUNDI : LA DOUCEUR ». Kader te voit et hausse un sourcil de champion du monde.",
+      "choices": [
+        { "label": "Commander le sandwich légendaire", "to": "order_sandwich", "fx": { "cachet": 1 } },
+        { "label": "Lancer la blague de la savonnette", "to": "prank_soap" },
+        { "label": "Proposer un coup de main au comptoir", "to": "help_kader", "fx": { "cachet": 2 } }
+      ]
+    },
+    { "id": "order_sandwich", "text": "« Un biloute spécial, grec-frites-double-sauce-mystère, chef. » Kader lâche un « wesh. respect. » et attaque la découpe comme au judo.",
+      "choices": [
+        { "label": "Débat : meilleur n°10 du quartier", "to": "talk_foot", "fx": { "rep": 1 } },
+        { "label": "Sortir 4,70 € en pièces de 10 centimes", "to": "coin_pay" },
+        { "label": "Repartir, mission soirée d'abord", "to": "home" }
+      ]
+    },
+    { "id": "talk_foot", "text": "Vingt minutes de débat technique sur le meilleur numéro 10 que le bloc ait porté. Kader conclut : « toi, t'as l'œil. » Ton cœur fait un ollie non demandé.",
+      "choices": [
+        { "label": "Continuer la tournée des salutations", "to": "snack_hub" },
+        { "label": "C'est l'heure, cap sur la maison", "to": "home" }
+      ]
+    },
+    { "id": "coin_pay", "text": "Tu poses les 4,70 € pièce par pièce. Avec un sourire. Kader compte 38 pièces, ferme les yeux très fort, puis respecte malgré tout le jeu.",
+      "choices": [
+        { "label": "Encore un tour au comptoir", "to": "snack_hub", "fx": { "rep": 1, "cachet": -1 } },
+        { "label": "Rentrer préparer la soirée", "to": "home" }
+      ]
+    },
+    { "id": "prank_soap", "text": "LA SAVONNETTE. La blague ancestrale : un savon bien glissant posé sur la marche d'entrée. Ça n'a pas pris une ride depuis 1998. Tu positionnes l'engin avec le soin d'un conservateur de musée.",
+      "choices": [
+        { "label": "Se cacher derrière le van et attendre la victime", "to": "hide_soap", "fx": { "souv": 2, "cachet": -1 } },
+        { "label": "Remballer le savon, trop risqué un lundi", "to": "snack_hub" }
+      ]
+    },
+    { "id": "hide_soap", "text": "Un client glisse avec une élégance olympique : MONSIEUR DUBOIS, LE FACTEUR. Il se relève, regarde le ciel et murmure « encore... ». Tu meurs de rire derrière le van. Kader, lui, ne rigole pas du tout.",
+      "choices": [
+        { "label": "Aller t'excuser comme un homme", "to": "apologize_kader" },
+        { "label": "Fuite classique du coupable", "to": "home", "fx": { "souv": 1 } }
+      ]
+    },
+    { "id": "apologize_kader", "text": "Tu remontes le store, ramasses le savon, nettoies la marche. Kader t'observe en silence, puis pose sur le comptoir un spring à l'orange. « La paix, champion. »",
+      "choices": [
+        { "label": "Retourner au comptoir en héros", "to": "snack_hub", "fx": { "cachet": 1, "rep": 1 } },
+        { "label": "Direction la soirée, en paix avec le monde", "to": "home" }
+      ]
+    },
+    { "id": "help_kader", "text": "Tu enchaînes les commandes du lundi : deux biloutes, un chaud-froid, et une dame qui veut « juste un peu de tout ». Le comptoir te surnomme déjà l'apprenti.",
+      "choices": [
+        { "label": "Débat n°10 pour fêter ça", "to": "talk_foot", "fx": { "rep": 1 } },
+        { "label": "Il est temps, la soirée t'appelle", "to": "home" }
+      ]
+    },
+    { "id": "home", "text": "MAISON. 19H30. Ta mère est calée devant le journal de 20h. Elle te fixe avec le radar maternel à longue portée : « Tu rentres avant minuit, hein. »",
+      "choices": [
+        { "label": "Mentir : « je révise, contrôle demain »", "to": "mother_lie", "fx": { "souv": -1 } },
+        { "label": "Négocier : « 2h du mat, préavis par SMS »", "to": "mother_negotiate", "fx": { "cachet": 1 } },
+        { "label": "Monter préparer le sac de soirée", "to": "prep_bag", "fx": { "souv": 1 } }
+      ]
+    },
+    { "id": "mother_lie", "text": "« Le contrôle de demain ? Très poussé. Très. Technique. » Ta mère hoche la tête, mi-fière, mi-suspicieuse. La vérité : ton cahier est vierge comme neige en juillet.",
+      "choices": [
+        { "label": "Préparer le sac en mode mission", "to": "prep_bag" },
+        { "label": "Emprunter le VTT du grand frère", "to": "brother_bike", "fx": { "cachet": -1 } }
+      ]
+    },
+    { "id": "mother_negotiate", "text": "Trois minutes de marchandage digne d'un souk : « minuit ET DEMI, préavis SMS, et tu me racontes TOUT. » Accord signé d'un haussement de sourcils solennel.",
+      "choices": [
+        { "label": "Préparer le sac, contrat respecté", "to": "prep_bag" },
+        { "label": "Emprunter le VTT du grand frère", "to": "brother_bike", "fx": { "cachet": -1 } }
+      ]
+    },
+    { "id": "brother_bike", "text": "Le grand frère jauge le VTT, puis toi. « Le vélo contre le passage sur la mixtape ? Tu me graves le volume 1. » Marché de nabab.",
+      "choices": [
+        { "label": "Marché accepté, frère", "to": "garage_mixtape", "fx": { "souv": 1 } },
+        { "label": "Refuser, ta dignité de DJ n'a pas de prix", "to": "prep_bag", "fx": { "rep": 1 } }
+      ]
+    },
+    { "id": "prep_bag", "text": "Inventaire du sac : trois cokes bien fraîches, le Nokia chargé à bloc, et un doute existentiel sur la veste. La nuit doit être parée. Pressing.",
+      "choices": [
+        { "label": "Passage au garage de Tarek, graveur CD", "to": "garage_mixtape" },
+        { "label": "Zou, direction chez Yanis", "to": "direct_party" }
+      ]
+    },
+    { "id": "garage_mixtape", "text": "LE GARAGE DE TAREK. Graveur CD d'occasion, pochette écrite au marqueur doré : « BLOCKTAPE VOL.1 ». Tarek : « 8x vitesse. Ce soir, on grave l'histoire. »",
+      "choices": [
+        { "label": "Sélectionner le tracklist parfait", "to": "burn_best", "fx": { "rep": 1 } },
+        { "label": "Tester sur le lecteur du grand frère", "to": "cd_test" },
+        { "label": "Graver sans tester, mode baroudeur", "to": "direct_party" }
+      ]
+    },
+    { "id": "burn_best", "text": "12 titres, une intro qui claque, une transition en dents de scie pleinement assumée. Le voyant du graveur clignote comme une bougie de discothèque. BLOCKTAPE VOL.1 : TERMINÉ.",
+      "choices": [
+        { "label": "Dédicace au marqueur doré sur la pochette", "to": "direct_party", "fx": { "souv": 2, "cachet": 1 } },
+        { "label": "Partir illico, la soirée attend", "to": "direct_party", "fx": { "souv": 2 } }
+      ]
+    },
+    { "id": "cd_test", "text": "Le lecteur du grand frère saute de la piste 3 à la 7 comme un cabri. Tarek souffle sur la lentille avec la gravité d'un docteur aux urgences.",
+      "choices": [
+        { "label": "Regraver une version propre", "to": "burn_best", "fx": { "cachet": -1 } },
+        { "label": "Assumer le skip, ça fait partie du charme", "to": "direct_party", "fx": { "souv": 1 } }
+      ]
+    },
+    { "id": "direct_party", "text": "21H02. IMMEUBLE DE YANIS. Digicode connu de tous (1983A), escalier B, odeur de pop-corn au 3e. La bassine tremble déjà dans la cage d'escalier.",
+      "choices": [
+        { "label": "Entrée salon, par la façade", "to": "salon_party" },
+        { "label": "Entrée cuisine, côté provisions", "to": "kitchen_party" },
+        { "label": "Monter direct au poste de DJ", "to": "music_room", "fx": { "rep": 1 } }
+      ]
+    },
+    { "id": "salon_party", "text": "Le jeu de foot tourne sur la télé, manettes grises à la mousse déformée par les années. Yanis te fait un dab de bienvenue officiel.",
+      "choices": [
+        { "label": "Prendre une manette, match exhibition", "to": "game_match", "fx": { "rep": 1 } },
+        { "label": "Aller voir côté cuisine", "to": "kitchen_party" },
+        { "label": "Monter voir la chaîne hi-fi", "to": "music_room" }
+      ]
+    },
+    { "id": "game_match", "text": "4-4, prolongation. Le petit frère de Yanis marque le but libérateur GRÂCE à ton coaching de légende. La pièce explose. Il te dédie sa célébration, genou à terre, main sur le cœur.",
+      "choices": [
+        { "label": "Reprendre la manette pour le match retour", "to": "salon_party", "fx": { "rep": 1, "cachet": 1 } },
+        { "label": "Côté cuisine, l'estomac réclame", "to": "kitchen_party" },
+        { "label": "Monter faire écouter le BLOCKTAPE", "to": "music_room" }
+      ]
+    },
+    { "id": "kitchen_party", "text": "LA CUISINE. Cokes au frais, chips ouverts depuis 20h56, et un gâteau mystère apporté par « le cousin de la coloc ». Personne ne sait ce que c'est. Il brille légèrement.",
+      "choices": [
+        { "label": "Goûter le gâteau mystère (au nom de la science)", "to": "weird_cake", "fx": { "souv": 2, "cachet": -1 } },
+        { "label": "Installer le bar à cokes officiel", "to": "drink_counter", "fx": { "rep": 1 } },
+        { "label": "Monter au poste de DJ", "to": "music_room" }
+      ]
+    },
+    { "id": "weird_cake", "text": "Verdict : c'est... un flan salé au thon ? au citron ? Le cousin de la coloc appelle ça « la fusion ». Ton visage reste neutre par diplomatie. Le souvenir, lui, est gravé à vie.",
+      "choices": [
+        { "label": "Monter faire oublier ce goût au poste DJ", "to": "music_room" },
+        { "label": "Revenir au comptoir, récupérer avec un frais", "to": "drink_counter" }
+      ]
+    },
+    { "id": "music_room", "text": "LA CHAMBRO STUDIO. Chaîne hi-fi à gros boutons ronds, platine CD, et ce silence respectueux d'avant le drop. Tout le monde sent que l'histoire s'écrit ce soir.",
+      "choices": [
+        { "label": "Lancer le BLOCKTAPE VOL.1", "to": "play_mixtape", "fx": { "rep": 2, "souv": 1 } },
+        { "label": "Battle de beatbox avec Bilal le Métronome", "to": "beatbox_battle", "fx": { "cachet": 1 } },
+        { "label": "Redescendre gérer le buffet", "to": "drink_counter" }
+      ]
+    },
+    { "id": "play_mixtape", "text": "Intro. Basse. La piste 2 fait lever TOUT le monde, y compris le cousin du flan. Yanis hurle « C'EST QUOI CE SON ?? » dans le couloir. Le bloc a son hymne.",
+      "choices": [
+        { "label": "Battle de beatbox pour fêter ça", "to": "beatbox_battle", "fx": { "cachet": 1 } },
+        { "label": "Redescendre en héros musical", "to": "drink_counter" }
+      ]
+    },
+    { "id": "beatbox_battle", "text": "Face-à-face avec Bilal le Métronome. Il sort un kick-roll qui imite le micro-ondes. Tu réponds avec le bruit du digicode 1983A. Victoire aux points, respect mutuel, poignée de main d'homme.",
+      "choices": [
+        { "label": "Rejoindre le comptoir en champion", "to": "drink_counter", "fx": { "cachet": 2 } },
+        { "label": "Balcon, souffler après la bataille", "to": "chill_balcony" }
+      ]
+    },
+    { "id": "drink_counter", "text": "Le comptoir improvisé. Mina débarque avec la veste trop cool et la question qui tue : « Alors, DJ Biloute, t'assures pour la suite ? »",
+      "choices": [
+        { "label": "Tenter le punch suspect du cousin", "to": "suspect_punch", "fx": { "souv": 2, "cachet": -1 } },
+        { "label": "Rester lucide : eau pétillante et vision claire", "to": "stay_sober", "fx": { "rep": 1 } },
+        { "label": "Faire tourner le pack de cokes à tous", "to": "share_cokes", "fx": { "rep": 2, "cachet": 1 } }
+      ]
+    },
+    { "id": "suspect_punch", "text": "Le punch est... rose. Personne ne sait pourquoi. Le cousin jure que « c'est la fusion ». Ton palais dépose plainte, mais la soirée gagne un chapitre mémorable.",
+      "choices": [
+        { "label": "Balcon, respirer le mystère", "to": "chill_balcony" },
+        { "label": "C'est l'heure, partir en héros", "to": "departure_time" }
+      ]
+    },
+    { "id": "stay_sober", "text": "Lucide comme un réveil. Tu gères le stock, tu réapprovisionnes, tu recommandes le calme. Capitaine sobre du navire de la fête, on te confie les clés du royaume.",
+      "choices": [
+        { "label": "Balcon, pause méritée", "to": "chill_balcony" },
+        { "label": "C'est l'heure, partir droit", "to": "departure_time" }
+      ]
+    },
+    { "id": "share_cokes", "text": "Le pack sort du frais, les canettes font PSCHHH en chœur. Trois personnes te demandent où tu trouves ça. « Secret professionnel », réponds-tu. Légendaire.",
+      "choices": [
+        { "label": "Balcon, partager le calme aussi", "to": "chill_balcony" },
+        { "label": "C'est l'heure, partir en légende", "to": "departure_time" }
+      ]
+    },
+    { "id": "chill_balcony", "text": "LE BALCON. 22H40. Mina, le Nokia posé sur la rambarde, les immeubles qui scintillent comme un économiseur d'écran. La soirée ronronne doucement derrière la porte.",
+      "choices": [
+        { "label": "Composer le SMS de la décennie", "to": "fateful_sms", "fx": { "souv": 2, "rep": 1 } },
+        { "label": "Sortir le BLOCKTAPE dédicacé, remise officielle", "to": "gift_mixtape", "fx": { "cachet": 2 } },
+        { "label": "Rester en silence, mode avion mental", "to": "departure_time", "fx": { "souv": 1 } }
+      ]
+    },
+    { "id": "fateful_sms", "text": "Tu tapes : « ce soir = la meilleure bande-son de ma vie. Signé : le DJ du bloc. » Mina relit trois fois. Son sourire se charge en pixels, un par un.",
+      "choices": [
+        { "label": "Remettre le BLOCKTAPE dédicacé maintenant", "to": "gift_mixtape", "fx": { "cachet": 1 } },
+        { "label": "Laisser le SMS respirer, c'est l'heure de partir", "to": "departure_time" }
+      ]
+    },
+    { "id": "gift_mixtape", "text": "Tu lui remets le CD doré. « BLOCKTAPE VOL.1 — édition collector, un exemplaire. » Elle le plaque contre son cœur comme un trophée de championnat. Statut : intouchable.",
+      "choices": [
+        { "label": "Elle grave son numéro au marqueur sur la pochette", "to": "end_mina" },
+        { "label": "C'est l'heure, rentrer le cœur léger", "to": "departure_time" }
+      ]
+    },
+    { "id": "departure_time", "text": "23H37. Ta mère avait négocié minuit ET DEMI, préavis SMS. Le VTT t'attend dans le hall. Trois routes s'offrent au retour du siècle.",
+      "choices": [
+        { "label": "Route nationale, la droite classique", "to": "direct_route" },
+        { "label": "Raccourci ruelle, mode racine carrée", "to": "alley_route" },
+        { "label": "Dernier détour chez Kader qui ferme", "to": "late_snack", "fx": { "cachet": 1 } }
+      ]
+    },
+    { "id": "direct_route", "text": "La nationale. Vent dans la capuche. Devant, des gyrophares bleus : un contrôle de police, paisible, au niveau du passage piéton.",
+      "choices": [
+        { "label": "Se caler, tout se passera bien", "to": "police_check" }
+      ]
+    },
+    { "id": "alley_route", "text": "La ruelle. Le chat du bloc te jauge de haut en bas. Sur la marche du fond : UN SAVON. Celui de Dubois. Le monde boucle ses boucles, même un lundi.",
+      "choices": [
+        { "label": "Esquiver le savon en saut stylé", "to": "police_check", "fx": { "souv": 1, "cachet": 1 } },
+        { "label": "Le reprendre pour le rendre à Dubois", "to": "police_check", "fx": { "rep": 2, "souv": 1 } }
+      ]
+    },
+    { "id": "late_snack", "text": "Kader ferme. Il te tend LA dernière frite du jour, cérémonie sacrée. « Le bloc te regarde, petit. » Tu sens que la nuit va te tester.",
+      "choices": [
+        { "label": "Rentrer par la nationale", "to": "police_check" },
+        { "label": "Aider à fermer jusqu'aux volets, puis y aller", "to": "police_check", "fx": { "rep": 1 } }
+      ]
+    },
+    { "id": "police_check", "text": "« Bonsoir. Contrôle simple. Le vélo, il est à vous ? » Le vélo du grand frère. Aucun papier. Le Nokia dans ta poche. 23H52. Minuit et demi, préavis SMS. La gorgée est grande.",
+      "choices": [
+        { "label": "Rester calme, expliquer le marché du frère", "to": "police_calm", "fx": { "rep": 1 } },
+        { "label": "Sortir l'humour : « il est à monsieur le voisin du dessus »", "to": "police_joke" }
+      ]
+    },
+    { "id": "police_calm", "text": "Tu expliques : le VTT, le marché, la mixtape, l'heure réglementaire. L'agent hoche la tête. « La BLOCKTAPE ? Jamais entendu parler. Elle est bien ? » La nuit vient de te valider.",
+      "choices": [
+        { "label": "Terminer la route en légitimité totale", "to": "end_legend" },
+        { "label": "Glisser une anecdote mystère au flic, puis disparaître", "to": "end_mystery" }
+      ]
+    },
+    { "id": "police_joke", "text": "« Il est à moi, monsieur le voisin du dessus. » Silence de 4 secondes. L'agent ne rit pas. Quelque part, une savonnette pleure. Tu compos le numéro de ta mère en mode : quand on vous dit que c'est raté...",
+      "choices": [
+        { "label": "Sortie de secours : proposer le BLOCKTAPE en dédommagement moral", "to": "end_mixtape" },
+        { "label": "Assumer : convoyage parental", "to": "end_busted" }
+      ]
+    },
+    { "id": "end_legend", "type": "end", "ending": "LÉGENDE DU BLOC", "flavor": "Tu passes la porte à 00h04, préavis respecté, à la seconde près. Dans le quartier, la rumeur file déjà : « le gars a calé le contrôle ET lancé l'hymne du bloc ». Demain, Kader t'offre le spring. Dubois te salue comme un pair. Le Nokia, lui, n'a jamais autant bippé. FIN — Épisode 1 : LÉGENDE." },
+    { "id": "end_busted", "type": "end", "ending": "CONVOYAGE PARENTAL", "flavor": "00H10. La voiture de ta mère attendait déjà au coin, phares allumés, silence de missile. L'agent, très pro, « a juste vérifié l'adresse ». Le dîner de mardi a duré 11 minutes. Le silence de ta mère, lui, dure 11 jours : record du quartier. Ton cahier reste vierge. FIN — Épisode 1 : RATÉ." },
+    { "id": "end_mystery", "type": "end", "ending": "LE SMS DE MINUIT", "flavor": "L'agent te laisse passer avec un demi-sourire. Un dernier SMS arrive sur le Nokia : « Bien le DJ. On se recroise. » Numéro inconnu. Tu ne sauras jamais. Le bloc a ses légendes invisibles, et ce soir, tu en es une. FIN — Épisode 1 : MYSTÈRE." },
+    { "id": "end_mixtape", "type": "end", "ending": "BLOCKTAPE CULTE", "flavor": "Ton CD doré change de main comme un trophée de tournoi. Trois semaines plus tard, VOL.1 tourne sur trois étages, un agent de police l'a dans sa voiture de service, et Tarek commande un second graveur. L'épisode 1 est devenu un classique. FIN — Épisode 1 : CULTE." },
+    { "id": "end_mina", "type": "end", "ending": "BIP-BIP", "flavor": "Sur la pochette dorée, au marqueur : son numéro, et « réponds en SMS, le DJ ». Le 3310 vibre cette nuit-là. Deux bips. Une légende de poche. FIN — Épisode 1 : ROMANCE." }
+  ]
+}
+</script>
+
+<script>
+(function(){
+  'use strict';
+  var story = JSON.parse(document.getElementById('story-data').textContent);
+  var meta = story.meta;
+  var byId = {};
+  story.nodes.forEach(function(n){ byId[n.id] = n; });
+
+  var GKEY = 'chroniques_save_v1';
+  var MKEY = 'chroniques_mute_v1';
+
+  // ---------- Audio ----------
+  var audioCtx = null, muted = false;
+  try { muted = localStorage.getItem(MKEY) === '1'; } catch(e){}
+  function ctx(){
+    if (!audioCtx) {
+      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){}
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+  function beep(freq, dur, vol){
+    if (muted) return;
+    var c = ctx(); if (!c) return;
+    try {
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.06, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0005, c.currentTime + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(); o.stop(c.currentTime + dur);
+    } catch(e){}
+  }
+  function arp(freqs, step, dur){
+    freqs.forEach(function(f, i){ setTimeout(function(){ beep(f, dur || 0.12); }, i * (step || 110)); });
+  }
+  function updateMuteBtn(){ document.getElementById('btn-mute').textContent = muted ? '🔇' : '🔊'; }
+  document.getElementById('btn-mute').addEventListener('click', function(){
+    muted = !muted;
+    try { localStorage.setItem(MKEY, muted ? '1' : '0'); } catch(e){}
+    updateMuteBtn();
+    if (!muted) beep(880, 0.08);
+  });
+  updateMuteBtn();
+
+  // ---------- État ----------
+  function freshState(){ return { node: meta.start, gauges: JSON.parse(JSON.stringify(meta.startGauges)), done: false }; }
+  var S = null;
+  function loadState(){
+    try {
+      var raw = localStorage.getItem(GKEY);
+      if (raw) {
+        var s = JSON.parse(raw);
+        if (s && byId[s.node] && s.gauges) return s;
+      }
+    } catch(e){}
+    return null;
+  }
+  function saveState(){ try { localStorage.setItem(GKEY, JSON.stringify(S)); } catch(e){} }
+  function clearState(){ try { localStorage.removeItem(GKEY); } catch(e){} }
+
+  // ---------- Jauges ----------
+  function drawGauges(){
+    ['rep','cachet','souv'].forEach(function(g){
+      var bar = document.getElementById('bar-' + g);
+      if (!bar.children.length) { for (var i = 0; i < 10; i++) bar.appendChild(document.createElement('span')); }
+      var v = S ? S.gauges[g] : meta.startGauges[g];
+      for (var j = 0; j < 10; j++) bar.children[j].className = j < v ? 'on' : '';
+    });
+  }
+
+  // ---------- Typewriter ----------
+  var typeTimer = null, typeFull = '', typeEl = null, onTyped = null;
+  function typeText(el, txt, done){
+    clearInterval(typeTimer);
+    typeEl = el; typeFull = txt; onTyped = done || null;
+    var i = 0;
+    el.innerHTML = '<span class="cur">█</span>';
+    beep(660, 0.04);
+    typeTimer = setInterval(function(){
+      i += 2;
+      if (i >= txt.length) {
+        el.textContent = txt;
+        clearInterval(typeTimer);
+        typeTimer = null;
+        if (onTyped) onTyped();
+      } else {
+        el.innerHTML = txt.slice(0, i).replace(/&/g,'&amp;').replace(/</g,'&lt;') + '<span class="cur">█</span>';
+        if (i % 8 === 0) beep(1100, 0.015, 0.02);
+      }
+    }, 14);
+  }
+  function skipType(){
+    if (typeTimer) {
+      clearInterval(typeTimer); typeTimer = null;
+      typeEl.textContent = typeFull;
+      if (onTyped) onTyped();
+      return true;
+    }
+    return false;
+  }
+  document.getElementById('screen').addEventListener('click', skipType);
+
+  // ---------- Écrans ----------
+  function show(id){
+    ['title','ending'].forEach(function(s){ document.getElementById(s).classList.add('hidden'); });
+    document.getElementById('screen').classList.add('hidden');
+    document.getElementById('gauges').classList.add('hidden');
+    if (id === 'game') {
+      document.getElementById('screen').classList.remove('hidden');
+      document.getElementById('gauges').classList.remove('hidden');
+    } else {
+      document.getElementById(id).classList.remove('hidden');
+    }
+  }
+
+  function fxLabel(k, v){
+    var cls = v > 0 ? 'up-' + k : 'down-' + k;
+    return '<span class="fx ' + cls + '">' + (v > 0 ? '+' : '') + v + ' ' + meta.gaugeNames[k].slice(0, 4) + '</span>';
+  }
+
+  function applyFx(fx){
+    if (!fx) return 0;
+    var delta = 0;
+    Object.keys(fx).forEach(function(k){
+      var before = S.gauges[k];
+      S.gauges[k] = Math.max(meta.gaugeMin, Math.min(meta.gaugeMax, before + fx[k]));
+      delta += S.gauges[k] - before;
+    });
+    return delta;
+  }
+
+  function render(nodeId){
+    var node = byId[nodeId];
+    S.node = nodeId;
+    S.done = (node.type === 'end');
+    saveState();
+    drawGauges();
+
+    if (node.type === 'end') {
+      show('ending');
+      document.getElementById('end-title').textContent = node.ending;
+      document.getElementById('end-flavor').textContent = node.flavor;
+      document.getElementById('end-recap').textContent =
+        'RÉPUTATION ' + S.gauges.rep + '/10 · CACHET ' + S.gauges.cachet + '/10 · SOUVENIRS ' + S.gauges.souv + '/10';
+      arp([523, 659, 784, 1047], 120, 0.14);
+      return;
+    }
+
+    show('game');
+    var choicesBox = document.getElementById('choices');
+    choicesBox.innerHTML = '';
+    typeText(document.getElementById('text'), node.text, function(){
+      node.choices.forEach(function(ch){
+        var b = document.createElement('button');
+        var label = ch.label;
+        if (ch.fx) {
+          Object.keys(ch.fx).forEach(function(k){ label += ' ' + fxLabel(k, ch.fx[k]); });
+        }
+        b.innerHTML = '▸ ' + label.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+        b.addEventListener('click', function(ev){
+          ev.stopPropagation();
+          beep(880, 0.07);
+          var d = applyFx(ch.fx);
+          if (d > 0) arp([988, 1319], 90, 0.09);
+          else if (d < 0) beep(196, 0.16);
+          setTimeout(function(){ render(ch.to); }, 180);
+        });
+        choicesBox.appendChild(b);
+      });
+    });
+  }
+
+  // ---------- Titre ----------
+  function goTitle(){
+    S = loadState();
+    show('title');
+    var btnStart = document.getElementById('btn-start');
+    var btnResume = document.getElementById('btn-resume');
+    if (S && S.done) {
+      btnStart.textContent = '⟳ REJOUER L\'ÉPISODE';
+      btnResume.classList.add('hidden');
+    } else if (S) {
+      btnStart.textContent = '⟳ RECOMMENCER';
+      btnResume.classList.remove('hidden');
+    } else {
+      btnStart.textContent = '▶ NOUVELLE PARTIE';
+      btnResume.classList.add('hidden');
+    }
+  }
+  document.getElementById('btn-start').addEventListener('click', function(){
+    beep(523, 0.1);
+    S = freshState();
+    clearState();
+    render(meta.start);
+  });
+  document.getElementById('btn-resume').addEventListener('click', function(){
+    beep(659, 0.1);
+    S = loadState() || freshState();
+    render(S.node);
+  });
+  document.getElementById('btn-replay').addEventListener('click', function(){
+    beep(523, 0.1);
+    S = freshState();
+    clearState();
+    render(meta.start);
+  });
+  document.getElementById('btn-menu').addEventListener('click', function(){
+    beep(440, 0.08);
+    goTitle();
+  });
+
+  goTitle();
+})();
+</script>
+</body>
+</html>
