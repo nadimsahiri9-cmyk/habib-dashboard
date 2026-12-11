@@ -567,6 +567,283 @@ console.log('— hooks UI (inspection du HTML) —');
   check('rafraîchissement 1s (setInterval tick)', html.includes('setInterval'));
 }
 
+
+/* ================================================================
+   P2 — boutique, quêtes quotidiennes, stade Légende, save v2
+   La logique pure P2 est exposée via globalThis.T depuis le bloc
+   ENGINE (piège connu : une eval()/new Function ne fait pas remonter
+   les const hors du scope d'évaluation, d'où l'objet T explicite).
+   ================================================================ */
+const T = globalThis.T;
+
+console.log('— P2 : exposition globalThis.T —');
+check('bloc logique pure exposé via globalThis.T', !!T && typeof T === 'object');
+check('T.loadSave disponible (piège eval/const contourné)', typeof T.loadSave === 'function');
+check('T expose boutique, quêtes et migration', ['shopBuy', 'ensureQuests', 'claimQuests', 'getShopEffects', 'migrateV1ToV2'].every(k => typeof T[k] === 'function'));
+
+console.log('— P2 : migration v1 → v2 —');
+{
+  const v1 = { v: 1, born: T0 - 3 * H, last: T0 - H, name: 'GrosMbappe', stats: { faim: 63.5, proprete: 40, energie: 91, humeur: 12 }, respect: 47.5, sleeping: true, bancUntil: T0 + 60000, cd: { eat: T0 - 1000, care: 0, flow: 0 }, nextEvent: T0 + 12345, bestFlow: 88, flowTaps: 12, eatCount: 9, flowCount: 4, washCount: 2, careCount: 6, eventCount: 3, stageSeen: 2 };
+  const m = T.migrateV1ToV2(v1, T0);
+  check('migration : born conservé', m.born === T0 - 3 * H);
+  check('migration : last conservé', m.last === T0 - H);
+  check('migration : nom conservé', m.name === 'GrosMbappe');
+  check('migration : 4 stats conservées', m.stats.faim === 63.5 && m.stats.proprete === 40 && m.stats.energie === 91 && m.stats.humeur === 12);
+  check('migration : respect conservé', m.respect === 47.5);
+  check('migration : stageSeen conservé', m.stageSeen === 2);
+  check('migration : compteurs conservés', m.eatCount === 9 && m.flowCount === 4 && m.washCount === 2 && m.careCount === 6 && m.eventCount === 3);
+  check('migration : bestFlow/flowTaps conservés', m.bestFlow === 88 && m.flowTaps === 12);
+  check('migration : sleeping/banc/cd conservés', m.sleeping === true && m.bancUntil === T0 + 60000 && m.cd.eat === T0 - 1000);
+  check('migration : nextEvent conservé', m.nextEvent === T0 + 12345);
+  check('migration : champ shop ajouté vide', Array.isArray(m.shop) && m.shop.length === 0);
+  check('migration : bancCount ajouté', m.bancCount === 0);
+  check('migration : champ quests présent', 'quests' in m);
+  const ms = T.migrateV1ToV2(JSON.stringify(v1), T0);
+  check('migration : accepte une chaîne JSON brute', ms.respect === 47.5 && ms.stats.faim === 63.5);
+  check('migration : JSON cassé → état frais sans crash', T.migrateV1ToV2('{cassé', T0).stats.faim === 80);
+  check('migration : respect négatif rejeté', T.migrateV1ToV2({ v: 1, respect: -5 }, T0).respect === 0);
+  check('migration : stats hors bornes clampées', T.migrateV1ToV2({ v: 1, stats: { faim: 150 } }, T0).stats.faim === 100);
+  check('migration : proprete négative clampée', T.migrateV1ToV2({ v: 1, stats: { proprete: -9 } }, T0).stats.proprete === 0);
+}
+{
+  const m = T.migrateV1ToV2({ v: 1, shop: ['thermos', 'nawak', 'thermos', 'savon'] }, T0);
+  check('migration : boutique inconnue filtrée', m.shop.length === 2 && m.shop.indexOf('nawak') === -1);
+  check('migration : doublons de boutique dédupliqués', m.shop.indexOf('thermos') === m.shop.lastIndexOf('thermos'));
+}
+{
+  const goodQ = { date: T.utcDateKey(T0), slots: [{ id: 'flows', target: 2, start: 3 }, { id: 'plats', target: 3, start: 0 }, { id: 'douches', target: 1, start: 1 }], claimed: true };
+  const m = T.migrateV1ToV2({ v: 1, quests: goodQ }, T0);
+  check('migration : quêtes valides conservées', m.quests && m.quests.date === goodQ.date && m.quests.claimed === true && m.quests.slots.length === 3 && m.quests.slots[0].start === 3);
+  const badQ = { date: 'nawak', slots: [{ id: 'flows' }] };
+  check('migration : quêtes pourries remises à zéro', T.migrateV1ToV2({ v: 1, quests: badQ }, T0).quests === null);
+  const dupQ = { date: T.utcDateKey(T0), slots: [{ id: 'flows', target: 2, start: 0 }, { id: 'flows', target: 2, start: 0 }, { id: 'plats', target: 2, start: 0 }] };
+  check('migration : quêtes en doublon reset', T.migrateV1ToV2({ v: 1, quests: dupQ }, T0).quests === null);
+}
+{
+  const m = T.migrateV1ToV2({ v: 1, bancCount: -4, stageSeen: 9 }, T0);
+  check('migration : bancCount négatif ramené à 0', m.bancCount === 0);
+  check('migration : stageSeen clampé 0..3', m.stageSeen === 3);
+}
+
+console.log('— P2 : boutique de l\'avenue —');
+{
+  check('boutique : 8 items', T.SHOP.length === 8);
+  check('boutique : ids uniques', new Set(T.SHOP.map(i => i.id)).size === 8);
+  check('boutique : prix strictement croissants', T.SHOP.every((it, i) => i === 0 || T.SHOP[i - 1].price < it.price));
+  check('boutique : labels et descriptions non vides', T.SHOP.every(it => typeof it.label === 'string' && it.label.length >= 3 && typeof it.desc === 'string' && it.desc.length >= 3));
+}
+{
+  const eff = T.getShopEffects(fresh());
+  check('effets : neutres sans achat', eff.faimDecay === 1 && eff.propRegen === 0 && eff.flowMult === 1 && eff.eventRespect === 0 && eff.sleepEner === 0 && eff.careBonus === 0 && eff.bancBonus === 0 && eff.decayMult === 1);
+}
+{
+  const s = fresh();
+  s.respect = 10;
+  const r = T.shopBuy(s, T0, 'thermos');
+  check('achat : solde insuffisant refusé', r.ok === false);
+  check('achat : respect intact après refus', s.respect === 10 && Array.isArray(s.shop) && s.shop.length === 0);
+}
+{
+  const s = fresh();
+  s.respect = 20;
+  const r = T.shopBuy(s, T0, 'thermos');
+  check('achat : thermos acheté', r.ok === true);
+  check('achat : respect déduit (20 - 15)', s.respect === 5);
+  check('achat : thermos possédé', s.shop.indexOf('thermos') !== -1);
+  const r2 = T.shopBuy(s, T0, 'thermos');
+  check('achat : pas deux fois le même item', r2.ok === false && s.respect === 5);
+  check('achat : item inconnu refusé', T.shopBuy(s, T0, 'lambo').ok === false);
+}
+{
+  const s = fresh();
+  s.respect = 15;
+  delete s.shop;
+  const r = T.shopBuy(s, T0, 'thermos');
+  check('achat : champ shop absent recréé proprement', r.ok === true && Array.isArray(s.shop) && s.shop.length === 1);
+}
+{
+  const s = fresh(); s.respect = 100;
+  T.shopBuy(s, T0, 'thermos');
+  E.applyTime(s, T0 + H);
+  check('thermos : faim -4.8/h au lieu de -6', Math.abs(s.stats.faim - 75.2) < 1e-9);
+}
+{
+  const s = fresh(); s.respect = 100;
+  T.shopBuy(s, T0, 'savon');
+  E.applyTime(s, T0 + H);
+  check('savon : propreté -0.5/h au lieu de -2.5', Math.abs(s.stats.proprete - 79.5) < 1e-9);
+}
+{
+  const s = fresh(); s.shop = ['enceinte'];
+  const r = E.cracherFlow(s, T0, 8);
+  check('enceinte : flow gain x1.5 (+7.2)', r.ok === true && Math.abs(r.gain - 7.2) < 1e-9 && Math.abs(s.respect - 7.2) < 1e-9);
+}
+{
+  const s = fresh(); s.shop = ['platine'];
+  E.fireEvent(s, T0, 'rappeur');
+  check('platine : rappeur 3+1 = 4 respect', s.respect === 4);
+  E.fireEvent(s, T0 + 1, 'police');
+  check('platine : même contrôle de police rapporte +1', s.respect === 5);
+}
+{
+  const s = fresh(); s.respect = 100; s.sleeping = true;
+  T.shopBuy(s, T0, 'canape');
+  E.applyTime(s, T0 + H);
+  check('canapé : dodo récupère +18/h', Math.abs(s.stats.energie - 98) < 1e-9);
+}
+{
+  const s = fresh(); s.shop = ['veste'];
+  E.caresser(s, T0);
+  check('veste : caresse +13 humeur', s.stats.humeur === 83);
+}
+{
+  const s = fresh(); s.shop = ['scoot'];
+  E.toggleBanc(s, T0);
+  E.applyTime(s, T0 + 5 * 60000);
+  check('scoot : banc +18/h humeur', Math.abs(s.stats.humeur - (70 + 18 * (5 / 60))) < 1e-9);
+}
+{
+  const s = fresh(); s.shop = ['studio'];
+  E.applyTime(s, T0 + H);
+  check('studio : decay x0.8 sur toutes les jauges', Math.abs(s.stats.faim - 75.2) < 1e-9 && Math.abs(s.stats.proprete - 78) < 1e-9 && Math.abs(s.stats.humeur - 67.2) < 1e-9 && Math.abs(s.stats.energie - 76) < 1e-9);
+}
+{
+  const s = fresh(); s.shop = ['thermos', 'studio'];
+  E.applyTime(s, T0 + H);
+  check('thermos + studio : faim x0.64 (-3.84/h)', Math.abs(s.stats.faim - (80 - 3.84)) < 1e-9);
+}
+{
+  const s = fresh(); s.respect = 250;
+  T.shopBuy(s, T0, 'thermos');
+  const loaded = E.loadSave(E.saveState(s), T0);
+  check('boutique : achat survit au round-trip save', loaded.state.shop.indexOf('thermos') !== -1 && T.getShopEffects(loaded.state).faimDecay === 0.8);
+  check('boutique : message d\'achat non vide', typeof T.shopBuy(fresh(), T0, 'thermos').msg === 'string' && T.shopBuy(fresh(), T0, 'thermos').msg.length >= 5);
+}
+
+console.log('— P2 : quêtes quotidiennes —');
+{
+  check('clé de date UTC', T.utcDateKey(Date.UTC(2026, 11, 11, 14, 30)) === '2026-12-11');
+  check('reset minuit UTC : 23h59 encore hier', T.utcDateKey(Date.UTC(2026, 11, 11, 23, 59, 59)) === '2026-12-11');
+  check('reset minuit UTC : 00h00 nouveau jour', T.utcDateKey(Date.UTC(2026, 11, 12, 0, 0, 0)) === '2026-12-12');
+}
+{
+  const a = T.questsForDate('2026-12-11'), b = T.questsForDate('2026-12-11');
+  check('rotation : déterministe pour une date donnée', JSON.stringify(a) === JSON.stringify(b));
+  check('rotation : 3 quêtes distinctes', a.length === 3 && new Set(a.map(q => q.id)).size === 3);
+  check('rotation : ids valides du pool', a.every(q => T.questDef(q.id)));
+  check('rotation : cibles dans les bornes du pool', a.every(q => T.questDef(q.id).targets.indexOf(q.target) !== -1));
+  const c = T.questsForDate('2027-01-01');
+  check('rotation : 3 quêtes valides pour une autre date', c.length === 3 && new Set(c.map(q => q.id)).size === 3);
+  check('rotation : cibles entières positives', a.every(q => Number.isInteger(q.target) && q.target >= 1));
+}
+{
+  const s = fresh(T0);
+  T.ensureQuests(s, T0);
+  check('ensureQuests : génère les quêtes du jour', s.quests && s.quests.date === T.utcDateKey(T0) && s.quests.slots.length === 3 && s.quests.claimed === false);
+}
+{
+  const s = fresh(T0);
+  s.flowCount = 7;
+  s.quests = { date: T.utcDateKey(T0), slots: [{ id: 'flows', target: 2, start: 7 }, { id: 'plats', target: 2, start: 0 }, { id: 'douches', target: 1, start: 0 }], claimed: false };
+  const slot = s.quests.slots[0];
+  check('progression : baseline exclut les compteurs passés', T.questProgress(s, slot) === 0);
+  E.cracherFlow(s, T0, 0);
+  check('progression : un flow comptabilisé', T.questProgress(s, slot) === 1);
+  E.cracherFlow(s, T0 + E.FLOW_CD, 0);
+  check('progression : quête au target', T.questProgress(s, slot) === 2);
+  check('quêtes pas prêtes tant que les 3 ne sont pas finies', T.questsReady(s, T0) === false);
+  check('questProgress jamais négatif', T.questProgress(s, { id: 'flows', target: 2, start: 100 }) === 0);
+}
+{
+  const s = fresh(T0);
+  s.quests = { date: T.utcDateKey(T0), slots: [{ id: 'flows', target: 1, start: 0 }, { id: 'plats', target: 2, start: 0 }, { id: 'douches', target: 1, start: 0 }], claimed: false };
+  const r = T.claimQuests(s, T0);
+  check('réclamation : refusée si pas terminé', r.ok === false && s.quests.claimed === false);
+  E.cracherFlow(s, T0, 0);
+  E.feed(s, T0 + E.FLOW_CD, 'kebab');
+  E.feed(s, T0 + E.FLOW_CD + E.EAT_CD, 'kebab');
+  E.wash(s, T0 + E.FLOW_CD + 2 * E.EAT_CD);
+  check('réclamation : prête après les 3 quêtes', T.questsReady(s, T0) === true);
+  const r2 = T.claimQuests(s, T0);
+  check('réclamation : bonus respect une fois par jour', r2.ok === true && s.quests.claimed === true && s.respect === T.QUEST_BONUS);
+  const r3 = T.claimQuests(s, T0);
+  check('réclamation : pas deux fois le bonus', r3.ok === false && s.respect === T.QUEST_BONUS);
+}
+{
+  const s = fresh(T0);
+  s.flowCount = 3;
+  s.quests = { date: '2026-12-10', slots: [{ id: 'flows', target: 2, start: 0 }, { id: 'plats', target: 2, start: 0 }, { id: 'douches', target: 1, start: 0 }], claimed: true };
+  T.ensureQuests(s, T0);
+  check('reset jour : date mise à jour', s.quests.date === T.utcDateKey(T0));
+  check('reset jour : claimed remis à zéro', s.quests.claimed === false);
+  check('reset jour : baseline reprise sur compteurs actuels', T.questProgress(s, s.quests.slots.find(sl => sl.id === 'flows')) === 0);
+  check('reset jour : nouveaux slots valides', s.quests.slots.length === 3 && new Set(s.quests.slots.map(q => q.id)).size === 3);
+}
+{
+  const s = fresh(T0);
+  s.quests = { date: T.utcDateKey(T0), slots: [{ id: 'flows', target: 1, start: 0 }, { id: 'plats', target: 1, start: 0 }, { id: 'douches', target: 1, start: 0 }], claimed: false };
+  E.cracherFlow(s, T0, 0);
+  E.feed(s, T0 + E.FLOW_CD, 'kebab');
+  E.wash(s, T0 + E.FLOW_CD + E.EAT_CD);
+  T.ensureQuests(s, T0 + 60000); // même jour : pas de reset
+  check('ensureQuests : même jour, quêtes intactes', s.quests.date === T.utcDateKey(T0) && T.questProgress(s, s.quests.slots[0]) === 1);
+  check('questLabel produit un texte lisible', T.questLabel('flows', 3).indexOf('3') !== -1 && T.questLabel('nawak', 2) === 'Quête inconnue');
+  const s2 = fresh(T0);
+  E.tick(s2, T0, rngSeq([0.5]));
+  check('tick : quêtes générées au passage', s2.quests && s2.quests.date === T.utcDateKey(T0));
+}
+
+console.log('— P2 : stade Légende du 9-3 —');
+{
+  check('STAGES_ALL : 4 stades', T.STAGES_ALL.length === 4);
+  check('stade 4 : Légende du 9-3', T.STAGES_ALL[3] === 'Légende du 9-3');
+  const s = fresh();
+  s.born = T0 - 10 * 24 * H;
+  s.respect = 200;
+  check('stade 4 : 10 jours + 200 respect', E.getStage(s, T0) === 3);
+  s.respect = 199.9;
+  check('stade 4 : seuil strict (199.9 → stade 2)', E.getStage(s, T0) === 2);
+  s.respect = 250;
+  s.born = T0 - 10 * 24 * H + H;
+  check('stade 4 : 9 jours et 23h, pas assez', E.getStage(s, T0) === 2);
+  s.born = T0 - 12 * 24 * H;
+  s.respect = 60;
+  check('stade 4 : 12 jours mais respect 60 → stade 2', E.getStage(s, T0) === 2);
+}
+{
+  check('lignes Légende : au moins 3', T.LEGEND_LINES.length >= 3);
+  check('lignes Légende non vides et distinctes', new Set(T.LEGEND_LINES).size === T.LEGEND_LINES.length && T.LEGEND_LINES.every(l => typeof l === 'string' && l.length >= 3));
+  check('lignes Légende différentes des autres stades', T.LEGEND_LINES.every(l => !E.STAGE_LINES.includes(l)));
+  const s = fresh();
+  s.born = T0 - 12 * 24 * H;
+  s.respect = 250;
+  const d = E.getDialogue(s, T0, rngSeq([0.99]));
+  check('dialogue : le stade Légende parle ses propres lignes', T.LEGEND_LINES.includes(d));
+  const d2 = E.getDialogue(s, T0, rngSeq([0.2, 0.5]));
+  check('dialogue : humeur habituelle sinon', E.DIALOGUES.content.includes(d2) || T.LEGEND_LINES.includes(d2) || E.STAGE_LINES.includes(d2));
+}
+{
+  const s = fresh();
+  s.born = T0 - 12 * 24 * H;
+  s.respect = 250;
+  s.stageSeen = 0;
+  const res = E.tick(s, T0, rngSeq([0.5]));
+  const ev = res.events.find(e => e.id === 'evolution');
+  check('évolution : event vers la Légende', !!ev);
+  check('évolution : message cite la Légende du 9-3', ev.msg.indexOf('Légende du 9-3') !== -1);
+  check('stageSeen 3 persiste au round-trip', E.loadSave(E.saveState(s), T0).state.stageSeen === 3);
+}
+
+console.log('— P2 : hooks UI —');
+check('panneau Boutique présent', html.includes('BOUTIQUE DE L\'AVENUE') && html.includes('id="shopList"'));
+check('panneau Quêtes présent', html.includes('QUÊTES DU JOUR') && html.includes('id="questList"'));
+check('bouton réclamation présent', html.includes('id="btnClaim"'));
+check('clé de save v2 utilisée', html.includes('wesh_pet_save_v2'));
+check('lecture de secours v1 pour migration', html.includes('localStorage.getItem(SAVE_KEY)'));
+check('ancienne clé nettoyée après migration', html.includes('localStorage.removeItem(SAVE_KEY)'));
+check('bips WebAudio synthétisés (pas de fichier audio)', html.includes('AudioContext') && !html.includes('.mp3') && !html.includes('audio>'));
+check('globalThis.T exposé dans l\'engine', html.includes('globalThis.T'));
+check('zéro ressource externe hors GoatCounter (recheck P2)', [...html.matchAll(/(?:src|href)="(https?:\/\/[^"]+)"/g)].map(x => x[1]).every(u => u.includes('goatcounter') || u.includes('gc.zgo.at')));
 console.log('');
 console.log('================================');
 console.log(passed + ' tests verts, ' + failed + ' rouges');

@@ -46,6 +46,19 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #cosmetics{display:flex;gap:6px;justify-content:center;min-height:22px;margin-top:4px}
 .cosbadge{font-size:10px;padding:2px 8px;border-radius:6px;background:var(--panel2);color:var(--dim);border:1px solid var(--panel2)}
 .cosbadge.on{color:var(--gold);border-color:var(--gold)}
+/* P2 : boutique & quêtes */
+.shopitem{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel2);border-radius:8px;padding:8px 10px;margin-bottom:6px}
+.sinfo{flex:1;min-width:0}
+.slabel{display:block;font-size:12px;font-weight:bold;color:var(--gold)}
+.sdesc{display:block;font-size:10px;color:var(--dim);line-height:1.3}
+.shopitem button{font-size:11px;padding:10px;white-space:nowrap}
+.btn-buy{background:var(--gold)}
+.btn-owned{background:var(--dkgreen);color:var(--lime);border:1px solid var(--lime)}
+.questitem{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--panel2);border-radius:8px;padding:9px 10px;margin-bottom:6px;font-size:12px}
+.qlabel{flex:1;min-width:0;padding-right:4px}
+.qprog{color:var(--accent);font-weight:bold;white-space:nowrap}
+.qdone{color:var(--lime);font-weight:bold;white-space:nowrap}
+.btn-claim{background:var(--gold);width:100%;letter-spacing:1px;margin-top:2px}
 #eventBanner{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--accent);color:var(--dkgreen);padding:7px 14px;border-radius:8px;font-weight:bold;font-size:12px;z-index:97;animation:pop .3s;max-width:92%;text-align:center}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--lime);color:var(--dkgreen);padding:8px 16px;border-radius:8px;font-weight:bold;font-size:13px;z-index:99;animation:pop .3s;max-width:90%;text-align:center}
 .hidden{display:none !important}
@@ -97,6 +110,17 @@ footer{text-align:center;font-size:10px;color:var(--dim);margin-top:10px}
 </div>
 
 <div class="section">
+  <h2 style="font-size:12px;color:var(--gold);letter-spacing:1px;margin-bottom:6px">BOUTIQUE DE L'AVENUE</h2>
+  <div id="shopList"></div>
+</div>
+
+<div class="section">
+  <h2 style="font-size:12px;color:var(--gold);letter-spacing:1px;margin-bottom:6px">QUÊTES DU JOUR</h2>
+  <div id="questList"></div>
+  <button class="btn-claim" id="btnClaim">RÉCLAMER LE BONUS</button>
+</div>
+
+<div class="section">
   <h2 style="font-size:12px;color:var(--sky);letter-spacing:1px;margin-bottom:6px">JOURNAL DU QUARTIER</h2>
   <div id="log"></div>
 </div>
@@ -131,6 +155,33 @@ const COSMETICS = [
   { id: 'chaine',    label: 'Chaîne dorée',  respect: 60 }
 ];
 
+/* ---------- P2 : boutique de l'avenue ---------- */
+/* Slot de stockage v2. Le schema de base (VERSION=1) est conserve : la v2 est
+   la meme save, stockee sous une nouvelle cle et enrichie des champs
+   shop/quests (migration v1 vers v2 sans perte). */
+const SAVE_KEY_V2 = 'wesh_pet_save_v2';
+
+const SHOP = [
+  { id: 'thermos',  label: 'Thermos de mamie',   price: 15,  desc: 'La faim descend 20% moins vite.' },
+  { id: 'savon',    label: 'Savon de Marseille', price: 25,  desc: 'Propreté passive +2 par heure.' },
+  { id: 'enceinte', label: 'Caisse de son',      price: 40,  desc: 'Le flow rapporte 50% de respect en plus.' },
+  { id: 'platine',  label: 'Chaîne platine',     price: 60,  desc: '+1 respect à chaque événement du quartier.' },
+  { id: 'canape',   label: 'Canapé d\'invité',   price: 90,  desc: 'Le dodo récupère +4 énergie par heure.' },
+  { id: 'veste',    label: 'Veste en cuir',      price: 130, desc: 'Les caresses rapportent +3 humeur en plus.' },
+  { id: 'scoot',    label: 'Scoot du cousin',    price: 180, desc: 'Au banc : +8 humeur par heure en plus.' },
+  { id: 'studio',   label: 'Studio au 9-3',      price: 250, desc: 'Toutes les jauges tombent 20% moins vite.' }
+];
+
+/* ---------- P2 : quêtes quotidiennes ---------- */
+const QUEST_BONUS = 15;
+const QUEST_POOL = [
+  { id: 'plats',    label: function (n) { return 'Nourris-le ' + n + ' fois'; },                       counter: 'eatCount',  targets: [2, 3, 4] },
+  { id: 'flows',    label: function (n) { return 'Crache ' + n + ' flows'; },                          counter: 'flowCount', targets: [1, 2, 3] },
+  { id: 'douches',  label: function (n) { return 'File ' + n + ' douchette' + (n > 1 ? 's' : ''); },   counter: 'washCount', targets: [1, 2] },
+  { id: 'caresses', label: function (n) { return n + ' caresse' + (n > 1 ? 's' : '') + ' en règle'; }, counter: 'careCount', targets: [3, 5] },
+  { id: 'banc',     label: function (n) { return n + ' tour' + (n > 1 ? 's' : '') + ' au banc'; },     counter: 'bancCount', targets: [1, 2] }
+];
+
 const RATES = {
   awake:  { faim: -6,   proprete: -2.5, humeur: -3.5, energie: -5 },
   asleep: { faim: -1.5, proprete: -0.5, humeur: -0.5, energie: 14 },
@@ -159,9 +210,85 @@ const STAGE_LINES = [
   'Gros de la Zone. On s\'incline quand je passe.'
 ];
 
+/* P2 : 4e stade */
+const STAGE_LEGEND = 'Légende du 9-3';
+const STAGES_ALL = STAGES.concat([STAGE_LEGEND]);
+const LEGEND_LINES = [
+  'Légende du 9-3. Les ratons s\'inclinent.',
+  'Ils font des vidéos sur moi maintenant.',
+  'Même la police me salue. Peace.',
+  'Du Petit Wesh à la Légende. Quelle carrière.',
+  'On m\'annonce pas, on me présente.'
+];
+
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 function num(v, def) { const n = Number(v); return (typeof n === 'number' && isFinite(n)) ? n : def; }
 function str(v, def) { return (typeof v === 'string' && v.length) ? v : def; }
+
+/* ---------- P2 : helpers purs ---------- */
+function questDef(id) {
+  for (let i = 0; i < QUEST_POOL.length; i++) if (QUEST_POOL[i].id === id) return QUEST_POOL[i];
+  return null;
+}
+function questLabel(id, n) {
+  const d = questDef(id);
+  return d ? d.label(Math.max(1, Math.floor(num(n, 1)))) : 'Quête inconnue';
+}
+function getShopEffects(state) {
+  const owned = (state && Array.isArray(state.shop)) ? state.shop : [];
+  const has = function (id) { return owned.indexOf(id) !== -1; };
+  return {
+    faimDecay: has('thermos') ? 0.8 : 1,
+    propRegen: has('savon') ? 2 : 0,
+    flowMult: has('enceinte') ? 1.5 : 1,
+    eventRespect: has('platine') ? 1 : 0,
+    sleepEner: has('canape') ? 4 : 0,
+    careBonus: has('veste') ? 3 : 0,
+    bancBonus: has('scoot') ? 8 : 0,
+    decayMult: has('studio') ? 0.8 : 1
+  };
+}
+function shopBuy(state, now, id) {
+  const item = SHOP.filter(function (it) { return it.id === id; })[0];
+  if (!item) return { ok: false, msg: 'Article inconnu, même le vendeur ne sait pas ce que c\'est.' };
+  if (!Array.isArray(state.shop)) state.shop = [];
+  if (state.shop.indexOf(id) !== -1) return { ok: false, msg: item.label + ' est déjà dans la collection.' };
+  if (state.respect < item.price) return { ok: false, msg: 'Il te manque du respect : ' + item.price + ' requis.' };
+  state.respect -= item.price;
+  state.shop.push(id);
+  return { ok: true, msg: item.label + ' acheté ! ' + item.desc };
+}
+function utcDateKey(ts) {
+  const d = new Date(ts);
+  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+}
+function hashSeed(s) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h;
+}
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function questsForDate(dateKey) {
+  const rng = mulberry32(hashSeed('wesh-quests-' + dateKey));
+  const pool = QUEST_POOL.slice();
+  const slots = [];
+  while (slots.length < 3 && pool.length > 0) {
+    const def = pool.splice(Math.floor(rng() * pool.length), 1)[0];
+    slots.push({ id: def.id, target: def.targets[Math.floor(rng() * def.targets.length)], start: 0 });
+  }
+  return slots;
+}
 
 function defaultState(now) {
   return {
@@ -181,8 +308,11 @@ function defaultState(now) {
     flowCount: 0,
     washCount: 0,
     careCount: 0,
+    bancCount: 0,
     eventCount: 0,
-    stageSeen: 0
+    stageSeen: 0,
+    shop: [],
+    quests: null
   };
 }
 
@@ -200,6 +330,25 @@ function loadSave(raw, now) {
   const cdIn = (data.cd && typeof data.cd === 'object') ? data.cd : {};
   const cd = {};
   for (const k of ['eat', 'care', 'flow']) cd[k] = Math.max(0, num(cdIn[k], 0));
+  // P2 : normalisation de la boutique (ids valides uniquement, dedoublonnee)
+  const validIds = SHOP.map(function (it) { return it.id; });
+  const shopIn = Array.isArray(data.shop) ? data.shop : [];
+  const shop = validIds.filter(function (id) { return shopIn.indexOf(id) !== -1; });
+  // P2 : normalisation des quetes (structure stricte, sinon null et regenerees)
+  let quests = null;
+  const qIn = data.quests;
+  if (qIn && typeof qIn === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(str(qIn.date, '')) && Array.isArray(qIn.slots) && qIn.slots.length === 3) {
+    const seenQ = {};
+    const slots = [];
+    for (const sl of qIn.slots) {
+      const def = questDef(sl ? sl.id : null);
+      const target = Math.floor(num(sl ? sl.target : 0, 0));
+      if (!def || seenQ[def.id] || def.targets.indexOf(target) === -1) { slots.length = 0; break; }
+      seenQ[def.id] = true;
+      slots.push({ id: def.id, target: target, start: Math.max(0, Math.floor(num(sl.start, 0))) });
+    }
+    if (slots.length === 3) quests = { date: str(qIn.date, ''), slots: slots, claimed: !!qIn.claimed };
+  }
   const state = {
     v: VERSION,
     born: Math.max(0, num(data.born, d.born)),
@@ -222,8 +371,11 @@ function loadSave(raw, now) {
     flowCount: Math.max(0, num(data.flowCount, 0)),
     washCount: Math.max(0, num(data.washCount, 0)),
     careCount: Math.max(0, num(data.careCount, 0)),
+    bancCount: Math.max(0, Math.floor(num(data.bancCount, 0))),
     eventCount: Math.max(0, num(data.eventCount, 0)),
-    stageSeen: clamp(num(data.stageSeen, 0), 0, 2)
+    stageSeen: clamp(num(data.stageSeen, 0), 0, 3),
+    shop: shop,
+    quests: quests
   };
   return { state: state, fresh: false, migrated: data.v !== VERSION };
 }
@@ -244,6 +396,7 @@ function getMood(state) {
 
 function getStage(state, now) {
   const days = (now - state.born) / 86400000;
+  if (days >= 10 && state.respect >= 200) return 3; // P2 : Légende du 9-3
   if (days >= 5 && state.respect >= 60) return 2;
   if (days >= 2 && state.respect >= 20) return 1;
   return 0;
@@ -269,10 +422,12 @@ function applyTime(state, now) {
     if (state.bancUntil && now >= state.bancUntil) state.bancUntil = 0;
     rates = (state.bancUntil && now < state.bancUntil) ? RATES.banc : RATES.awake;
   }
-  s.faim = clamp(s.faim + rates.faim * h, 0, 100);
-  s.proprete = clamp(s.proprete + rates.proprete * h, 0, 100);
-  s.humeur = clamp(s.humeur + rates.humeur * h, 0, 100);
-  s.energie = clamp(s.energie + rates.energie * h, 0, 100);
+  const eff = getShopEffects(state);
+  const dm = eff.decayMult;
+  s.faim = clamp(s.faim + rates.faim * eff.faimDecay * dm * h, 0, 100);
+  s.proprete = clamp(s.proprete + (rates.proprete * dm + eff.propRegen) * h, 0, 100);
+  s.humeur = clamp(s.humeur + (rates.humeur * dm + (rates === RATES.banc ? eff.bancBonus : 0)) * h, 0, 100);
+  s.energie = clamp(s.energie + ((rates.energie + (state.sleeping ? eff.sleepEner : 0)) * dm) * h, 0, 100);
   if (state.sleeping && (s.energie >= 100 || s.faim <= 0)) {
     state.sleeping = false;
     return { elapsed: dt, wokeUp: true, reason: s.faim <= 0 ? 'faim' : 'energie' };
@@ -329,7 +484,8 @@ function caresser(state, now) {
   if (state.sleeping) return { ok: false, msg: 'Il dort. Le caresser serait weird.' };
   if (!cdOk(state, now, 'care', CARE_CD)) return { ok: false, msg: 'Il a assez été câliné pour l\'instant.' };
   const s = state.stats;
-  s.humeur = clamp(s.humeur + (s.humeur > 90 ? 3 : 10), 0, 100);
+  const eff = getShopEffects(state);
+  s.humeur = clamp(s.humeur + (s.humeur > 90 ? 3 : 10) + eff.careBonus, 0, 100);
   s.energie = clamp(s.energie + 2, 0, 100);
   setCd(state, now, 'care');
   state.careCount = (state.careCount || 0) + 1;
@@ -345,7 +501,7 @@ function cracherFlow(state, now, taps) {
   if (state.sleeping) return { ok: false, msg: 'Raper en dormant, c\'est du somnambulisme. Non.' };
   if (!cdOk(state, now, 'flow', FLOW_CD)) return { ok: false, msg: 'Ta gorge est sèche, respire un coup.' };
   const score = flowScore(taps);
-  const gain = score / 20;
+  const gain = (score / 20) * getShopEffects(state).flowMult;
   state.respect += gain;
   if (score > (state.bestFlow || 0)) state.bestFlow = score;
   setCd(state, now, 'flow');
@@ -364,6 +520,7 @@ function toggleBanc(state, now) {
     return { ok: true, msg: 'Tu quittes le banc. Retour dans la turbulence.' };
   }
   state.bancUntil = now + BANC_MS;
+  state.bancCount = (state.bancCount || 0) + 1;
   return { ok: true, msg: 'Installé au banc. Ça fait du bien de rien faire.' };
 }
 
@@ -383,6 +540,7 @@ function fireEvent(state, now, id) {
   const ev = EVENTS[id];
   if (!ev) return { id: 'rien', msg: 'Il ne se passe rien. C\'est bien aussi.' };
   state.eventCount = (state.eventCount || 0) + 1;
+  const eff = getShopEffects(state);
   switch (id) {
     case 'kebabier': state.stats.faim = clamp(state.stats.faim + 25, 0, 100); break;
     case 'pluie': state.stats.proprete = clamp(state.stats.proprete + 15, 0, 100); break;
@@ -393,7 +551,55 @@ function fireEvent(state, now, id) {
     case 'rappeur': state.respect += 3; break;
     case 'police': break; // le pet se cache, rien ne bouge
   }
+  if (eff.eventRespect) state.respect += eff.eventRespect; // P2 : chaîne platine
   return { id: id, msg: ev.msg };
+}
+
+/* ---------- P2 : quêtes — progression & réclamation ---------- */
+function ensureQuests(state, now) {
+  const key = utcDateKey(now);
+  if (state.quests && state.quests.date === key && Array.isArray(state.quests.slots) && state.quests.slots.length === 3) {
+    return state.quests;
+  }
+  const starts = {};
+  for (const def of QUEST_POOL) starts[def.id] = Math.max(0, Math.floor(num(state ? state[def.counter] : 0, 0)));
+  state.quests = {
+    date: key,
+    slots: questsForDate(key).map(function (q) { return { id: q.id, target: q.target, start: starts[q.id] }; }),
+    claimed: false
+  };
+  return state.quests;
+}
+
+function questProgress(state, slot) {
+  if (!slot) return 0;
+  const def = questDef(slot.id);
+  if (!def) return 0;
+  const cur = Math.max(0, Math.floor(num(state ? state[def.counter] : 0, 0)));
+  const start = Math.max(0, Math.floor(num(slot.start, 0)));
+  return Math.max(0, cur - start);
+}
+
+function questsReady(state, now) {
+  const q = ensureQuests(state, now);
+  for (let i = 0; i < q.slots.length; i++) {
+    if (questProgress(state, q.slots[i]) < q.slots[i].target) return false;
+  }
+  return true;
+}
+
+function claimQuests(state, now) {
+  ensureQuests(state, now);
+  if (state.quests.claimed) return { ok: false, msg: 'Bonus déjà réclamé aujourd\'hui. Reviens demain, frère.' };
+  if (!questsReady(state, now)) return { ok: false, msg: 'Les 3 quêtes du jour ne sont pas finies. Au boulot.' };
+  state.quests.claimed = true;
+  state.respect += QUEST_BONUS;
+  return { ok: true, msg: 'Quêtes du jour bouclées : Respect +' + QUEST_BONUS + ' !', gain: QUEST_BONUS };
+}
+
+function migrateV1ToV2(v1, now) {
+  const raw = (typeof v1 === 'string') ? v1 : saveState(v1);
+  return loadSave(raw, now).state;
 }
 
 function tick(state, now, rng) {
@@ -406,7 +612,7 @@ function tick(state, now, rng) {
   const st = getStage(state, now);
   if (st > (state.stageSeen || 0)) {
     state.stageSeen = st;
-    events.push({ id: 'evolution', msg: 'NIVEAU SUPÉRIEUR : ' + STAGES[st] + ' !' });
+    events.push({ id: 'evolution', msg: 'NIVEAU SUPÉRIEUR : ' + STAGES_ALL[st] + ' !' });
   }
   if (!state.nextEvent) {
     scheduleEvent(state, now, rng);
@@ -414,12 +620,17 @@ function tick(state, now, rng) {
     events.push(fireEvent(state, now, pickEvent(rng, now)));
     scheduleEvent(state, now, rng);
   }
+  ensureQuests(state, now); // P2 : rotation quotidienne au passage
   return { state: state, events: events, wokeUp: timeRes.wokeUp };
 }
 
 function getDialogue(state, now, rng) {
   rng = rng || Math.random;
-  if (rng() > 0.875) return STAGE_LINES[getStage(state, now)];
+  if (rng() > 0.875) {
+    const st = getStage(state, now);
+    if (st === 3) return LEGEND_LINES[Math.floor(rng() * LEGEND_LINES.length)];
+    return STAGE_LINES[st];
+  }
   const mood = getMood(state);
   const pool = DIALOGUES[mood] || DIALOGUES.content;
   return pool[Math.floor(rng() * pool.length)];
@@ -435,6 +646,21 @@ if (typeof module !== 'undefined' && module.exports) {
     flowScore, cracherFlow, toggleBanc, scheduleEvent, pickEvent, fireEvent, tick, getDialogue
   };
 }
+
+/* ---------- P2 : logique pure exposée pour les tests headless ---------- */
+/* Piège connu : une éval/new Function ne fait pas remonter les const hors du
+   scope d'évaluation. On expose donc explicitement la logique pure via
+   globalThis.T, en plus de l'export module classique. */
+const T_PURE = {
+  SAVE_KEY_V2, SHOP, QUEST_POOL, QUEST_BONUS,
+  STAGE_LEGEND, STAGES_ALL, LEGEND_LINES,
+  getShopEffects, shopBuy,
+  questDef, questLabel, utcDateKey, hashSeed, mulberry32, questsForDate,
+  ensureQuests, questProgress, questsReady, claimQuests, migrateV1ToV2,
+  loadSave, saveState, defaultState, getStage, applyTime
+};
+if (typeof globalThis !== 'undefined') globalThis.T = T_PURE;
+if (typeof module !== 'undefined' && module.exports) Object.assign(module.exports, T_PURE);
 /*ENGINE-END*/
 
 /* ---------- UI (hors bloc engine, non testé headless) ---------- */
@@ -478,7 +704,7 @@ function render() {
   $('barHum').style.width = s.humeur + '%'; $('txtHum').textContent = Math.round(s.humeur);
   $('respectVal').textContent = S.respect.toFixed(1);
   const stage = getStage(S, nowMs());
-  $('stageLabel').textContent = STAGES[stage];
+  $('stageLabel').textContent = STAGES_ALL[stage];
   const mood = getMood(S);
   $('moodLabel').textContent = MOOD_LABELS[mood];
   const cos = getCosmetics(S);
@@ -492,18 +718,94 @@ function render() {
   $('btnBanc').textContent = bancOn ? 'Quitter le banc' : 'Tour au banc';
   $('btnKebab').disabled = $('btnCroque').disabled = $('btnPlat').disabled = !!flowWin;
   $('btnCare').disabled = $('btnLaver').disabled = !!flowWin;
+  renderShop();
+  renderQuests();
+}
+
+let audioCtx = null;
+function bip(freq) {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioCtx = audioCtx || new AC();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'square';
+    osc.frequency.value = freq;
+    gain.gain.value = 0.05;
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.07);
+  } catch (e) { /* pas d'audio dispo : silence */ }
 }
 
 function act(res) {
-  if (!res.ok) { showToast(res.msg); return false; }
+  if (!res.ok) { showToast(res.msg); bip(150); return false; }
+  bip(640);
   pushLog(res.msg);
   save();
   render();
   return true;
 }
 
+function renderShop() {
+  const list = $('shopList');
+  list.textContent = '';
+  for (const item of SHOP) {
+    const owned = S.shop.indexOf(item.id) !== -1;
+    const row = document.createElement('div');
+    row.className = 'shopitem';
+    const info = document.createElement('span');
+    info.className = 'sinfo';
+    const lab = document.createElement('span');
+    lab.className = 'slabel';
+    lab.textContent = item.label;
+    const desc = document.createElement('span');
+    desc.className = 'sdesc';
+    desc.textContent = item.desc;
+    info.appendChild(lab); info.appendChild(desc);
+    const btn = document.createElement('button');
+    if (owned) {
+      btn.className = 'btn-owned';
+      btn.textContent = 'Acquis';
+      btn.disabled = true;
+    } else {
+      btn.className = 'btn-buy';
+      btn.textContent = item.price + ' RESPECT';
+      btn.disabled = S.respect < item.price;
+      btn.onclick = () => act(shopBuy(S, nowMs(), item.id));
+    }
+    row.appendChild(info); row.appendChild(btn);
+    list.appendChild(row);
+  }
+}
+
+function renderQuests() {
+  ensureQuests(S, nowMs());
+  const list = $('questList');
+  list.textContent = '';
+  for (const slot of S.quests.slots) {
+    const target = Math.max(1, num(slot.target, 1));
+    const p = questProgress(S, slot);
+    const done = p >= target;
+    const row = document.createElement('div');
+    row.className = 'questitem';
+    const lab = document.createElement('span');
+    lab.className = 'qlabel';
+    lab.textContent = questLabel(slot.id, target);
+    const tag = document.createElement('span');
+    if (done) { tag.className = 'qdone'; tag.textContent = 'OK'; }
+    else { tag.className = 'qprog'; tag.textContent = Math.min(p, target) + '/' + target; }
+    row.appendChild(lab); row.appendChild(tag);
+    list.appendChild(row);
+  }
+  const btn = $('btnClaim');
+  btn.disabled = S.quests.claimed || !questsReady(S, nowMs());
+  btn.textContent = S.quests.claimed ? 'BONUS RÉCLAMÉ, REVIENS DEMAIN' : 'RÉCLAMER LE BONUS';
+}
+
 function save() {
-  try { localStorage.setItem(SAVE_KEY, saveState(S)); } catch (e) { /* stockage indisponible : on ignore */ }
+  try { localStorage.setItem(SAVE_KEY_V2, saveState(S)); return true; } catch (e) { return false; }
 }
 
 function bindActions() {
@@ -519,12 +821,13 @@ function bindActions() {
   };
   $('btnBanc').onclick = () => act(toggleBanc(S, nowMs()));
   $('btnFlow').onclick = flowPress;
+  $('btnClaim').onclick = () => act(claimQuests(S, nowMs()));
 }
 
 function flowPress() {
   const t = nowMs();
   if (flowWin) {
-    if (t < flowWin.until) { flowWin.taps++; $('btnFlow').textContent = 'TAP ! x' + flowWin.taps; }
+    if (t < flowWin.until) { flowWin.taps++; bip(360 + flowWin.taps * 50); $('btnFlow').textContent = 'TAP ! x' + flowWin.taps; }
     return;
   }
   if (S.sleeping) { showToast('Raper en dormant, c\'est du somnambulisme. Non.'); return; }
@@ -571,7 +874,7 @@ function bodyMask(w, h) {
   return mask;
 }
 
-const STAGE_SIZE = [{ w: 11, h: 11 }, { w: 14, h: 14 }, { w: 17, h: 16 }];
+const STAGE_SIZE = [{ w: 11, h: 11 }, { w: 14, h: 14 }, { w: 17, h: 16 }, { w: 20, h: 19 }];
 const MOOD_COLORS = {
   content:  { body: '#8bac0f', belly: '#c7e26a' },
   crevette: { body: '#a8bf6a', belly: '#d6e79f' },
@@ -685,14 +988,29 @@ function loop() {
 }
 
 (function init() {
-  let loaded = null;
-  try { loaded = loadSave(localStorage.getItem(SAVE_KEY), nowMs()); } catch (e) { loaded = loadSave(null, nowMs()); }
+  let raw = null;
+  let fromV1 = false;
+  try { raw = localStorage.getItem(SAVE_KEY_V2); } catch (e) { raw = null; }
+  if (raw === null || raw === undefined || raw === '') {
+    try {
+      const oldRaw = localStorage.getItem(SAVE_KEY); // ancien slot v1
+      if (oldRaw) { raw = oldRaw; fromV1 = true; }
+    } catch (e) { raw = null; }
+  }
+  const loaded = loadSave(raw, nowMs());
   S = loaded.state;
+  ensureQuests(S, nowMs());
   bindActions();
   render();
   loop();
-  const hello = loaded.fresh ? 'Nouveau pet dans le quartier. Occupe-toi de lui.' : 'Re, il t\'a attendu tout ce temps.';
+  let hello;
+  if (loaded.fresh) hello = 'Nouveau pet dans le quartier. Occupe-toi de lui.';
+  else if (fromV1) hello = 'Save migrée v1 vers v2 sans perte. Re, il t\'a attendu tout ce temps.';
+  else hello = 'Re, il t\'a attendu tout ce temps.';
   pushLog(hello);
+  if (fromV1 && save()) {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* on garde l'ancien slot par prudence */ }
+  }
   $('bubble').textContent = getDialogue(S, nowMs(), Math.random);
 })();
 </script>
