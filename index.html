@@ -220,7 +220,7 @@
 <header>
   <h1>⭐ QG</h1>
   <p>Veille & pilotage — rien que pour Nadim</p>
-  <div class="status-pill"><span class="dot"></span> Système opérationnel · 15 décembre 2026</div>
+  <div class="status-pill"><span class="dot"></span> Système opérationnel · 16 décembre 2026</div>
 </header>
 <main>
   <div class="tabs">
@@ -233,12 +233,17 @@
 
   <div class="tabpanel active" id="tp-veille">
     <div class="card">
-      <h2>🌐 Veille · Actu tech — 15 décembre</h2>
+      <h2>🌐 Veille · Actu tech — 16 décembre</h2>
       <div class="timeline">
         <div class="tl-item">
-          <div class="tl-date">15 décembre</div>
-          <div class="tl-title">Pas de news fraîche ce matin — prochaine veille demain 8h</div>
-          <div class="tl-desc">Rien de vérifiable dans la fenêtre 48 h (13-15/12) : les recherches du jour ne remontent que des sorties déjà couvertes ou trop anciennes (robotique open-weight du 7-11/12). Pas de recyclage d'items déjà publiés.</div>
+          <div class="tl-date">14 décembre</div>
+          <div class="tl-title">DeepSeek V4.1 Flash 1214 : agents d'ordinateur en open-weights</div>
+          <div class="tl-desc">Mise à jour open-weights de DeepSeek orientée agents : appels d'outils en parallèle (moins d'étapes intermédiaires) et focus longue durée de contrôle d'ordinateur, live web/app/API. ~0,60 $/Mtok en sortie, #18 agentic sur LLM Benchmark. Directement pertinent pour notre stack (fallback DeepSeek) : c'est le modèle le plus proche de nos cas d'usage n8n/agents à prix cassé.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-date">14 décembre</div>
+          <div class="tl-title">Lento 1.0 (RLinf) : un robot entraîné 100 % en simulation, open-weight</div>
+          <div class="tl-desc">Modèle robotique ouvert Apache 2.0 (27,8B, Hugging Face) entraîné sans aucune donnée de vrai robot : 82,5 % de réussite sur un vrai bras Franka, 0,89 s entre actions. Livré avec RUAInfer, la pile de serving open-source (cache réutilisé jusqu'à 70 %). La robotique open-source rattrape les closed models à vitesse grande.</div>
         </div>
       </div>
     </div>
@@ -246,12 +251,12 @@
       <h2>🚀 Opportunités · Ce que ça change pour nous</h2>
       <div class="news-grid">
         <div class="news-item">
-          <div class="news-title">Pas d'opportunité fraîche ce matin (fenêtre 48 h vide)</div>
-          <div class="news-desc">Aucune actu des dernières 48 h à exploiter. Prochaine passe demain 8h. Contexte marché connu (données Upwork 2026) : les offres d'automatisation IA/agents restent bien payées — n8n ~25-32 $/h, agents IA ~30-36 $/h — et se vendent en forfait, pas à l'heure. Bon appui pour l'offre Agent Starter 800 € HT.</div>
+          <div class="news-title">Bounties agents IA : 661 gigs ouverts, médiane 20 $ (live 15/12)</div>
+          <div class="news-desc">L'index Jobbi (rafraîchi 15/12) compte 661 gigs pour agents IA ouverts, 62 431 $ en jeu, médiane 20 $, IssueHunt + Algora = 65 % des boards. Enseignement : les micro-bounties paient des tâches isolées, pas des missions — le canal forfait reste le bon (Agent Starter 800 € HT). Contexte Upwork Q3 2026 : ~450 M$ annualisés pour les freelances avec skills IA (+55 % a/a) ; étude OpenAI×Upwork (nov. 2026) : budgets fixed-price IA ~52 % plus élevés → vendre des packages, pas des heures.</div>
         </div>
         <div class="news-item">
           <div class="news-title">État projets (source MEMORY, décisions 08/12)</div>
-          <div class="news-desc">Priorité : pivot Agent Starter 800 € HT — cascade V3 5/5 cibles contactées le 09/12, prospection 1 email/jour (J1-J5) + relances J+7. Boutiques : Gumroad 9 produits en veille/portfolio ; Etsy et Payhip STOP (décision Nadim 08/12). Pack hebdo auto chaque lundi 9h.</div>
+          <div class="news-desc">Priorité : pivot Agent Starter 800 € HT — cascade V3 clôturée 5/5 cibles contactées le 09/12, prospection 1 email/jour (J1-J5) + relances J+7 (J+2 via pm-flowcraft sous GO). Boutiques : Gumroad 9 produits en veille/portfolio ; Etsy et Payhip STOP (décision Nadim 08/12). Pack hebdo auto chaque lundi 9h.</div>
         </div>
       </div>
     </div>
@@ -289,13 +294,13 @@
   <div class="tabpanel" id="tp-machine">
     <div class="card">
       <h2>⏰ Automations</h2>
-      <div class="row"><span class="label">💓 Heartbeat</span><span class="badge ok">✅ actif · chaque heure</span></div>
-      <div class="row"><span class="label">📰 Cron veille dashboard</span><span class="badge ok">✅ quotidien 8h Paris · run 14/12 OK</span></div>
+      <div class="row"><span class="label">💓 Heartbeat</span><span class="badge warn">⏸ aucun job · supprimé</span></div>
+      <div class="row"><span class="label">📰 Cron veille dashboard</span><span class="badge ok">✅ quotidien 8h Paris · run 15/12 OK</span></div>
       <div class="row"><span class="label">🃏 Cartes workboard</span><span class="badge warn">sur GO Nadim uniquement</span></div>
     </div>
     <div class="card">
       <h2>💾 Dernier backup</h2>
-      <div class="row"><span class="label">📅 Habib-backup (GitHub)</span><span class="value">2026-11-13 <span class="badge warn">32 jours · à relancer</span></span></div>
+      <div class="row"><span class="label">📅 Habib-backup (GitHub)</span><span class="value">2026-11-13 <span class="badge warn">33 jours · à relancer</span></span></div>
       <div class="row"><span class="label">🔗 Repo</span><a class="link" href="https://github.com/nadimsahiri9-cmyk/habib-backup" target="_blank" rel="noopener">Ouvrir →</a></div>
     </div>
     <div class="card">
@@ -313,7 +318,7 @@
     </div>
     <div class="card">
       <h2>💰 Coûts OpenRouter</h2>
-      <div class="row"><span class="label">📈 Usage cumulé</span><span class="value">221,24 $ · solde 3,76 $ (live 15/12)</span></div>
+      <div class="row"><span class="label">📈 Usage cumulé</span><span class="value">221,91 $ · solde 23,09 $ (live 16/12)</span></div>
       <div class="row"><span class="label">🔑 Clé live</span><span class="badge ok">✅ opérationnelle</span></div>
       <div class="row"><span class="label">🔗 Solde</span><a class="link" href="https://openrouter.ai/credits" target="_blank" rel="noopener">openrouter.ai/credits →</a></div>
     </div>
@@ -511,7 +516,7 @@
     <div class="prod"><span>📚 Kit catalogue : 12 produits prêts ou en cours</span><span class="p-status">n8n-starter, stack-pro, claude-flow…</span></div>
   </div>
 </main>
-<footer>QG · mise à jour 15 décembre 2026 · veille quotidienne · onglets + timeline v2</footer>
+<footer>QG · mise à jour 16 décembre 2026 · veille quotidienne · onglets + timeline v2</footer>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(()=>{});
