@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pépite Arcade — Mini-jeux rétro jouables en ligne</title>
+<meta name="description" content="Pépite Arcade : 10 mini-jeux web HTML5 rétro, jouables gratuitement sur navigateur, PC et mobile. Pizzeria Empire, DROPS, Wesh Pet, Rap Battle, Snake Néon...">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕹️</text></svg>">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Courier New',monospace;background:#0a0a12;color:#e8e8f0;min-height:100vh}
+.hero{text-align:center;padding:60px 20px 30px;background:linear-gradient(180deg,#141428 0%,#0a0a12 100%);border-bottom:2px solid #2a2a4a}
+.hero .logo{font-size:64px;margin-bottom:8px}
+h1{font-size:clamp(28px,6vw,48px);letter-spacing:3px;color:#7cf27c;text-shadow:3px 3px 0 #b83df5,6px 6px 0 #1a1a3a}
+.tagline{margin-top:12px;color:#9a9ab8;font-size:15px}
+.badge{display:inline-block;margin-top:14px;padding:6px 14px;border:1px solid #b83df5;border-radius:20px;color:#c889f7;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;max-width:1100px;margin:40px auto;padding:0 20px}
+.card{display:block;background:#131326;border:2px solid #2a2a4a;border-radius:12px;padding:22px 20px;text-decoration:none;color:#e8e8f0;transition:.15s}
+.card:hover{transform:translateY(-4px);border-color:#7cf27c;box-shadow:0 6px 0 #1a3a1a}
+.card .ico{font-size:40px}
+.card h2{font-size:18px;margin:10px 0 6px;color:#7cf27c}
+.card p{font-size:13px;color:#9a9ab8;line-height:1.5}
+.card .tag{display:inline-block;margin-top:10px;font-size:11px;color:#c889f7;border:1px solid #2a2a4a;border-radius:10px;padding:3px 10px}
+footer{text-align:center;padding:30px;color:#5a5a78;font-size:12px;border-top:1px solid #2a2a4a;margin-top:30px}
+footer a{color:#7cf27c}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="logo">🕹️</div>
+  <h1>PÉPITE ARCADE</h1>
+  <p class="tagline">10 mini-jeux rétro HTML5 — jouables directement dans le navigateur, PC &amp; mobile</p>
+  <span class="badge">Gratuit • Sans installation • Sans compte</span>
+</div>
+<nav class="grid">
+  <a class="card" href="https://nadimsahiri9-cmyk.github.io/pizzeria-empire/">
+    <div class="ico">🍕</div><h2>Pizzeria Empire</h2>
+    <p>Gère ta pizzeria : clients, recettes, upgrades. Tycoon rétro complet.</p>
+    <span class="tag">Tycoon</span></a>
+  <a class="card" href="https://nadimsahiri9-cmyk.github.io/habib-dashboard/game-drops/">
+    <div class="ico">👟</div><h2>DROPS — Reseller Tycoon</h2>
+    <p>Achète, revends, collectionne les grails du hype. Reseller du lycée à la légende.</p>
+    <span class="tag">Tycoon</span></a>
+  <a class="card" href="https://nadimsahiri9-cmyk.github.io/habib-dashboard/game-wesh-pet/">
+    <div class="ico">🐣</div><h2>Wesh Pet</h2>
+    <p>Ton Tamagotchi de quartier : nourris-le, lave-le, fais-le évoluer.</p>
+    <span class="tag">Tamagotchi</span></a>
+  <a class="card" href="https://nadimsahiri9-cmyk.github.io/habib-dashboard/game-rap-battle/">
+    <div class="ico">🎤</div><h2>Rap Battle FR</h2>
+    <p>Du quartier à la star : punchlines, flow et battles.</p>
+    <span class="tag">Rythme</span></a>
+  <a class="card" href="https://nadimsahiri9-cmyk.github.io/habib-dashboard/game-snake/">
+    <div class="ico">🐍</div><h2>Snake Néon</h2>
+    <p>Le classique en version néon, rapide et addictive.</p>
+    <span class="tag">Arcade</span></a>
+  <a class="card" href="https://nadimsahiri9-cmyk.github.io/habib-dashboard/game-2048/">
+    <div class="ico">🔢</div><h2>2048 Néon</h2>
+    <p>Fusionne les tuiles jusqu'au 2048. Version néon.</p>
+    <span class="tag">Puzzle</span></a>
+  <a class="card" href="https://nadimsahiri9-cmyk.github.io/habib-dashboard/game-rime/">
+    <div class="ico">✍️</div><h2>Rime du Jour</h2>
+    <p>Le jeu des rimes françaises : teste ton level lyric.</p>
+    <span class="tag">Mots</span></a>
+  <a class="card" href="https://nadimsahiri9-cmyk.github.io/habib-dashboard/game-chroniques/">
+    <div class="ico">📖</div><h2>Chroniques du bloc</h2>
+    <p>Fiction interactive : Épisode 1 — Lundi Redoutable.</p>
+    <span class="tag">Fiction</span></a>
+  <a class="card" href="https://nadimsahiri9-cmyk.github.io/math-bac-challenge/">
+    <div class="ico">📐</div><h2>Math Bac Challenge</h2>
+    <p>Entraînement maths niveau bac, chrono contre la montre.</p>
+    <span class="tag">Éducatif</span></a>
+</nav>
+<footer>Pépite Arcade — mini-jeux créés par <a href="https://www.malt.fr/profile/nadimsahiri">Nadim S.</a> · Développement web &amp; jeux HTML5</footer>
+</body>
+</html>
