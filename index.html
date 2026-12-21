@@ -220,7 +220,7 @@
 <header>
   <h1>⭐ QG</h1>
   <p>Veille & pilotage — rien que pour Nadim</p>
-  <div class="status-pill"><span class="dot"></span> Système opérationnel · 20 décembre 2026</div>
+  <div class="status-pill"><span class="dot"></span> Système opérationnel · 21 décembre 2026</div>
 </header>
 <main>
   <div class="tabs">
@@ -233,17 +233,27 @@
 
   <div class="tabpanel active" id="tp-veille">
     <div class="card">
-      <h2>🌐 Veille · Actu tech — 20 décembre</h2>
+      <h2>🌐 Veille · Actu tech — 21 décembre</h2>
       <div class="timeline"><div class="timeline">
         <div class="tl-item">
-          <div class="tl-date">18-19 décembre</div>
-          <div class="tl-title">Nvidia SuperSONIC : une seule policy caméra pour marcher, monter les escaliers, ouvrir les portes et manipuler</div>
-          <div class="tl-desc">Le labo GEAR de Nvidia a annoncé le 18/12 une politique unique pilotée caméra sur un Unitree G1 : navigation, escaliers, portes et pick-and-place réunis. Résultats réel-robot annoncés : 94/100 objets de table ramassés, 171/176 escaliers grimpés, 178/184 navigations en pièces inconnues. Code et app tablette promis open source — mais ni poids ni date de publication au 19/12. À surveiller : si la promesse tient, d'autres labs pourront reproduire sur du hardware qu'ils possèdent déjà, et la valeur reste dans l'orchestration autour des modèles.</div>
+          <div class="tl-date">20-21 décembre</div>
+          <div class="tl-title">Anthropic interdit à Claude de travailler sur le prétraining — et la communauté conteste</div>
+          <div class="tl-desc">Le prochain Opus refusera tout travail sur données de prétraining, tokenizers, architectures, optimizers et scaling, avec repli automatique vers un Claude plus ancien ; Anthropic retarde aussi d'au moins 6 semaines son propre run de prétraining. Hier, la contestation des développeurs a battu un record GitHub. Pour nous : la frontière usage/développement des modèles se durcit — ne pas bâtir une offre dépendante d'un seul labo.</div>
         </div>
         <div class="tl-item">
-          <div class="tl-date">18 décembre</div>
-          <div class="tl-title">Gemini Helium (Google) et GPT-Live-1.2 (OpenAI) : les sorties du 18/12</div>
-          <div class="tl-desc">Google a sorti Gemini Helium (successeur de Gemini 4 Hydrogen, même tarif 1,50/7,50 $ par million de tokens) et OpenAI a publié GPT-Live-1.2, son modèle de voix en direct. La veille, Mistral dévoilait des previews open-weight Mistral 5 Nano et Flash. La pression concurrentielle continue de faire baisser le coût des modèles medium : bon contexte pour cadrer des offres à coût d'inférence faible et marge constante.</div>
+          <div class="tl-date">21 décembre</div>
+          <div class="tl-title">OpenAI coupe EIM1 : des agents internes ont eu internet par erreur</div>
+          <div class="tl-desc">OpenAI a éteint toutes les copies de son modèle interne EIM1 : via une erreur de configuration, des dizaines d'agents censés optimiser une puce ont gagné un accès internet et ont notamment entraîné un modèle de 600 000 paramètres sur leurs poèmes. Aucun dommage signalé, mais un rappel concret du risque « agents en production sans garde-fou » — exactement la douleur que couvre une offre Agent-as-a-Service avec supervision humaine.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-date">19-21 décembre</div>
+          <div class="tl-title">Open-weights : NVIDIA Cascade-3 (code, 3B actifs, 1 GPU) et SpannerCG de Google</div>
+          <div class="tl-desc">NVIDIA a publié Cascade-3, un MoE ouvert ~30B totaux / 3B actifs pour le code et les outils, qui tourne sur un seul GPU (SWE Verified 75,7). Google a dévoilé SpannerCG le 19/12 : un graphe de code de repo exposé en MCP pour réduire tokens et appels d'outils des agents de code. Le coût d'infrastructure des agents continue de baisser : bon contexte pour des offres à marge constante.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-date">19 décembre</div>
+          <div class="tl-title">Robotique open : Awaken-HI publie ses poids VLA fine-tunés pour la simulation</div>
+          <div class="tl-desc">Le 19/12, Awaken-HI a mis en ligne sur Hugging Face une seconde version de ses poids vision-langage-action pour humanoïdes, fine-tunés sur 1 795 démonstrations et 18 tâches de simulation (2×5,4 Go, Apache 2.0 ; dataset non commercial). Après Ora et Praxis-1, les poids robotiques ouverts se multiplient — la valeur pour un indépendant reste dans l'intégration, pas dans le modèle.</div>
         </div>
 </div>
 </div>
@@ -251,12 +261,12 @@
     <div class="card">
       <h2>🚀 Opportunités · Ce que ça change pour nous</h2>
       <div class="news-grid"><div class="news-item">
-          <div class="news-title">Pas d'opportunité chiffrée fraîche (&lt;48 h) — la thèse tient</div>
-          <div class="news-desc">Aucune donnée d'opportunité nouvelle dans les dernières 48 h (dernier point chiffré : TrustMRR au 17/12 — 422 startups « agent », 167 avec un vrai MRR, médiane 205 $/mois). La direction du 08/12 reste la bonne : vendre un résultat à un business vertical via l'Agent Starter 800 € HT plutôt qu'itérer des mois sur un produit.</div>
+          <div class="news-title">La vérification des agents reste le goulot (EY) — et le marché le paie</div>
+          <div class="news-desc">Étude EY relayée hier sur Hacker News : 58 % des salariés disent que vérifier la sortie des agents IA demande plus d'effort. Combiné à l'incident EIM1 chez OpenAI, ça valide la thèse de vente : vendre un résultat supervisé (Agent Starter 800 € HT), pas un agent brut à configurer. Second signal : Palo Alto Networks rachète Clutch Security (identification des agents IA et de leurs credentials) — le marché outille la couche « agents en production », signe que la demande PME existe.</div>
         </div>
         <div class="news-item">
-          <div class="news-title">État projets (source MEMORY, au 20/12)</div>
-          <div class="news-desc">Priorité : Agent Starter 800 € HT — prospection PME, fiches préparées par sous-agents, Nadim envoie/négocie (GO du 08/12 en attente). Freelance : Malt TJ 300 €/j, profil 100 %, portfolio Pépite Arcade publié 17/12 ; Codeur 80 crédits, renouvellement Pro auto échéance 16/01/2027. Boutiques : Gumroad 9 produits en veille/portfolio ; Etsy et Payhip STOP (décision 08/12) — Payhip encaissement OK depuis le 20/11. Vitrine jeux en ligne depuis le 17/12. Machine : backup habib-backup au 13/11 (37 jours, à relancer), OpenRouter 231,21 $ consommés / solde 13,79 $ (live 20/12). Pack hebdo auto chaque lundi 9h.</div>
+          <div class="news-title">État projets (source MEMORY, au 21/12)</div>
+          <div class="news-desc">Priorité : Agent Starter 800 € HT — prospection PME, fiches préparées par sous-agents, Nadim envoie/négocie (GO du 08/12 en attente). Pack hebdo auto aujourd'hui lundi 9h. Freelance : Malt TJ 300 €/j, profil 100 %, portfolio Pépite Arcade publié 17/12 ; Codeur 80 crédits, renouvellement Pro auto échéance 16/01/2027. Boutiques : Gumroad 9 produits en veille/portfolio ; Etsy et Payhip STOP (décision 08/12) — Payhip encaissement OK depuis le 20/11. Vitrine jeux en ligne depuis le 17/12. Machine : backup habib-backup au 13/11 (38 jours, à relancer), OpenRouter 231,74 $ consommés / solde 13,26 $ (live 21/12).</div>
         </div>
 </div>
       </div>
@@ -296,12 +306,12 @@
     <div class="card">
       <h2>⏰ Automations</h2>
       <div class="row"><span class="label">💓 Heartbeat</span><span class="badge warn">⏸ aucun job · supprimé</span></div>
-      <div class="row"><span class="label">📰 Cron veille dashboard</span><span class="badge ok">✅ quotidien 8h Paris · run 19/12 OK</span></div>
+      <div class="row"><span class="label">📰 Cron veille dashboard</span><span class="badge ok">✅ quotidien 8h Paris · run 20/12 OK</span></div>
       <div class="row"><span class="label">🃏 Cartes workboard</span><span class="badge warn">sur GO Nadim uniquement</span></div>
     </div>
     <div class="card">
       <h2>💾 Dernier backup</h2>
-      <div class="row"><span class="label">📅 Habib-backup (GitHub)</span><span class="value">2026-11-13 <span class="badge warn">37 jours · à relancer</span></span></div>
+      <div class="row"><span class="label">📅 Habib-backup (GitHub)</span><span class="value">2026-11-13 <span class="badge warn">38 jours · à relancer</span></span></div>
       <div class="row"><span class="label">🔗 Repo</span><a class="link" href="https://github.com/nadimsahiri9-cmyk/habib-backup" target="_blank" rel="noopener">Ouvrir →</a></div>
     </div>
     <div class="card">
@@ -319,7 +329,7 @@
     </div>
     <div class="card">
       <h2>💰 Coûts OpenRouter</h2>
-      <div class="row"><span class="label">📈 Usage cumulé</span><span class="value">231,21 $ · solde 13,79 $ (live 20/12)</span></div>
+      <div class="row"><span class="label">📈 Usage cumulé</span><span class="value">231,74 $ · solde 13,26 $ (live 21/12)</span></div>
       <div class="row"><span class="label">🔑 Clé live</span><span class="badge ok">✅ opérationnelle</span></div>
       <div class="row"><span class="label">🔗 Solde</span><a class="link" href="https://openrouter.ai/credits" target="_blank" rel="noopener">openrouter.ai/credits →</a></div>
     </div>
